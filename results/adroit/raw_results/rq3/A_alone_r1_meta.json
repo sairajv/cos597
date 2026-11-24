@@ -1,0 +1,26 @@
+{
+ "label": "A continuous 1 stream alone",
+ "config": {
+  "A": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  }
+ },
+ "duration_s": 10,
+ "wall_start": 1793495423.4843946,
+ "wall_end": 1793495440.9243817,
+ "rows": {
+  "A": 842
+ },
+ "exit_codes": [
+  0
+ ],
+ "env": null
+}

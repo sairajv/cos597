@@ -1,0 +1,26 @@
+{
+ "_duration_s": 12.0,
+ "_label": "A=256MB, GPU0 runs gemm back-to-back",
+ "A": {
+  "kind": "comm",
+  "pattern": "arrivals",
+  "src": 0,
+  "dst": 1,
+  "bytes": 268435456,
+  "exec_side": "src",
+  "period_s": 0.25,
+  "n": 40,
+  "jitter_s": 0.0,
+  "warm_s": 1.0,
+  "seed": 7
+ },
+ "C": {
+  "kind": "compute",
+  "pattern": "arrivals",
+  "dev": 0,
+  "kernel": "gemm",
+  "period_s": 0.0005,
+  "n": 1000,
+  "warm_s": 1.0
+ }
+}

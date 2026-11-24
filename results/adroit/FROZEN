@@ -1,0 +1,5 @@
+This directory is the frozen Adroit baseline (git tag adroit-baseline-v1): every measurement taken on
+adroit-h11g1 on 2026-10-31 / 2026-11-01, exactly as produced.  Benchmark drivers and analysis scripts
+refuse to write here (benchmarks/common/paths.py, scripts/dnf_env.sh, analysis/analysis_common.py).
+New runs belong in results/<other-site>/ (export DNF_SITE=<site>).  To regenerate the Adroit tables and
+figures without touching this directory, use scripts/check_repo.sh or set DNF_ANALYSIS_OUT=<dir>.

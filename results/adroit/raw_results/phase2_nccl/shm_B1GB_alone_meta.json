@@ -1,0 +1,35 @@
+{
+ "label": "NCCL/shm: B continuous 1GB alone",
+ "config": {
+  "B": {
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "start_offset_s": 0.0
+  }
+ },
+ "env": {
+  "NCCL_P2P_DISABLE": "1"
+ },
+ "duration_s": 10,
+ "wall_start": 1793497468.5930028,
+ "wall_end": 1793497494.3495078,
+ "results": {
+  "B:1": {
+   "rows": 206,
+   "integrity_ok": true
+  },
+  "B:0": {
+   "rows": 206,
+   "integrity_ok": true
+  }
+ },
+ "exit_codes": [
+  0,
+  0
+ ],
+ "nccl_transports_seen": [
+  "SHM/direct/direct"
+ ]
+}

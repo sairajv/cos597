@@ -1,0 +1,117 @@
+{
+ "label": "B alone as 8 processes",
+ "config": {
+  "B0": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  },
+  "B1": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  },
+  "B2": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  },
+  "B3": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  },
+  "B4": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  },
+  "B5": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  },
+  "B6": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  },
+  "B7": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  }
+ },
+ "duration_s": 10,
+ "wall_start": 1793492511.0798793,
+ "wall_end": 1793492529.4973886,
+ "rows": {
+  "B7": 106,
+  "B6": 106,
+  "B0": 106,
+  "B3": 106,
+  "B4": 106,
+  "B5": 106,
+  "B1": 106,
+  "B2": 106
+ },
+ "exit_codes": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "env": null
+}

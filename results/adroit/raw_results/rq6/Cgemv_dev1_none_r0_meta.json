@@ -1,0 +1,27 @@
+{
+ "label": "compute gemv on GPU1, background none",
+ "config": {
+  "C": {
+   "kind": "compute",
+   "pattern": "arrivals",
+   "dev": 1,
+   "kernel": "gemv",
+   "period_s": 0.05,
+   "n": 120,
+   "warm_s": 1.0,
+   "hidden": 8192,
+   "layers": 16,
+   "batch": 8
+  }
+ },
+ "duration_s": 8.0,
+ "wall_start": 1793493528.4201996,
+ "wall_end": 1793493542.7858746,
+ "rows": {
+  "C": 120
+ },
+ "exit_codes": [
+  0
+ ],
+ "env": null
+}

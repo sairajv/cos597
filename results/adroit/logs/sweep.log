@@ -1,0 +1,406 @@
+202 runs planned
+[1/202] 20:00:28 rq2/A64MB_alone_r0: A=64MB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_alone_r0", "rows": {"A": 40}, "exit": [0]} (28.1s)
+[2/202] 20:00:56 rq2/A64MB_Bcont1GB_r0: A=64MB, B continuous 1GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Bcont1GB_r0", "rows": {"A": 40, "B": 462}, "exit": [0, 0]} (29.8s)
+[3/202] 20:01:26 rq2/A64MB_Btogether1GB_r0: A=64MB, B single 1GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Btogether1GB_r0", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.4s)
+[4/202] 20:01:54 rq2/A64MB_Bbefore1GB_r0: A=64MB, B single 1GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Bbefore1GB_r0", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.3s)
+[5/202] 20:02:23 rq2/A64MB_Bcont4GB_r0: A=64MB, B continuous 4GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Bcont4GB_r0", "rows": {"A": 40, "B": 116}, "exit": [0, 0]} (29.8s)
+[6/202] 20:02:53 rq2/A64MB_Btogether4GB_r0: A=64MB, B single 4GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Btogether4GB_r0", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.5s)
+[7/202] 20:03:21 rq2/A64MB_Bbefore4GB_r0: A=64MB, B single 4GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Bbefore4GB_r0", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.4s)
+[8/202] 20:03:49 rq2/A64MB_Bcont8GB_r0: A=64MB, B continuous 8GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Bcont8GB_r0", "rows": {"A": 40, "B": 58}, "exit": [0, 0]} (29.8s)
+[9/202] 20:04:19 rq2/A64MB_Btogether8GB_r0: A=64MB, B single 8GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Btogether8GB_r0", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.6s)
+[10/202] 20:04:48 rq2/A64MB_Bbefore8GB_r0: A=64MB, B single 8GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Bbefore8GB_r0", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.6s)
+[11/202] 20:05:17 rq2/A64MB_Bduty25_r0: A=64MB, B 1GB arrivals duty~25%
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Bduty25_r0", "rows": {"A": 40, "B": 117}, "exit": [0, 0]} (30.5s)
+[12/202] 20:05:47 rq2/A64MB_Bduty50_r0: A=64MB, B 1GB arrivals duty~50%
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Bduty50_r0", "rows": {"A": 40, "B": 234}, "exit": [0, 0]} (30.7s)
+[13/202] 20:06:18 rq2/A256MB_alone_r0: A=256MB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_alone_r0", "rows": {"A": 40}, "exit": [0]} (28.1s)
+[14/202] 20:06:46 rq2/A256MB_Bcont1GB_r0: A=256MB, B continuous 1GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Bcont1GB_r0", "rows": {"A": 40, "B": 454}, "exit": [0, 0]} (29.7s)
+[15/202] 20:07:16 rq2/A256MB_Btogether1GB_r0: A=256MB, B single 1GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Btogether1GB_r0", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.3s)
+[16/202] 20:07:44 rq2/A256MB_Bbefore1GB_r0: A=256MB, B single 1GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Bbefore1GB_r0", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.3s)
+[17/202] 20:08:13 rq2/A256MB_Bcont4GB_r0: A=256MB, B continuous 4GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Bcont4GB_r0", "rows": {"A": 40, "B": 114}, "exit": [0, 0]} (29.8s)
+[18/202] 20:08:42 rq2/A256MB_Btogether4GB_r0: A=256MB, B single 4GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Btogether4GB_r0", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.3s)
+[19/202] 20:09:11 rq2/A256MB_Bbefore4GB_r0: A=256MB, B single 4GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Bbefore4GB_r0", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.4s)
+[20/202] 20:09:39 rq2/A256MB_Bcont8GB_r0: A=256MB, B continuous 8GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Bcont8GB_r0", "rows": {"A": 40, "B": 57}, "exit": [0, 0]} (29.9s)
+[21/202] 20:10:09 rq2/A256MB_Btogether8GB_r0: A=256MB, B single 8GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Btogether8GB_r0", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.6s)
+[22/202] 20:10:38 rq2/A256MB_Bbefore8GB_r0: A=256MB, B single 8GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Bbefore8GB_r0", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.5s)
+[23/202] 20:11:06 rq2/A256MB_Bduty25_r0: A=256MB, B 1GB arrivals duty~25%
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Bduty25_r0", "rows": {"A": 40, "B": 117}, "exit": [0, 0]} (30.5s)
+[24/202] 20:11:37 rq2/A256MB_Bduty50_r0: A=256MB, B 1GB arrivals duty~50%
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Bduty50_r0", "rows": {"A": 40, "B": 234}, "exit": [0, 0]} (30.7s)
+[25/202] 20:12:08 rq2/A1GB_alone_r0: A=1GB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_alone_r0", "rows": {"A": 40}, "exit": [0]} (28.2s)
+[26/202] 20:12:36 rq2/A1GB_Bcont1GB_r0: A=1GB, B continuous 1GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Bcont1GB_r0", "rows": {"A": 40, "B": 424}, "exit": [0, 0]} (29.7s)
+[27/202] 20:13:06 rq2/A1GB_Btogether1GB_r0: A=1GB, B single 1GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Btogether1GB_r0", "rows": {"B": 40, "A": 40}, "exit": [0, 0]} (28.4s)
+[28/202] 20:13:34 rq2/A1GB_Bbefore1GB_r0: A=1GB, B single 1GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Bbefore1GB_r0", "rows": {"B": 40, "A": 40}, "exit": [0, 0]} (28.4s)
+[29/202] 20:14:03 rq2/A1GB_Bcont4GB_r0: A=1GB, B continuous 4GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Bcont4GB_r0", "rows": {"A": 40, "B": 106}, "exit": [0, 0]} (29.6s)
+[30/202] 20:14:32 rq2/A1GB_Btogether4GB_r0: A=1GB, B single 4GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Btogether4GB_r0", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.4s)
+[31/202] 20:15:01 rq2/A1GB_Bbefore4GB_r0: A=1GB, B single 4GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Bbefore4GB_r0", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.5s)
+[32/202] 20:15:29 rq2/A1GB_Bcont8GB_r0: A=1GB, B continuous 8GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Bcont8GB_r0", "rows": {"A": 40, "B": 53}, "exit": [0, 0]} (29.7s)
+[33/202] 20:15:59 rq2/A1GB_Btogether8GB_r0: A=1GB, B single 8GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Btogether8GB_r0", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.6s)
+[34/202] 20:16:28 rq2/A1GB_Bbefore8GB_r0: A=1GB, B single 8GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Bbefore8GB_r0", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.6s)
+[35/202] 20:16:56 rq2/A1GB_Bduty25_r0: A=1GB, B 1GB arrivals duty~25%
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Bduty25_r0", "rows": {"A": 40, "B": 117}, "exit": [0, 0]} (30.5s)
+[36/202] 20:17:27 rq2/A1GB_Bduty50_r0: A=1GB, B 1GB arrivals duty~50%
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Bduty50_r0", "rows": {"A": 40, "B": 234}, "exit": [0, 0]} (30.7s)
+[37/202] 20:17:58 rq3/A_alone_r0: A continuous 1 stream alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_alone_r0", "rows": {"A": 842}, "exit": [0]} (17.7s)
+[38/202] 20:18:15 rq3/B1str_alone_r0: B alone, 1 streams
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/B1str_alone_r0", "rows": {"B": 842}, "exit": [0]} (17.7s)
+[39/202] 20:18:33 rq3/A_B1str_r0: A 1 stream vs B 1 streams
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_B1str_r0", "rows": {"A": 422, "B": 422}, "exit": [0, 0]} (17.8s)
+[40/202] 20:18:51 rq3/A_B1proc_r0: A 1 stream vs B as 1 processes x 1 stream
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_B1proc_r0", "rows": {"A": 422, "B0": 422}, "exit": [0, 0]} (17.8s)
+[41/202] 20:19:09 rq3/B2str_alone_r0: B alone, 2 streams
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/B2str_alone_r0", "rows": {"B": 842}, "exit": [0]} (17.6s)
+[42/202] 20:19:26 rq3/A_B2str_r0: A 1 stream vs B 2 streams
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_B2str_r0", "rows": {"A": 413, "B": 432}, "exit": [0, 0]} (17.8s)
+[43/202] 20:19:44 rq3/A_B2proc_r0: A 1 stream vs B as 2 processes x 1 stream
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_B2proc_r0", "rows": {"B0": 282, "B1": 282, "A": 282}, "exit": [0, 0, 0]} (17.9s)
+[44/202] 20:20:02 rq3/B4str_alone_r0: B alone, 4 streams
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/B4str_alone_r0", "rows": {"B": 844}, "exit": [0]} (17.7s)
+[45/202] 20:20:20 rq3/A_B4str_r0: A 1 stream vs B 4 streams
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_B4str_r0", "rows": {"A": 408, "B": 436}, "exit": [0, 0]} (17.8s)
+[46/202] 20:20:38 rq3/A_B4proc_r0: A 1 stream vs B as 4 processes x 1 stream
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_B4proc_r0", "rows": {"B2": 169, "A": 169, "B3": 169, "B1": 169, "B0": 170}, "exit": [0, 0, 0, 0, 0]} (18.2s)
+[47/202] 20:20:56 rq3/B8str_alone_r0: B alone, 8 streams
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/B8str_alone_r0", "rows": {"B": 848}, "exit": [0]} (17.7s)
+[48/202] 20:21:14 rq3/A_B8str_r0: A 1 stream vs B 8 streams
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_B8str_r0", "rows": {"A": 410, "B": 440}, "exit": [0, 0]} (17.9s)
+[49/202] 20:21:32 rq3/A_B8proc_r0: A 1 stream vs B as 8 processes x 1 stream
+    ch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_B8proc_r0", "rows": {"B1": 94, "A": 94, "B5": 94, "B3": 94, "B2": 94, "B7": 94, "B0": 94, "B4": 94, "B6": 94}, "exit": [0, 0, 0, 0, 0, 0, 0, 0, 0]} (18.8s)
+[50/202] 20:21:51 rq3/B8proc_alone_r0: B alone as 8 processes
+    ch/network/sv4318/pd_comm_fairness/raw_results/rq3/B8proc_alone_r0", "rows": {"B7": 106, "B6": 106, "B0": 106, "B3": 106, "B4": 106, "B5": 106, "B1": 106, "B2": 106}, "exit": [0, 0, 0, 0, 0, 0, 0, 0]} (18.6s)
+[51/202] 20:22:09 rq4/B8GB_chunkbulk_alone_r0: B alone 8GB flows chunk=bulk
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/B8GB_chunkbulk_alone_r0", "rows": {"B": 32}, "exit": [0]} (19.9s)
+[52/202] 20:22:29 rq4/B8GB_chunk1GB_alone_r0: B alone 8GB flows chunk=1GB
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/B8GB_chunk1GB_alone_r0", "rows": {"B": 253}, "exit": [0]} (19.8s)
+[53/202] 20:22:49 rq4/B8GB_chunk256MB_alone_r0: B alone 8GB flows chunk=256MB
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/B8GB_chunk256MB_alone_r0", "rows": {"B": 1010}, "exit": [0]} (19.6s)
+[54/202] 20:23:09 rq4/B8GB_chunk64MB_alone_r0: B alone 8GB flows chunk=64MB
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/B8GB_chunk64MB_alone_r0", "rows": {"B": 4017}, "exit": [0]} (19.6s)
+[55/202] 20:23:28 rq4/B8GB_chunk16MB_alone_r0: B alone 8GB flows chunk=16MB
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/B8GB_chunk16MB_alone_r0", "rows": {"B": 15724}, "exit": [0]} (19.7s)
+[56/202] 20:23:48 rq4/A64MB_B8GB_chunkbulk_r0: A=64MB random arrivals, B 8GB chunk=bulk, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunkbulk_r0", "rows": {"A": 40, "B": 69}, "exit": [0, 0]} (34.0s)
+[57/202] 20:24:22 rq4/A64MB_B8GB_chunkbulk_yield_r0: A=64MB random arrivals, B 8GB chunk=bulk, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunkbulk_yield_r0", "rows": {"A": 40, "B": 69}, "exit": [0, 0]} (34.0s)
+[58/202] 20:24:56 rq4/A64MB_B8GB_chunk1GB_r0: A=64MB random arrivals, B 8GB chunk=1GB, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunk1GB_r0", "rows": {"A": 40, "B": 553}, "exit": [0, 0]} (34.0s)
+[59/202] 20:25:30 rq4/A64MB_B8GB_chunk1GB_yield_r0: A=64MB random arrivals, B 8GB chunk=1GB, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunk1GB_yield_r0", "rows": {"A": 40, "B": 553}, "exit": [0, 0]} (34.1s)
+[60/202] 20:26:04 rq4/A64MB_B8GB_chunk256MB_r0: A=64MB random arrivals, B 8GB chunk=256MB, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunk256MB_r0", "rows": {"A": 40, "B": 2205}, "exit": [0, 0]} (34.0s)
+[61/202] 20:26:38 rq4/A64MB_B8GB_chunk256MB_yield_r0: A=64MB random arrivals, B 8GB chunk=256MB, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunk256MB_yield_r0", "rows": {"A": 40, "B": 2205}, "exit": [0, 0]} (34.0s)
+[62/202] 20:27:12 rq4/A64MB_B8GB_chunk64MB_r0: A=64MB random arrivals, B 8GB chunk=64MB, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunk64MB_r0", "rows": {"A": 40, "B": 8773}, "exit": [0, 0]} (34.0s)
+[63/202] 20:27:47 rq4/A64MB_B8GB_chunk64MB_yield_r0: A=64MB random arrivals, B 8GB chunk=64MB, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunk64MB_yield_r0", "rows": {"A": 40, "B": 8761}, "exit": [0, 0]} (34.1s)
+[64/202] 20:28:21 rq4/A64MB_B8GB_chunk16MB_r0: A=64MB random arrivals, B 8GB chunk=16MB, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunk16MB_r0", "rows": {"A": 40, "B": 34318}, "exit": [0, 0]} (34.1s)
+[65/202] 20:28:55 rq4/A64MB_B8GB_chunk16MB_yield_r0: A=64MB random arrivals, B 8GB chunk=16MB, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunk16MB_yield_r0", "rows": {"A": 40, "B": 34244}, "exit": [0, 0]} (34.3s)
+[66/202] 20:29:29 rq4/A256MB_B8GB_chunkbulk_r0: A=256MB random arrivals, B 8GB chunk=bulk, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunkbulk_r0", "rows": {"A": 40, "B": 69}, "exit": [0, 0]} (34.3s)
+[67/202] 20:30:04 rq4/A256MB_B8GB_chunkbulk_yield_r0: A=256MB random arrivals, B 8GB chunk=bulk, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunkbulk_yield_r0", "rows": {"A": 40, "B": 68}, "exit": [0, 0]} (34.0s)
+[68/202] 20:30:38 rq4/A256MB_B8GB_chunk1GB_r0: A=256MB random arrivals, B 8GB chunk=1GB, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunk1GB_r0", "rows": {"A": 40, "B": 545}, "exit": [0, 0]} (34.0s)
+[69/202] 20:31:12 rq4/A256MB_B8GB_chunk1GB_yield_r0: A=256MB random arrivals, B 8GB chunk=1GB, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunk1GB_yield_r0", "rows": {"A": 40, "B": 545}, "exit": [0, 0]} (34.0s)
+[70/202] 20:31:46 rq4/A256MB_B8GB_chunk256MB_r0: A=256MB random arrivals, B 8GB chunk=256MB, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunk256MB_r0", "rows": {"A": 40, "B": 2176}, "exit": [0, 0]} (34.0s)
+[71/202] 20:32:20 rq4/A256MB_B8GB_chunk256MB_yield_r0: A=256MB random arrivals, B 8GB chunk=256MB, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunk256MB_yield_r0", "rows": {"A": 40, "B": 2175}, "exit": [0, 0]} (34.0s)
+[72/202] 20:32:54 rq4/A256MB_B8GB_chunk64MB_r0: A=256MB random arrivals, B 8GB chunk=64MB, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunk64MB_r0", "rows": {"A": 40, "B": 8655}, "exit": [0, 0]} (34.0s)
+[73/202] 20:33:28 rq4/A256MB_B8GB_chunk64MB_yield_r0: A=256MB random arrivals, B 8GB chunk=64MB, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunk64MB_yield_r0", "rows": {"A": 40, "B": 8650}, "exit": [0, 0]} (34.1s)
+[74/202] 20:34:02 rq4/A256MB_B8GB_chunk16MB_r0: A=256MB random arrivals, B 8GB chunk=16MB, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunk16MB_r0", "rows": {"A": 40, "B": 33843}, "exit": [0, 0]} (34.1s)
+[75/202] 20:34:36 rq4/A256MB_B8GB_chunk16MB_yield_r0: A=256MB random arrivals, B 8GB chunk=16MB, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunk16MB_yield_r0", "rows": {"A": 40, "B": 33779}, "exit": [0, 0]} (34.2s)
+[76/202] 20:35:10 rq6/Cgemm_dev1_none_r0: compute gemm on GPU1, background none
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cgemm_dev1_none_r0", "rows": {"C": 120}, "exit": [0]} (14.5s)
+[77/202] 20:35:25 rq6/Cgemm_dev1_B01push_r0: compute gemm on GPU1, background B01push
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cgemm_dev1_B01push_r0", "rows": {"C": 120, "B": 43}, "exit": [0, 0]} (15.8s)
+[78/202] 20:35:41 rq6/Cgemm_dev1_B10push_r0: compute gemm on GPU1, background B10push
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cgemm_dev1_B10push_r0", "rows": {"C": 120, "B": 43}, "exit": [0, 0]} (15.9s)
+[79/202] 20:35:57 rq6/Cgemm_dev1_B01pull_r0: compute gemm on GPU1, background B01pull
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cgemm_dev1_B01pull_r0", "rows": {"C": 120, "B": 43}, "exit": [0, 0]} (15.8s)
+[80/202] 20:36:13 rq6/Cgemm_dev1_Bbidir_r0: compute gemm on GPU1, background bidirectional 4GB
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cgemm_dev1_Bbidir_r0", "rows": {"C": 120, "B": 39, "B2": 39}, "exit": [0, 0, 0]} (15.9s)
+[81/202] 20:36:29 rq6/Cgemm_dev0_B01push_r0: compute gemm on GPU0 (source), background 0->1 push 4GB
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cgemm_dev0_B01push_r0", "rows": {"C": 120, "B": 43}, "exit": [0, 0]} (15.8s)
+[82/202] 20:36:44 rq6/Cgemm_dev0_none_r0: compute gemm on GPU0 alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cgemm_dev0_none_r0", "rows": {"C": 120}, "exit": [0]} (14.6s)
+[83/202] 20:36:59 rq6/Cmembw_dev1_none_r0: compute membw on GPU1, background none
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cmembw_dev1_none_r0", "rows": {"C": 120}, "exit": [0]} (14.6s)
+[84/202] 20:37:14 rq6/Cmembw_dev1_B01push_r0: compute membw on GPU1, background B01push
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cmembw_dev1_B01push_r0", "rows": {"C": 120, "B": 43}, "exit": [0, 0]} (15.8s)
+[85/202] 20:37:30 rq6/Cmembw_dev1_B10push_r0: compute membw on GPU1, background B10push
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cmembw_dev1_B10push_r0", "rows": {"C": 120, "B": 43}, "exit": [0, 0]} (15.8s)
+[86/202] 20:37:45 rq6/Cmembw_dev1_B01pull_r0: compute membw on GPU1, background B01pull
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cmembw_dev1_B01pull_r0", "rows": {"C": 120, "B": 43}, "exit": [0, 0]} (15.8s)
+[87/202] 20:38:01 rq6/Cmembw_dev1_Bbidir_r0: compute membw on GPU1, background bidirectional 4GB
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cmembw_dev1_Bbidir_r0", "rows": {"C": 120, "B": 39, "B2": 39}, "exit": [0, 0, 0]} (16.0s)
+[88/202] 20:38:17 rq6/Cmembw_dev0_B01push_r0: compute membw on GPU0 (source), background 0->1 push 4GB
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cmembw_dev0_B01push_r0", "rows": {"C": 120, "B": 43}, "exit": [0, 0]} (15.8s)
+[89/202] 20:38:33 rq6/Cmembw_dev0_none_r0: compute membw on GPU0 alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cmembw_dev0_none_r0", "rows": {"C": 120}, "exit": [0]} (14.6s)
+[90/202] 20:38:48 rq6/Cgemv_dev1_none_r0: compute gemv on GPU1, background none
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cgemv_dev1_none_r0", "rows": {"C": 120}, "exit": [0]} (14.6s)
+[91/202] 20:39:03 rq6/Cgemv_dev1_B01push_r0: compute gemv on GPU1, background B01push
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cgemv_dev1_B01push_r0", "rows": {"C": 120, "B": 43}, "exit": [0, 0]} (15.9s)
+[92/202] 20:39:18 rq6/Cgemv_dev1_B10push_r0: compute gemv on GPU1, background B10push
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cgemv_dev1_B10push_r0", "rows": {"C": 120, "B": 43}, "exit": [0, 0]} (15.8s)
+[93/202] 20:39:34 rq6/Cgemv_dev1_B01pull_r0: compute gemv on GPU1, background B01pull
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cgemv_dev1_B01pull_r0", "rows": {"C": 120, "B": 42}, "exit": [0, 0]} (15.7s)
+[94/202] 20:39:50 rq6/Cgemv_dev1_Bbidir_r0: compute gemv on GPU1, background bidirectional 4GB
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cgemv_dev1_Bbidir_r0", "rows": {"C": 120, "B": 39, "B2": 39}, "exit": [0, 0, 0]} (15.9s)
+[95/202] 20:40:06 rq6/Cgemv_dev0_B01push_r0: compute gemv on GPU0 (source), background 0->1 push 4GB
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cgemv_dev0_B01push_r0", "rows": {"C": 120, "B": 43}, "exit": [0, 0]} (15.8s)
+[96/202] 20:40:22 rq6/Cgemv_dev0_none_r0: compute gemv on GPU0 alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/Cgemv_dev0_none_r0", "rows": {"C": 120}, "exit": [0]} (14.7s)
+[97/202] 20:40:37 rq6/A256MB_Ccontgemm_dev1_r0: A=256MB, GPU1 runs gemm back-to-back
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/A256MB_Ccontgemm_dev1_r0", "rows": {"C": 1000, "A": 40}, "exit": [0, 0]} (18.4s)
+[98/202] 20:40:55 rq6/A256MB_Ccontgemm_dev0_r0: A=256MB, GPU0 runs gemm back-to-back
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/A256MB_Ccontgemm_dev0_r0", "rows": {"C": 1000, "A": 40}, "exit": [0, 0]} (18.4s)
+[99/202] 20:41:13 rq6/A256MB_Ccontmembw_dev1_r0: A=256MB, GPU1 runs membw back-to-back
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/A256MB_Ccontmembw_dev1_r0", "rows": {"C": 1000, "A": 40}, "exit": [0, 0]} (18.4s)
+[100/202] 20:41:32 rq6/A256MB_Ccontmembw_dev0_r0: A=256MB, GPU0 runs membw back-to-back
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/A256MB_Ccontmembw_dev0_r0", "rows": {"C": 1000, "A": 40}, "exit": [0, 0]} (18.4s)
+[101/202] 20:41:50 rq6/A256MB_Ccontgemv_dev1_r0: A=256MB, GPU1 runs gemv back-to-back
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/A256MB_Ccontgemv_dev1_r0", "rows": {"A": 40, "C": 1000}, "exit": [0, 0]} (19.1s)
+[102/202] 20:42:09 rq6/A256MB_Ccontgemv_dev0_r0: A=256MB, GPU0 runs gemv back-to-back
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq6/A256MB_Ccontgemv_dev0_r0", "rows": {"A": 40, "C": 1000}, "exit": [0, 0]} (19.1s)
+[103/202] 20:42:29 rq7/A256MB_alone_r0: A=256MB alone (0->1)
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq7/A256MB_alone_r0", "rows": {"A": 40}, "exit": [0]} (18.4s)
+[104/202] 20:42:47 rq7/A256MB_Bsame_r0: A=256MB 0->1, B 4GB continuous 0->1
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq7/A256MB_Bsame_r0", "rows": {"A": 40, "B": 61}, "exit": [0, 0]} (19.8s)
+[105/202] 20:43:07 rq7/A256MB_Breverse_r0: A=256MB 0->1, B 4GB continuous 1->0
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq7/A256MB_Breverse_r0", "rows": {"A": 40, "B": 63}, "exit": [0, 0]} (19.6s)
+[106/202] 20:43:27 rq7/A256MB_Bboth_r0: A=256MB 0->1, B 4GB continuous both directions
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq7/A256MB_Bboth_r0", "rows": {"A": 40, "B": 55, "B2": 58}, "exit": [0, 0, 0]} (19.8s)
+[107/202] 20:43:46 rq7/A1GB_alone_r0: A=1GB alone (0->1)
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq7/A1GB_alone_r0", "rows": {"A": 40}, "exit": [0]} (18.5s)
+[108/202] 20:44:05 rq7/A1GB_Bsame_r0: A=1GB 0->1, B 4GB continuous 0->1
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq7/A1GB_Bsame_r0", "rows": {"A": 40, "B": 54}, "exit": [0, 0]} (19.7s)
+[109/202] 20:44:25 rq7/A1GB_Breverse_r0: A=1GB 0->1, B 4GB continuous 1->0
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq7/A1GB_Breverse_r0", "rows": {"A": 40, "B": 63}, "exit": [0, 0]} (19.8s)
+[110/202] 20:44:45 rq7/A1GB_Bboth_r0: A=1GB 0->1, B 4GB continuous both directions
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq7/A1GB_Bboth_r0", "rows": {"A": 40, "B": 48, "B2": 58}, "exit": [0, 0, 0]} (20.0s)
+[111/202] 20:45:05 rq5/P32k_bulk_alone_r0: prefill 32k bulk alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq5/P32k_bulk_alone_r0", "rows": {"P": 6}, "exit": [0]} (31.9s)
+[112/202] 20:45:37 rq5/P32k_bulk_A256MB_r0: prefill 32k bulk + foreground A 256MB every 100ms
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq5/P32k_bulk_A256MB_r0", "rows": {"P": 6, "A": 250}, "exit": [0, 0]} (33.6s)
+[113/202] 20:46:10 rq5/P32k_layerwise_alone_r0: prefill 32k layerwise alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq5/P32k_layerwise_alone_r0", "rows": {"P": 6}, "exit": [0]} (31.8s)
+[114/202] 20:46:42 rq5/P32k_layerwise_A256MB_r0: prefill 32k layerwise + foreground A 256MB every 100ms
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq5/P32k_layerwise_A256MB_r0", "rows": {"P": 6, "A": 250}, "exit": [0, 0]} (33.7s)
+[115/202] 20:47:16 rq5/P4k_bulk_alone_r0: prefill 4k bulk alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq5/P4k_bulk_alone_r0", "rows": {"P": 25}, "exit": [0]} (23.4s)
+[116/202] 20:47:39 rq5/P4k_bulk_A256MB_r0: prefill 4k bulk + foreground A 256MB every 100ms
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq5/P4k_bulk_A256MB_r0", "rows": {"P": 25, "A": 160}, "exit": [0, 0]} (24.5s)
+[117/202] 20:48:04 rq5/P4k_layerwise_alone_r0: prefill 4k layerwise alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq5/P4k_layerwise_alone_r0", "rows": {"P": 25}, "exit": [0]} (23.5s)
+[118/202] 20:48:27 rq5/P4k_layerwise_A256MB_r0: prefill 4k layerwise + foreground A 256MB every 100ms
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq5/P4k_layerwise_A256MB_r0", "rows": {"P": 25, "A": 160}, "exit": [0, 0]} (24.5s)
+[119/202] 20:48:52 rq5/Pstress_bulk_alone_r0: prefill stress bulk alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq5/Pstress_bulk_alone_r0", "rows": {"P": 25}, "exit": [0]} (23.4s)
+[120/202] 20:49:15 rq5/Pstress_bulk_A256MB_r0: prefill stress bulk + foreground A 256MB every 100ms
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq5/Pstress_bulk_A256MB_r0", "rows": {"P": 25, "A": 160}, "exit": [0, 0]} (24.6s)
+[121/202] 20:49:40 rq5/Pstress_layerwise_alone_r0: prefill stress layerwise alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq5/Pstress_layerwise_alone_r0", "rows": {"P": 25}, "exit": [0]} (23.3s)
+[122/202] 20:50:03 rq5/Pstress_layerwise_A256MB_r0: prefill stress layerwise + foreground A 256MB every 100ms
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq5/Pstress_layerwise_A256MB_r0", "rows": {"P": 25, "A": 160}, "exit": [0, 0]} (24.5s)
+[123/202] 20:50:28 rq5/A256MB_alone_100ms_r0: A 256MB every 100 ms alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq5/A256MB_alone_100ms_r0", "rows": {"A": 150}, "exit": [0]} (23.6s)
+[124/202] 20:50:52 falsA/A256MB_B4proc4str_r0: A=256MB, B = 4 processes x 4 streams 1GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/falsA/A256MB_B4proc4str_r0", "rows": {"A": 40, "B3": 116, "B2": 116, "B0": 116, "B1": 116}, "exit": [0, 0, 0, 0, 0]} (30.6s)
+[125/202] 20:51:22 falsA/A256MB_B4proc4str_bidir_r0: A=256MB, B = 2 proc x 4 str each direction
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/falsA/A256MB_B4proc4str_bidir_r0", "rows": {"A": 40, "B3": 212, "B2": 212, "B0": 208, "B1": 208}, "exit": [0, 0, 0, 0, 0]} (30.9s)
+[126/202] 20:51:53 falsA/A1GB_B4proc4str_r0: A=1GB, B = 4 processes x 4 streams 1GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/falsA/A1GB_B4proc4str_r0", "rows": {"A": 40, "B2": 108, "B1": 108, "B3": 108, "B0": 108}, "exit": [0, 0, 0, 0, 0]} (30.5s)
+[127/202] 20:52:24 falsA/A1GB_B4proc4str_bidir_r0: A=1GB, B = 2 proc x 4 str each direction
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/falsA/A1GB_B4proc4str_bidir_r0", "rows": {"A": 40, "B1": 192, "B0": 192, "B3": 212, "B2": 212}, "exit": [0, 0, 0, 0, 0]} (30.3s)
+[128/202] 20:52:54 rq2/A64MB_alone_r1: A=64MB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_alone_r1", "rows": {"A": 40}, "exit": [0]} (28.2s)
+[129/202] 20:53:22 rq2/A64MB_Bcont1GB_r1: A=64MB, B continuous 1GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Bcont1GB_r1", "rows": {"A": 40, "B": 462}, "exit": [0, 0]} (29.7s)
+[130/202] 20:53:52 rq2/A64MB_Btogether1GB_r1: A=64MB, B single 1GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Btogether1GB_r1", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.3s)
+[131/202] 20:54:20 rq2/A64MB_Bbefore1GB_r1: A=64MB, B single 1GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Bbefore1GB_r1", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.3s)
+[132/202] 20:54:49 rq2/A64MB_Bcont4GB_r1: A=64MB, B continuous 4GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Bcont4GB_r1", "rows": {"A": 40, "B": 116}, "exit": [0, 0]} (29.8s)
+[133/202] 20:55:19 rq2/A64MB_Btogether4GB_r1: A=64MB, B single 4GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Btogether4GB_r1", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.3s)
+[134/202] 20:55:47 rq2/A64MB_Bbefore4GB_r1: A=64MB, B single 4GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Bbefore4GB_r1", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.3s)
+[135/202] 20:56:15 rq2/A64MB_Bcont8GB_r1: A=64MB, B continuous 8GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Bcont8GB_r1", "rows": {"A": 40, "B": 58}, "exit": [0, 0]} (29.8s)
+[136/202] 20:56:45 rq2/A64MB_Btogether8GB_r1: A=64MB, B single 8GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Btogether8GB_r1", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.6s)
+[137/202] 20:57:14 rq2/A64MB_Bbefore8GB_r1: A=64MB, B single 8GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Bbefore8GB_r1", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.6s)
+[138/202] 20:57:42 rq2/A64MB_Bduty25_r1: A=64MB, B 1GB arrivals duty~25%
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Bduty25_r1", "rows": {"A": 40, "B": 117}, "exit": [0, 0]} (30.5s)
+[139/202] 20:58:13 rq2/A64MB_Bduty50_r1: A=64MB, B 1GB arrivals duty~50%
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A64MB_Bduty50_r1", "rows": {"A": 40, "B": 234}, "exit": [0, 0]} (30.7s)
+[140/202] 20:58:44 rq2/A256MB_alone_r1: A=256MB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_alone_r1", "rows": {"A": 40}, "exit": [0]} (28.1s)
+[141/202] 20:59:12 rq2/A256MB_Bcont1GB_r1: A=256MB, B continuous 1GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Bcont1GB_r1", "rows": {"A": 40, "B": 454}, "exit": [0, 0]} (29.7s)
+[142/202] 20:59:42 rq2/A256MB_Btogether1GB_r1: A=256MB, B single 1GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Btogether1GB_r1", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.2s)
+[143/202] 21:00:10 rq2/A256MB_Bbefore1GB_r1: A=256MB, B single 1GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Bbefore1GB_r1", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.3s)
+[144/202] 21:00:38 rq2/A256MB_Bcont4GB_r1: A=256MB, B continuous 4GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Bcont4GB_r1", "rows": {"A": 40, "B": 114}, "exit": [0, 0]} (29.7s)
+[145/202] 21:01:08 rq2/A256MB_Btogether4GB_r1: A=256MB, B single 4GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Btogether4GB_r1", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.4s)
+[146/202] 21:01:36 rq2/A256MB_Bbefore4GB_r1: A=256MB, B single 4GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Bbefore4GB_r1", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.3s)
+[147/202] 21:02:05 rq2/A256MB_Bcont8GB_r1: A=256MB, B continuous 8GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Bcont8GB_r1", "rows": {"A": 40, "B": 57}, "exit": [0, 0]} (29.8s)
+[148/202] 21:02:35 rq2/A256MB_Btogether8GB_r1: A=256MB, B single 8GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Btogether8GB_r1", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.6s)
+[149/202] 21:03:03 rq2/A256MB_Bbefore8GB_r1: A=256MB, B single 8GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Bbefore8GB_r1", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.5s)
+[150/202] 21:03:32 rq2/A256MB_Bduty25_r1: A=256MB, B 1GB arrivals duty~25%
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Bduty25_r1", "rows": {"A": 40, "B": 117}, "exit": [0, 0]} (30.6s)
+[151/202] 21:04:02 rq2/A256MB_Bduty50_r1: A=256MB, B 1GB arrivals duty~50%
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A256MB_Bduty50_r1", "rows": {"A": 40, "B": 234}, "exit": [0, 0]} (30.6s)
+[152/202] 21:04:33 rq2/A1GB_alone_r1: A=1GB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_alone_r1", "rows": {"A": 40}, "exit": [0]} (28.2s)
+[153/202] 21:05:01 rq2/A1GB_Bcont1GB_r1: A=1GB, B continuous 1GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Bcont1GB_r1", "rows": {"A": 40, "B": 424}, "exit": [0, 0]} (29.7s)
+[154/202] 21:05:31 rq2/A1GB_Btogether1GB_r1: A=1GB, B single 1GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Btogether1GB_r1", "rows": {"B": 40, "A": 40}, "exit": [0, 0]} (28.4s)
+[155/202] 21:06:00 rq2/A1GB_Bbefore1GB_r1: A=1GB, B single 1GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Bbefore1GB_r1", "rows": {"B": 40, "A": 40}, "exit": [0, 0]} (28.4s)
+[156/202] 21:06:28 rq2/A1GB_Bcont4GB_r1: A=1GB, B continuous 4GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Bcont4GB_r1", "rows": {"A": 40, "B": 107}, "exit": [0, 0]} (29.9s)
+[157/202] 21:06:58 rq2/A1GB_Btogether4GB_r1: A=1GB, B single 4GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Btogether4GB_r1", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.4s)
+[158/202] 21:07:26 rq2/A1GB_Bbefore4GB_r1: A=1GB, B single 4GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Bbefore4GB_r1", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.4s)
+[159/202] 21:07:55 rq2/A1GB_Bcont8GB_r1: A=1GB, B continuous 8GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Bcont8GB_r1", "rows": {"A": 40, "B": 53}, "exit": [0, 0]} (29.7s)
+[160/202] 21:08:24 rq2/A1GB_Btogether8GB_r1: A=1GB, B single 8GB starting together
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Btogether8GB_r1", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.6s)
+[161/202] 21:08:53 rq2/A1GB_Bbefore8GB_r1: A=1GB, B single 8GB starting 20 ms before A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Bbefore8GB_r1", "rows": {"A": 40, "B": 40}, "exit": [0, 0]} (28.6s)
+[162/202] 21:09:22 rq2/A1GB_Bduty25_r1: A=1GB, B 1GB arrivals duty~25%
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Bduty25_r1", "rows": {"A": 40, "B": 117}, "exit": [0, 0]} (30.5s)
+[163/202] 21:09:52 rq2/A1GB_Bduty50_r1: A=1GB, B 1GB arrivals duty~50%
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq2/A1GB_Bduty50_r1", "rows": {"A": 40, "B": 234}, "exit": [0, 0]} (30.6s)
+[164/202] 21:10:23 rq3/A_alone_r1: A continuous 1 stream alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_alone_r1", "rows": {"A": 842}, "exit": [0]} (17.7s)
+[165/202] 21:10:41 rq3/B1str_alone_r1: B alone, 1 streams
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/B1str_alone_r1", "rows": {"B": 842}, "exit": [0]} (17.7s)
+[166/202] 21:10:58 rq3/A_B1str_r1: A 1 stream vs B 1 streams
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_B1str_r1", "rows": {"B": 422, "A": 422}, "exit": [0, 0]} (17.8s)
+[167/202] 21:11:16 rq3/A_B1proc_r1: A 1 stream vs B as 1 processes x 1 stream
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_B1proc_r1", "rows": {"A": 422, "B0": 422}, "exit": [0, 0]} (17.9s)
+[168/202] 21:11:34 rq3/B2str_alone_r1: B alone, 2 streams
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/B2str_alone_r1", "rows": {"B": 842}, "exit": [0]} (17.6s)
+[169/202] 21:11:52 rq3/A_B2str_r1: A 1 stream vs B 2 streams
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_B2str_r1", "rows": {"A": 413, "B": 432}, "exit": [0, 0]} (17.8s)
+[170/202] 21:12:10 rq3/A_B2proc_r1: A 1 stream vs B as 2 processes x 1 stream
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_B2proc_r1", "rows": {"A": 281, "B0": 281, "B1": 281}, "exit": [0, 0, 0]} (17.9s)
+[171/202] 21:12:28 rq3/B4str_alone_r1: B alone, 4 streams
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/B4str_alone_r1", "rows": {"B": 844}, "exit": [0]} (17.7s)
+[172/202] 21:12:45 rq3/A_B4str_r1: A 1 stream vs B 4 streams
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_B4str_r1", "rows": {"A": 408, "B": 436}, "exit": [0, 0]} (17.8s)
+[173/202] 21:13:03 rq3/A_B4proc_r1: A 1 stream vs B as 4 processes x 1 stream
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_B4proc_r1", "rows": {"B1": 169, "B2": 169, "B3": 169, "A": 169, "B0": 169}, "exit": [0, 0, 0, 0, 0]} (18.3s)
+[174/202] 21:13:22 rq3/B8str_alone_r1: B alone, 8 streams
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/B8str_alone_r1", "rows": {"B": 848}, "exit": [0]} (17.7s)
+[175/202] 21:13:39 rq3/A_B8str_r1: A 1 stream vs B 8 streams
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_B8str_r1", "rows": {"A": 408, "B": 440}, "exit": [0, 0]} (17.8s)
+[176/202] 21:13:57 rq3/A_B8proc_r1: A 1 stream vs B as 8 processes x 1 stream
+    ch/network/sv4318/pd_comm_fairness/raw_results/rq3/A_B8proc_r1", "rows": {"A": 94, "B4": 94, "B0": 94, "B5": 94, "B3": 94, "B7": 94, "B1": 94, "B6": 94, "B2": 94}, "exit": [0, 0, 0, 0, 0, 0, 0, 0, 0]} (18.7s)
+[177/202] 21:14:16 rq3/B8proc_alone_r1: B alone as 8 processes
+    ch/network/sv4318/pd_comm_fairness/raw_results/rq3/B8proc_alone_r1", "rows": {"B6": 106, "B0": 106, "B4": 106, "B1": 106, "B3": 106, "B5": 106, "B7": 106, "B2": 106}, "exit": [0, 0, 0, 0, 0, 0, 0, 0]} (18.7s)
+[178/202] 21:14:35 rq4/B8GB_chunkbulk_alone_r1: B alone 8GB flows chunk=bulk
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/B8GB_chunkbulk_alone_r1", "rows": {"B": 32}, "exit": [0]} (19.8s)
+[179/202] 21:14:55 rq4/B8GB_chunk1GB_alone_r1: B alone 8GB flows chunk=1GB
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/B8GB_chunk1GB_alone_r1", "rows": {"B": 253}, "exit": [0]} (19.7s)
+[180/202] 21:15:14 rq4/B8GB_chunk256MB_alone_r1: B alone 8GB flows chunk=256MB
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/B8GB_chunk256MB_alone_r1", "rows": {"B": 1010}, "exit": [0]} (19.6s)
+[181/202] 21:15:34 rq4/B8GB_chunk64MB_alone_r1: B alone 8GB flows chunk=64MB
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/B8GB_chunk64MB_alone_r1", "rows": {"B": 4017}, "exit": [0]} (19.7s)
+[182/202] 21:15:54 rq4/B8GB_chunk16MB_alone_r1: B alone 8GB flows chunk=16MB
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/B8GB_chunk16MB_alone_r1", "rows": {"B": 15701}, "exit": [0]} (19.8s)
+[183/202] 21:16:14 rq4/A64MB_B8GB_chunkbulk_r1: A=64MB random arrivals, B 8GB chunk=bulk, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunkbulk_r1", "rows": {"A": 40, "B": 69}, "exit": [0, 0]} (34.0s)
+[184/202] 21:16:48 rq4/A64MB_B8GB_chunkbulk_yield_r1: A=64MB random arrivals, B 8GB chunk=bulk, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunkbulk_yield_r1", "rows": {"A": 40, "B": 69}, "exit": [0, 0]} (34.0s)
+[185/202] 21:17:22 rq4/A64MB_B8GB_chunk1GB_r1: A=64MB random arrivals, B 8GB chunk=1GB, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunk1GB_r1", "rows": {"A": 40, "B": 553}, "exit": [0, 0]} (33.9s)
+[186/202] 21:17:56 rq4/A64MB_B8GB_chunk1GB_yield_r1: A=64MB random arrivals, B 8GB chunk=1GB, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunk1GB_yield_r1", "rows": {"A": 40, "B": 553}, "exit": [0, 0]} (34.1s)
+[187/202] 21:18:30 rq4/A64MB_B8GB_chunk256MB_r1: A=64MB random arrivals, B 8GB chunk=256MB, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunk256MB_r1", "rows": {"A": 40, "B": 2205}, "exit": [0, 0]} (34.0s)
+[188/202] 21:19:04 rq4/A64MB_B8GB_chunk256MB_yield_r1: A=64MB random arrivals, B 8GB chunk=256MB, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunk256MB_yield_r1", "rows": {"A": 40, "B": 2205}, "exit": [0, 0]} (34.0s)
+[189/202] 21:19:38 rq4/A64MB_B8GB_chunk64MB_r1: A=64MB random arrivals, B 8GB chunk=64MB, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunk64MB_r1", "rows": {"A": 40, "B": 8773}, "exit": [0, 0]} (34.1s)
+[190/202] 21:20:12 rq4/A64MB_B8GB_chunk64MB_yield_r1: A=64MB random arrivals, B 8GB chunk=64MB, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunk64MB_yield_r1", "rows": {"A": 40, "B": 8769}, "exit": [0, 0]} (34.0s)
+[191/202] 21:20:46 rq4/A64MB_B8GB_chunk16MB_r1: A=64MB random arrivals, B 8GB chunk=16MB, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunk16MB_r1", "rows": {"A": 40, "B": 34255}, "exit": [0, 0]} (34.1s)
+[192/202] 21:21:20 rq4/A64MB_B8GB_chunk16MB_yield_r1: A=64MB random arrivals, B 8GB chunk=16MB, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A64MB_B8GB_chunk16MB_yield_r1", "rows": {"A": 40, "B": 34240}, "exit": [0, 0]} (34.3s)
+[193/202] 21:21:55 rq4/A256MB_B8GB_chunkbulk_r1: A=256MB random arrivals, B 8GB chunk=bulk, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunkbulk_r1", "rows": {"A": 40, "B": 69}, "exit": [0, 0]} (34.3s)
+[194/202] 21:22:29 rq4/A256MB_B8GB_chunkbulk_yield_r1: A=256MB random arrivals, B 8GB chunk=bulk, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunkbulk_yield_r1", "rows": {"A": 40, "B": 68}, "exit": [0, 0]} (34.1s)
+[195/202] 21:23:03 rq4/A256MB_B8GB_chunk1GB_r1: A=256MB random arrivals, B 8GB chunk=1GB, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunk1GB_r1", "rows": {"A": 40, "B": 545}, "exit": [0, 0]} (33.9s)
+[196/202] 21:23:37 rq4/A256MB_B8GB_chunk1GB_yield_r1: A=256MB random arrivals, B 8GB chunk=1GB, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunk1GB_yield_r1", "rows": {"A": 40, "B": 545}, "exit": [0, 0]} (34.0s)
+[197/202] 21:24:11 rq4/A256MB_B8GB_chunk256MB_r1: A=256MB random arrivals, B 8GB chunk=256MB, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunk256MB_r1", "rows": {"A": 40, "B": 2176}, "exit": [0, 0]} (34.0s)
+[198/202] 21:24:45 rq4/A256MB_B8GB_chunk256MB_yield_r1: A=256MB random arrivals, B 8GB chunk=256MB, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunk256MB_yield_r1", "rows": {"A": 40, "B": 2175}, "exit": [0, 0]} (34.0s)
+[199/202] 21:25:19 rq4/A256MB_B8GB_chunk64MB_r1: A=256MB random arrivals, B 8GB chunk=64MB, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunk64MB_r1", "rows": {"A": 40, "B": 8653}, "exit": [0, 0]} (34.0s)
+[200/202] 21:25:53 rq4/A256MB_B8GB_chunk64MB_yield_r1: A=256MB random arrivals, B 8GB chunk=64MB, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunk64MB_yield_r1", "rows": {"A": 40, "B": 8649}, "exit": [0, 0]} (34.1s)
+[201/202] 21:26:27 rq4/A256MB_B8GB_chunk16MB_r1: A=256MB random arrivals, B 8GB chunk=16MB, FIFO
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunk16MB_r1", "rows": {"A": 40, "B": 33836}, "exit": [0, 0]} (34.2s)
+[202/202] 21:27:02 rq4/A256MB_B8GB_chunk16MB_yield_r1: A=256MB random arrivals, B 8GB chunk=16MB, B yields to A
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/rq4/A256MB_B8GB_chunk16MB_yield_r1", "rows": {"A": 40, "B": 33773}, "exit": [0, 0]} (34.2s)
+SWEEP DONE 21:27:36

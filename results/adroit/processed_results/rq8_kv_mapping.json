@@ -1,0 +1,313 @@
+{
+ "formula": "2 * layers * kv_heads * head_dim * 2 bytes (fp16/bf16)",
+ "models": {
+  "Llama-3-8B": {
+   "dims": {
+    "repo": "NousResearch/Meta-Llama-3-8B",
+    "url": "https://huggingface.co/NousResearch/Meta-Llama-3-8B/raw/main/config.json",
+    "fetch_date": "2026-10-31",
+    "why_this_repo": "ungated mirror of meta-llama/Meta-Llama-3-8B",
+    "model_type": "llama",
+    "architectures": [
+     "LlamaForCausalLM"
+    ],
+    "hidden_size": 4096,
+    "num_hidden_layers": 32,
+    "num_attention_heads": 32,
+    "num_key_value_heads": 8,
+    "head_dim": 128,
+    "head_dim_source": "derived: hidden_size/num_attention_heads",
+    "torch_dtype": "bfloat16",
+    "max_position_embeddings": 8192,
+    "intermediate_size": 14336,
+    "vocab_size": 128256,
+    "rope_scaling": null,
+    "sliding_window": null,
+    "use_sliding_window": null,
+    "transformers_version": "4.40.0.dev0"
+   },
+   "source": "fetched (https://huggingface.co/NousResearch/Meta-Llama-3-8B/raw/main/config.json)",
+   "kv_bytes_per_token_fp16": 131072,
+   "kv_KiB_per_token": 128.0,
+   "ctx_to_GiB": {
+    "512": 0.0625,
+    "2048": 0.25,
+    "4096": 0.5,
+    "8192": 1.0,
+    "16384": 2.0,
+    "32768": 4.0,
+    "65536": 8.0,
+    "131072": 16.0
+   },
+   "size_to_tokens": {
+    "64MB": 512,
+    "256MB": 2048,
+    "1GB": 8192,
+    "4GB": 32768,
+    "8GB": 65536
+   },
+   "transfer_ms_at_22.65GBps": {
+    "512": 2.962863752759382,
+    "2048": 11.851455011037528,
+    "4096": 23.702910022075056,
+    "8192": 47.40582004415011,
+    "16384": 94.81164008830022,
+    "32768": 189.62328017660045,
+    "65536": 379.2465603532009,
+    "131072": 758.4931207064018
+   }
+  },
+  "Llama-3-70B": {
+   "dims": {
+    "repo": "NousResearch/Meta-Llama-3-70B",
+    "url": "https://huggingface.co/NousResearch/Meta-Llama-3-70B/raw/main/config.json",
+    "fetch_date": "2026-10-31",
+    "why_this_repo": "ungated mirror of meta-llama/Meta-Llama-3-70B",
+    "model_type": "llama",
+    "architectures": [
+     "LlamaForCausalLM"
+    ],
+    "hidden_size": 8192,
+    "num_hidden_layers": 80,
+    "num_attention_heads": 64,
+    "num_key_value_heads": 8,
+    "head_dim": 128,
+    "head_dim_source": "derived: hidden_size/num_attention_heads",
+    "torch_dtype": "bfloat16",
+    "max_position_embeddings": 8192,
+    "intermediate_size": 28672,
+    "vocab_size": 128256,
+    "rope_scaling": null,
+    "sliding_window": null,
+    "use_sliding_window": null,
+    "transformers_version": "4.40.0.dev0"
+   },
+   "source": "fetched (https://huggingface.co/NousResearch/Meta-Llama-3-70B/raw/main/config.json)",
+   "kv_bytes_per_token_fp16": 327680,
+   "kv_KiB_per_token": 320.0,
+   "ctx_to_GiB": {
+    "512": 0.15625,
+    "2048": 0.625,
+    "4096": 1.25,
+    "8192": 2.5,
+    "16384": 5.0,
+    "32768": 10.0,
+    "65536": 20.0,
+    "131072": 40.0
+   },
+   "size_to_tokens": {
+    "64MB": 204,
+    "256MB": 819,
+    "1GB": 3276,
+    "4GB": 13107,
+    "8GB": 26214
+   },
+   "transfer_ms_at_22.65GBps": {
+    "512": 7.407159381898454,
+    "2048": 29.628637527593817,
+    "4096": 59.257275055187634,
+    "8192": 118.51455011037527,
+    "16384": 237.02910022075054,
+    "32768": 474.05820044150107,
+    "65536": 948.1164008830021,
+    "131072": 1896.2328017660043
+   }
+  },
+  "Llama-3.2-1B": {
+   "dims": {
+    "hidden_size": 2048,
+    "num_hidden_layers": 16,
+    "num_attention_heads": 32,
+    "num_key_value_heads": 8,
+    "head_dim": 64
+   },
+   "source": "builtin",
+   "kv_bytes_per_token_fp16": 32768,
+   "kv_KiB_per_token": 32.0,
+   "ctx_to_GiB": {
+    "512": 0.015625,
+    "2048": 0.0625,
+    "4096": 0.125,
+    "8192": 0.25,
+    "16384": 0.5,
+    "32768": 1.0,
+    "65536": 2.0,
+    "131072": 4.0
+   },
+   "size_to_tokens": {
+    "64MB": 2048,
+    "256MB": 8192,
+    "1GB": 32768,
+    "4GB": 131072,
+    "8GB": 262144
+   },
+   "transfer_ms_at_22.65GBps": {
+    "512": 0.7407159381898455,
+    "2048": 2.962863752759382,
+    "4096": 5.925727505518764,
+    "8192": 11.851455011037528,
+    "16384": 23.702910022075056,
+    "32768": 47.40582004415011,
+    "65536": 94.81164008830022,
+    "131072": 189.62328017660045
+   }
+  },
+  "Qwen2.5-0.5B": {
+   "dims": {
+    "hidden_size": 896,
+    "num_hidden_layers": 24,
+    "num_attention_heads": 14,
+    "num_key_value_heads": 2,
+    "head_dim": 64
+   },
+   "source": "builtin",
+   "kv_bytes_per_token_fp16": 12288,
+   "kv_KiB_per_token": 12.0,
+   "ctx_to_GiB": {
+    "512": 0.005859375,
+    "2048": 0.0234375,
+    "4096": 0.046875,
+    "8192": 0.09375,
+    "16384": 0.1875,
+    "32768": 0.375,
+    "65536": 0.75,
+    "131072": 1.5
+   },
+   "size_to_tokens": {
+    "64MB": 5461,
+    "256MB": 21845,
+    "1GB": 87381,
+    "4GB": 349525,
+    "8GB": 699050
+   },
+   "transfer_ms_at_22.65GBps": {
+    "512": 0.27776847682119205,
+    "2048": 1.1110739072847682,
+    "4096": 2.2221478145695364,
+    "8192": 4.444295629139073,
+    "16384": 8.888591258278145,
+    "32768": 17.77718251655629,
+    "65536": 35.55436503311258,
+    "131072": 71.10873006622516
+   }
+  },
+  "small_qwen2_5_0_5b": {
+   "dims": {
+    "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+    "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/raw/main/config.json",
+    "fetch_date": "2026-10-31",
+    "why_this_repo": "official repo, ungated",
+    "model_type": "qwen2",
+    "architectures": [
+     "Qwen2ForCausalLM"
+    ],
+    "hidden_size": 896,
+    "num_hidden_layers": 24,
+    "num_attention_heads": 14,
+    "num_key_value_heads": 2,
+    "head_dim": 64,
+    "head_dim_source": "derived: hidden_size/num_attention_heads",
+    "torch_dtype": "bfloat16",
+    "max_position_embeddings": 32768,
+    "intermediate_size": 4864,
+    "vocab_size": 151936,
+    "rope_scaling": null,
+    "sliding_window": 32768,
+    "use_sliding_window": false,
+    "transformers_version": "4.43.1"
+   },
+   "source": "fetched (https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/raw/main/config.json)",
+   "kv_bytes_per_token_fp16": 12288,
+   "kv_KiB_per_token": 12.0,
+   "ctx_to_GiB": {
+    "512": 0.005859375,
+    "2048": 0.0234375,
+    "4096": 0.046875,
+    "8192": 0.09375,
+    "16384": 0.1875,
+    "32768": 0.375,
+    "65536": 0.75,
+    "131072": 1.5
+   },
+   "size_to_tokens": {
+    "64MB": 5461,
+    "256MB": 21845,
+    "1GB": 87381,
+    "4GB": 349525,
+    "8GB": 699050
+   },
+   "transfer_ms_at_22.65GBps": {
+    "512": 0.27776847682119205,
+    "2048": 1.1110739072847682,
+    "4096": 2.2221478145695364,
+    "8192": 4.444295629139073,
+    "16384": 8.888591258278145,
+    "32768": 17.77718251655629,
+    "65536": 35.55436503311258,
+    "131072": 71.10873006622516
+   }
+  },
+  "small_llama3_2_1b": {
+   "dims": {
+    "repo": "unsloth/Llama-3.2-1B-Instruct",
+    "url": "https://huggingface.co/unsloth/Llama-3.2-1B-Instruct/raw/main/config.json",
+    "fetch_date": "2026-10-31",
+    "why_this_repo": "ungated mirror used because meta-llama/Llama-3.2-1B returned HTTP 401 (gated)",
+    "model_type": "llama",
+    "architectures": [
+     "LlamaForCausalLM"
+    ],
+    "hidden_size": 2048,
+    "num_hidden_layers": 16,
+    "num_attention_heads": 32,
+    "num_key_value_heads": 8,
+    "head_dim": 64,
+    "head_dim_source": "present in config.json",
+    "torch_dtype": "bfloat16",
+    "max_position_embeddings": 131072,
+    "intermediate_size": 8192,
+    "vocab_size": 128256,
+    "rope_scaling": {
+     "factor": 32.0,
+     "high_freq_factor": 4.0,
+     "low_freq_factor": 1.0,
+     "original_max_position_embeddings": 8192,
+     "rope_type": "llama3"
+    },
+    "sliding_window": null,
+    "use_sliding_window": null,
+    "transformers_version": "4.52.0.dev0"
+   },
+   "source": "fetched (https://huggingface.co/unsloth/Llama-3.2-1B-Instruct/raw/main/config.json)",
+   "kv_bytes_per_token_fp16": 32768,
+   "kv_KiB_per_token": 32.0,
+   "ctx_to_GiB": {
+    "512": 0.015625,
+    "2048": 0.0625,
+    "4096": 0.125,
+    "8192": 0.25,
+    "16384": 0.5,
+    "32768": 1.0,
+    "65536": 2.0,
+    "131072": 4.0
+   },
+   "size_to_tokens": {
+    "64MB": 2048,
+    "256MB": 8192,
+    "1GB": 32768,
+    "4GB": 131072,
+    "8GB": 262144
+   },
+   "transfer_ms_at_22.65GBps": {
+    "512": 0.7407159381898455,
+    "2048": 2.962863752759382,
+    "4096": 5.925727505518764,
+    "8192": 11.851455011037528,
+    "16384": 23.702910022075056,
+    "32768": 47.40582004415011,
+    "65536": 94.81164008830022,
+    "131072": 189.62328017660045
+   }
+  }
+ }
+}

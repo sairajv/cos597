@@ -1,0 +1,23 @@
+{
+ "_duration_s": 17.0,
+ "_label": "NCCL/p2p: A=256MB, B continuous 1GB",
+ "_env": {
+  "NCCL_P2P_LEVEL": "SYS"
+ },
+ "A": {
+  "pattern": "arrivals",
+  "src": 0,
+  "dst": 1,
+  "bytes": 268435456,
+  "period_s": 0.5,
+  "n": 30,
+  "warm_s": 1.0
+ },
+ "B": {
+  "pattern": "continuous",
+  "src": 0,
+  "dst": 1,
+  "bytes": 1073741824,
+  "start_offset_s": 0.0
+ }
+}

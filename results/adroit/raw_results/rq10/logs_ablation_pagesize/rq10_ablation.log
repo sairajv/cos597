@@ -1,0 +1,54 @@
+=== RQ10 ablation start 22:02:42 ===
+  prefill  : http://127.0.0.1:30000   (bootstrap 8998, GPU 0)  metrics: http://127.0.0.1:30000/metrics
+  decode   : http://127.0.0.1:30001   (GPU 1)                       metrics: http://127.0.0.1:30001/metrics
+  logs     : /scratch/network/sv4318/pd_comm_fairness/logs/rq10_prefill.log  rq10_decode.log  rq10_lb.log   pids: /scratch/network/sv4318/pd_comm_fairness/logs/rq10_pids.txt   meta: /scratch/network/sv4318/pd_comm_fairness/logs/rq10_launch_meta.json
+  smoke    : /scratch/network/sv4318/venvs/sglang/bin/python /scratch/network/sv4318/pd_comm_fairness/scripts/rq10_client.py --url http://127.0.0.1:8000 --lengths 512 --n 2 --tag smoke_nixl
+http://127.0.0.1:8000
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/smoke2.csv.metrics_after_30001.txt (HTTP 200)
+[done] 3 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/smoke2.csv  (+ .meta.json, .metrics_*.txt)
+--- condition abl_nocomp 22:03:36  gpu-apps-before: 253900, sglang::scheduler;253897, sglang::scheduler;
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_nocomp.csv.metrics_after_30000.txt (HTTP 200)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_nocomp.csv.metrics_after_30001.txt (HTTP 200)
+[done] 28 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_nocomp.csv  (+ .meta.json, .metrics_*.txt)
+--- condition abl_ctx_only 22:03:45  gpu-apps-before: 253900, sglang::scheduler;253897, sglang::scheduler;
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_ctx_only.csv.metrics_after_30000.txt (HTTP 200)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_ctx_only.csv.metrics_after_30001.txt (HTTP 200)
+[done] 28 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_ctx_only.csv  (+ .meta.json, .metrics_*.txt)
+kill_bg: non-sglang GPU apps left = 0
+--- condition abl_cpu_spin 22:04:10  gpu-apps-before: 253900, sglang::scheduler;253897, sglang::scheduler;
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_cpu_spin.csv.metrics_after_30000.txt (HTTP 200)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_cpu_spin.csv.metrics_after_30001.txt (HTTP 200)
+[done] 28 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_cpu_spin.csv  (+ .meta.json, .metrics_*.txt)
+kill_bg: non-sglang GPU apps left = 0
+--- condition abl_comp1_reverse 22:04:34  gpu-apps-before: 253900, sglang::scheduler;253897, sglang::scheduler;
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_comp1_reverse.csv.metrics_after_30000.txt (HTTP 200)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_comp1_reverse.csv.metrics_after_30001.txt (HTTP 200)
+[done] 28 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_comp1_reverse.csv  (+ .meta.json, .metrics_*.txt)
+kill_bg: non-sglang GPU apps left = 0
+--- condition abl_comp1_pull 22:04:57  gpu-apps-before: 253900, sglang::scheduler;253897, sglang::scheduler;
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_comp1_pull.csv.metrics_after_30000.txt (HTTP 200)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_comp1_pull.csv.metrics_after_30001.txt (HTTP 200)
+[done] 28 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_comp1_pull.csv  (+ .meta.json, .metrics_*.txt)
+kill_bg: non-sglang GPU apps left = 0
+--- condition abl_comp1_chunk64 22:05:23  gpu-apps-before: 253900, sglang::scheduler;253897, sglang::scheduler;
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_comp1_chunk64.csv.metrics_after_30000.txt (HTTP 200)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_comp1_chunk64.csv.metrics_after_30001.txt (HTTP 200)
+[done] 28 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_comp1_chunk64.csv  (+ .meta.json, .metrics_*.txt)
+kill_bg: non-sglang GPU apps left = 0
+--- condition abl_comp1b 22:05:48  gpu-apps-before: 253900, sglang::scheduler;253897, sglang::scheduler;
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_comp1b.csv.metrics_after_30000.txt (HTTP 200)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_comp1b.csv.metrics_after_30001.txt (HTTP 200)
+[done] 28 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_comp1b.csv  (+ .meta.json, .metrics_*.txt)
+kill_bg: non-sglang GPU apps left = 0
+--- condition abl_comp4b 22:06:12  gpu-apps-before: 253900, sglang::scheduler;253897, sglang::scheduler;
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_comp4b.csv.metrics_after_30000.txt (HTTP 200)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_comp4b.csv.metrics_after_30001.txt (HTTP 200)
+[done] 28 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_comp4b.csv  (+ .meta.json, .metrics_*.txt)
+kill_bg: non-sglang GPU apps left = 0
+--- condition abl_nocomp2 22:06:44  gpu-apps-before: 253900, sglang::scheduler;253897, sglang::scheduler;
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_nocomp2.csv.metrics_after_30000.txt (HTTP 200)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_nocomp2.csv.metrics_after_30001.txt (HTTP 200)
+[done] 28 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/abl_nocomp2.csv  (+ .meta.json, .metrics_*.txt)
++ kill -TERM -- -254187   # lb process group
+[rq10 22:06:59] stop done (killed=1)
+=== RQ10 ablation done 22:06:59 ===

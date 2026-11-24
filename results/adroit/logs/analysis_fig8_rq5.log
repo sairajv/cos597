@@ -1,0 +1,21 @@
+scenario      mode foreground  n   kv_bytes  layers  completion_median_ms  completion_p99_ms  compute_median_ms  exposed_transfer_median_ms  ideal_transfer_ms
+     32k      bulk      alone  5 4294967296      32               3247.94            3253.10            3058.44                      189.50             189.62
+     32k      bulk     A256MB  5 4294967296      32               3279.04            3285.94            3065.86                      213.18             189.62
+     32k layerwise      alone  5 4294967296      32               3077.90            3082.12            3071.96                        5.94             189.62
+     32k layerwise     A256MB  5 4294967296      32               3087.48            3092.95            3081.51                        5.94             189.62
+      4k      bulk      alone 24  536870912      32                323.82             325.23             300.14                       23.68              23.70
+      4k      bulk     A256MB 24  536870912      32                335.17             335.50             299.65                       35.52              23.70
+      4k layerwise      alone 24  536870912      32                299.77             302.51             299.03                        0.74              23.70
+      4k layerwise     A256MB 24  536870912      32                300.10             302.61             299.36                        0.75              23.70
+  stress      bulk      alone 24 4294967296      32                336.29             336.82             146.79                      189.50             189.62
+  stress      bulk     A256MB 24 4294967296      32                360.13             360.84             146.95                      213.18             189.62
+  stress layerwise      alone 24 4294967296      32                193.54             193.91             147.20                       46.42             189.62
+  stress layerwise     A256MB 24 4294967296      32                224.75             225.02             146.99                       77.74             189.62
+scenario      mode   n  A_alone_median_ms  A_fct_median_ms  A_fct_p95_ms  A_fct_p99_ms  A_fct_max_ms  A_slowdown_median  A_slowdown_p99  frac_arrivals_overlapping_prefill  frac_arrivals_slowed_gt10pct  A_delta_sum_ms_per_prefill
+     32k      bulk 249             11.847           11.849        12.828        24.146        24.488              1.000           2.038                              0.791                         0.048                      29.755
+     32k layerwise 249             11.847           11.850        17.143        17.773        17.785              1.000           1.500                              0.747                         0.120                      27.443
+      4k      bulk 159             11.847           11.850        23.891        24.349        24.444              1.000           2.055                              0.623                         0.151                      11.790
+      4k layerwise 159             11.847           12.589        12.733        13.335        13.336              1.063           1.126                              0.553                         0.050                       2.865
+  stress      bulk 159             11.847           11.850        24.362        24.500        24.517              1.000           2.068                              0.623                         0.314                      25.461
+  stress layerwise 159             11.847           11.877        23.742        23.964        24.549              1.003           2.023                              0.465                         0.465                      32.166
+fig8 written

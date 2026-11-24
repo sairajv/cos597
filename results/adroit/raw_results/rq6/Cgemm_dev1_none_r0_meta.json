@@ -1,0 +1,24 @@
+{
+ "label": "compute gemm on GPU1, background none",
+ "config": {
+  "C": {
+   "kind": "compute",
+   "pattern": "arrivals",
+   "dev": 1,
+   "kernel": "gemm",
+   "period_s": 0.05,
+   "n": 120,
+   "warm_s": 1.0
+  }
+ },
+ "duration_s": 8.0,
+ "wall_start": 1793493310.9229348,
+ "wall_end": 1793493325.2450514,
+ "rows": {
+  "C": 120
+ },
+ "exit_codes": [
+  0
+ ],
+ "env": null
+}

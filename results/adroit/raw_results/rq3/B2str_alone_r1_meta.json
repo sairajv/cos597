@@ -1,0 +1,26 @@
+{
+ "label": "B alone, 2 streams",
+ "config": {
+  "B": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 2,
+   "start_offset_s": 0.0
+  }
+ },
+ "duration_s": 10,
+ "wall_start": 1793495494.6602104,
+ "wall_end": 1793495512.072695,
+ "rows": {
+  "B": 842
+ },
+ "exit_codes": [
+  0
+ ],
+ "env": null
+}

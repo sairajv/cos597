@@ -1,0 +1,42 @@
+=== UCX check start 22:13:00 ===
+  logs     : /scratch/network/sv4318/pd_comm_fairness/logs/rq10_prefill.log  rq10_decode.log  rq10_lb.log   pids: /scratch/network/sv4318/pd_comm_fairness/logs/rq10_pids.txt   meta: /scratch/network/sv4318/pd_comm_fairness/logs/rq10_launch_meta.json
+  smoke    : /scratch/network/sv4318/venvs/sglang/bin/python /scratch/network/sv4318/pd_comm_fairness/scripts/rq10_client.py --url http://127.0.0.1:8000 --lengths 512 --n 2 --tag smoke_nixl
+http://127.0.0.1:8000
+[metrics] http://127.0.0.1:30001/metrics -> raw_results/rq10/ucxcheck.csv.metrics_after_30001.txt (HTTP 200)
+[done] 4 requests -> raw_results/rq10/ucxcheck.csv  (+ .meta.json, .metrics_*.txt)
+[rq10 22:14:02] stop done (killed=1)
+=== proto lines (prefill) ===
+      1 [1793499231.887515] [adroit-h11g1:257212:2]   | 0..inf | software emulation | tcp/ib0                           |
+      1 [1793499231.887229] [adroit-h11g1:257212:2]   | 0..inf | software emulation | tcp/ib0                           |
+      1 [1793499231.884132] [adroit-h11g1:257212:2]   | 8177..65520 | zero-copy            | tcp/ib0                           |
+      1 [1793499231.884132] [adroit-h11g1:257212:2]   |  65521..inf | multi-frag zero-copy | tcp/ib0                           |
+      1 [1793499231.884132] [adroit-h11g1:257212:2]   |     0..8176 | short                | tcp/ib0                           |
+      1 [1793499231.881237] [adroit-h11g1:257212:2]   | 8185..65520 | zero-copy            | tcp/ib0                                     |
+      1 [1793499231.881237] [adroit-h11g1:257212:2]   |  8177..8184 | multi-frag copy-in   | tcp/ib0                                     |
+      1 [1793499231.881237] [adroit-h11g1:257212:2]   |  65521..inf | multi-frag zero-copy | tcp/ib0                                     |
+      1 [1793499231.881237] [adroit-h11g1:257212:2]   |     0..8176 | short                | tcp/ib0                                     |
+      1 [1793499231.878268] [adroit-h11g1:257212:2]   | 65521..inf | multi-frag zero-copy | tcp/ib0                     |
+      1 [1793499231.878268] [adroit-h11g1:257212:2]   |   1..65520 | zero-copy            | tcp/ib0                     |
+      1 [1793499231.878268] [adroit-h11g1:257212:2]   |          0 | short                | tcp/ib0                     |
+      1 [1793499231.875384] [adroit-h11g1:257212:2]   | 8185..65528 | zero-copy            | tcp/ib0           |
+      1 [1793499231.875384] [adroit-h11g1:257212:2]   |  65529..inf | multi-frag zero-copy | tcp/ib0           |
+      1 [1793499231.875384] [adroit-h11g1:257212:2]   |     0..8184 | short                | tcp/ib0           |
+sort: write failed: 'standard output': Broken pipe
+sort: write error
+=== proto lines (decode) ===
+      1 [1793499231.679911] [adroit-h11g1:257209:2]   | 0..inf | software emulation | tcp/ib0                           |
+      1 [1793499213.534078] [adroit-h11g1:257209:1]   | 0..inf | software emulation | tcp/ib0                           |
+      1 [1793499213.532825] [adroit-h11g1:257209:0]   | 8177..65520 | zero-copy            | tcp/ib0                           |
+      1 [1793499213.532825] [adroit-h11g1:257209:0]   |  65521..inf | multi-frag zero-copy | tcp/ib0                           |
+      1 [1793499213.532825] [adroit-h11g1:257209:0]   |     0..8176 | short                | tcp/ib0                           |
+      1 [1793499213.530141] [adroit-h11g1:257209:0]   | 8185..65520 | zero-copy            | tcp/ib0                                     |
+      1 [1793499213.530141] [adroit-h11g1:257209:0]   |  8177..8184 | multi-frag copy-in   | tcp/ib0                                     |
+      1 [1793499213.530141] [adroit-h11g1:257209:0]   |  65521..inf | multi-frag zero-copy | tcp/ib0                                     |
+      1 [1793499213.530141] [adroit-h11g1:257209:0]   |     0..8176 | short                | tcp/ib0                                     |
+      1 [1793499213.527447] [adroit-h11g1:257209:0]   | 65521..inf | multi-frag zero-copy | tcp/ib0                     |
+      1 [1793499213.527447] [adroit-h11g1:257209:0]   |   1..65520 | zero-copy            | tcp/ib0                     |
+      1 [1793499213.527447] [adroit-h11g1:257209:0]   |          0 | short                | tcp/ib0                     |
+      1 [1793499213.524435] [adroit-h11g1:257209:0]   | 8185..65528 | zero-copy            | tcp/ib0           |
+      1 [1793499213.524435] [adroit-h11g1:257209:0]   |  65529..inf | multi-frag zero-copy | tcp/ib0           |
+      1 [1793499213.524435] [adroit-h11g1:257209:0]   |     0..8184 | short                | tcp/ib0           |
+=== UCX check done 22:14:02 ===

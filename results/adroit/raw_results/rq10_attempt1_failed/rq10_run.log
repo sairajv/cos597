@@ -1,0 +1,98 @@
+=== RQ10 start 21:49:52 backend=nixl ===
+    self.indices_updater_prefill.update(
+  File "/scratch/network/sv4318/venvs/sglang/lib/python3.12/site-packages/sglang/srt/layers/attention/flashinfer_backend.py", line 1967, in update_single_wrapper
+    self.call_begin_forward(
+  File "/scratch/network/sv4318/venvs/sglang/lib/python3.12/site-packages/sglang/srt/layers/attention/flashinfer_backend.py", line 2297, in call_begin_forward
+    wrapper_ragged.begin_forward(
+  File "/scratch/network/sv4318/venvs/sglang/lib/python3.12/site-packages/flashinfer/prefill.py", line 4899, in plan
+    self._cached_module = get_batch_prefill_module(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/network/sv4318/venvs/sglang/lib/python3.12/site-packages/flashinfer/prefill.py", line 545, in get_batch_prefill_module
+    module = _gen_batch_prefill_primary_module(backend, *args).build_and_load()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/network/sv4318/venvs/sglang/lib/python3.12/site-packages/flashinfer/jit/core.py", line 357, in build_and_load
+    self.build()
+  File "/scratch/network/sv4318/venvs/sglang/lib/python3.12/site-packages/flashinfer/jit/core.py", line 599, in build
+    run_ninja(self.build_dir, self.ninja_path, verbose)
+  File "/scratch/network/sv4318/venvs/sglang/lib/python3.12/site-packages/flashinfer/jit/cpp_ext.py", line 433, in run_ninja
+    subprocess.run(
+  File "/usr/licensed/anaconda3/2024.10/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/licensed/anaconda3/2024.10/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/usr/licensed/anaconda3/2024.10/lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'ninja'
+
+[2026-10-31 21:50:26] Received sigquit from a child process. It usually means the child failed.
+[2026-10-31 21:50:26] kill_process_tree called: parent_pid=250480, include_parent=True, pid=250480
+[rq10 21:50:27] prefill failed; stopping
+[rq10 21:50:27] stop done (killed=0)
++ curl -s -o /dev/null -w '%{http_code}' -m 30 http://127.0.0.1:30000/health
+http://127.0.0.1:30000/health -> HTTP 000ERR
++ curl -s -o /dev/null -w '%{http_code}' -m 30 http://127.0.0.1:30001/health
+http://127.0.0.1:30001/health -> HTTP 000ERR
++ curl -s -o /dev/null -w '%{http_code}' -m 30 http://127.0.0.1:8998/health
+http://127.0.0.1:8998/health -> HTTP 000ERR
++ curl -s -o /dev/null -w '%{http_code}' -m 30 http://127.0.0.1:8000/health
+http://127.0.0.1:8000/health -> HTTP 000ERR
+[   2/3] measure target=   512 prompt=     ? ttft=       NA ms  e2e=    0.412 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[   3/3] measure target=   512 prompt=     ? ttft=       NA ms  e2e=    0.402 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/smoke.csv.metrics_after_30000.txt (HTTP None)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/smoke.csv.metrics_after_30001.txt (HTTP None)
+[done] 3 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/smoke.csv  (+ .meta.json, .metrics_*.txt)
+--- condition nocomp 21:50:34
+[  34/42] measure target= 16384 prompt=     ? ttft=       NA ms  e2e=    0.794 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  35/42] measure target= 16384 prompt=     ? ttft=       NA ms  e2e=    0.555 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  36/42] warmup  target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.678 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  37/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.646 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  38/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.646 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  39/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.616 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  40/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.636 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  41/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.643 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  42/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.614 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/nocomp.csv.metrics_after_30000.txt (HTTP None)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/nocomp.csv.metrics_after_30001.txt (HTTP None)
+[done] 42 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/nocomp.csv  (+ .meta.json, .metrics_*.txt)
+--- condition comp1 21:50:51
+[  34/42] measure target= 16384 prompt=     ? ttft=       NA ms  e2e=    0.740 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  35/42] measure target= 16384 prompt=     ? ttft=       NA ms  e2e=    0.566 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  36/42] warmup  target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.665 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  37/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.648 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  38/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.644 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  39/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.641 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  40/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.634 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  41/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.620 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  42/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.616 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/comp1.csv.metrics_after_30000.txt (HTTP None)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/comp1.csv.metrics_after_30001.txt (HTTP None)
+[done] 42 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/comp1.csv  (+ .meta.json, .metrics_*.txt)
+--- condition comp4 21:51:13
+[  34/42] measure target= 16384 prompt=     ? ttft=       NA ms  e2e=    0.776 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  35/42] measure target= 16384 prompt=     ? ttft=       NA ms  e2e=    0.551 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  36/42] warmup  target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.664 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  37/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.634 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  38/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.621 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  39/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.620 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  40/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.622 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  41/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.631 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  42/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.623 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/comp4.csv.metrics_after_30000.txt (HTTP None)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/comp4.csv.metrics_after_30001.txt (HTTP None)
+[done] 42 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/comp4.csv  (+ .meta.json, .metrics_*.txt)
+--- condition nocomp2 21:51:21
+[  34/42] measure target= 16384 prompt=     ? ttft=       NA ms  e2e=    0.721 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  35/42] measure target= 16384 prompt=     ? ttft=       NA ms  e2e=    0.575 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  36/42] warmup  target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.646 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  37/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.644 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  38/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.659 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  39/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.644 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  40/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.664 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  41/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.645 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[  42/42] measure target= 30000 prompt=     ? ttft=       NA ms  e2e=    0.626 ms  itl_mean=     NA ms chunks=0 status= ERR ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8000): Max retries ex
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/nocomp2.csv.metrics_after_30000.txt (HTTP None)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/nocomp2.csv.metrics_after_30001.txt (HTTP None)
+[done] 42 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/nocomp2.csv  (+ .meta.json, .metrics_*.txt)
+[rq10 21:51:28] stop done (killed=0)
+=== RQ10 done 21:51:28 ===

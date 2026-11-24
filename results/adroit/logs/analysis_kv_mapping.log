@@ -1,0 +1,8 @@
+cross-check Llama-3-8B: builtin 131072 B/token vs fetched 131072 B/token -> OK
+cross-check Llama-3-70B: builtin 327680 B/token vs fetched 327680 B/token -> OK
+Llama-3-8B       128.0 KiB/token | 4K=0.500 GiB 8K=1.000 32K=4.00 128K=16.0 GiB | 64MB=512 tok 1GB=8192 tok 4GB=32768 tok 8GB=65536 tok [fetched (https://huggingface.co/NousResearch/Meta-Llama-3-8B/raw/main/config.json)]
+Llama-3-70B      320.0 KiB/token | 4K=1.250 GiB 8K=2.500 32K=10.00 128K=40.0 GiB | 64MB=204 tok 1GB=3276 tok 4GB=13107 tok 8GB=26214 tok [fetched (https://huggingface.co/NousResearch/Meta-Llama-3-70B/raw/main/config.json)]
+Llama-3.2-1B      32.0 KiB/token | 4K=0.125 GiB 8K=0.250 32K=1.00 128K=4.0 GiB | 64MB=2048 tok 1GB=32768 tok 4GB=131072 tok 8GB=262144 tok [builtin]
+Qwen2.5-0.5B      12.0 KiB/token | 4K=0.047 GiB 8K=0.094 32K=0.38 128K=1.5 GiB | 64MB=5461 tok 1GB=87381 tok 4GB=349525 tok 8GB=699050 tok [builtin]
+small_qwen2_5_0_5b    12.0 KiB/token | 4K=0.047 GiB 8K=0.094 32K=0.38 128K=1.5 GiB | 64MB=5461 tok 1GB=87381 tok 4GB=349525 tok 8GB=699050 tok [fetched (https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/raw/main/config.json)]
+small_llama3_2_1b    32.0 KiB/token | 4K=0.125 GiB 8K=0.250 32K=1.00 128K=4.0 GiB | 64MB=2048 tok 1GB=32768 tok 4GB=131072 tok 8GB=262144 tok [fetched (https://huggingface.co/unsloth/Llama-3.2-1B-Instruct/raw/main/config.json)]

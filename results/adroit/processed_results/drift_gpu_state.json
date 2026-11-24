@@ -1,0 +1,38 @@
+{
+ "n_runs": 215,
+ "failed_runs": 0,
+ "gpu_state_minmax": {
+  "gpu0_temp": {
+   "min": 35.0,
+   "max": 49.0
+  },
+  "gpu0_sm_mhz": {
+   "min": 210.0,
+   "max": 1410.0
+  },
+  "gpu0_mem_mhz": {
+   "min": 1512.0,
+   "max": 1512.0
+  },
+  "gpu0_W": {
+   "min": 52.4,
+   "max": 78.8
+  },
+  "gpu1_temp": {
+   "min": 34.0,
+   "max": 41.0
+  },
+  "gpu1_sm_mhz": {
+   "min": 210.0,
+   "max": 1410.0
+  },
+  "gpu1_mem_mhz": {
+   "min": 1512.0,
+   "max": 1512.0
+  },
+  "gpu1_W": {
+   "min": 54.4,
+   "max": 77.8
+  }
+ }
+}

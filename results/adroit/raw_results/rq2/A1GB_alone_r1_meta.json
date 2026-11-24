@@ -1,0 +1,28 @@
+{
+ "label": "A=1GB alone",
+ "config": {
+  "A": {
+   "kind": "comm",
+   "pattern": "arrivals",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "exec_side": "src",
+   "period_s": 0.5,
+   "n": 40,
+   "jitter_s": 0.0,
+   "warm_s": 1.0,
+   "seed": 7
+  }
+ },
+ "duration_s": 22.0,
+ "wall_start": 1793495073.70464,
+ "wall_end": 1793495101.661316,
+ "rows": {
+  "A": 40
+ },
+ "exit_codes": [
+  0
+ ],
+ "env": null
+}

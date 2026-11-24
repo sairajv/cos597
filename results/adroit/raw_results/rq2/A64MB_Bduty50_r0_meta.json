@@ -1,0 +1,42 @@
+{
+ "label": "A=64MB, B 1GB arrivals duty~50%",
+ "config": {
+  "A": {
+   "kind": "comm",
+   "pattern": "arrivals",
+   "src": 0,
+   "dst": 1,
+   "bytes": 67108864,
+   "exec_side": "src",
+   "period_s": 0.5,
+   "n": 40,
+   "jitter_s": 0.0,
+   "warm_s": 1.0,
+   "seed": 7
+  },
+  "B": {
+   "kind": "comm",
+   "pattern": "arrivals",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "period_s": 0.094,
+   "n": 234,
+   "jitter_s": 0.05,
+   "warm_s": 1.0,
+   "seed": 99
+  }
+ },
+ "duration_s": 22.0,
+ "wall_start": 1793491547.7604127,
+ "wall_end": 1793491578.1789942,
+ "rows": {
+  "A": 40,
+  "B": 234
+ },
+ "exit_codes": [
+  0,
+  0
+ ],
+ "env": null
+}

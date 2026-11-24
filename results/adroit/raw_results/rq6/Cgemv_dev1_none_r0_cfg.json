@@ -1,0 +1,16 @@
+{
+ "_duration_s": 8.0,
+ "_label": "compute gemv on GPU1, background none",
+ "C": {
+  "kind": "compute",
+  "pattern": "arrivals",
+  "dev": 1,
+  "kernel": "gemv",
+  "period_s": 0.05,
+  "n": 120,
+  "warm_s": 1.0,
+  "hidden": 8192,
+  "layers": 16,
+  "batch": 8
+ }
+}

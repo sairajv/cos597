@@ -1,0 +1,78 @@
+{
+ "label": "A 1 stream vs B as 4 processes x 1 stream",
+ "config": {
+  "A": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  },
+  "B0": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  },
+  "B1": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  },
+  "B2": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  },
+  "B3": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  }
+ },
+ "duration_s": 10,
+ "wall_start": 1793495583.7062535,
+ "wall_end": 1793495601.7983289,
+ "rows": {
+  "B1": 169,
+  "B2": 169,
+  "B3": 169,
+  "A": 169,
+  "B0": 169
+ },
+ "exit_codes": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "env": null
+}

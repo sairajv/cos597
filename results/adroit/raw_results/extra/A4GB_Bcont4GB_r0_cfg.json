@@ -1,0 +1,28 @@
+{
+ "_duration_s": 22.0,
+ "_label": "A=4GB, B continuous 4GB",
+ "A": {
+  "kind": "comm",
+  "pattern": "arrivals",
+  "src": 0,
+  "dst": 1,
+  "bytes": 4294967296,
+  "exec_side": "src",
+  "period_s": 1.0,
+  "n": 20,
+  "jitter_s": 0.0,
+  "warm_s": 1.0,
+  "seed": 7
+ },
+ "B": {
+  "kind": "comm",
+  "pattern": "continuous",
+  "src": 0,
+  "dst": 1,
+  "bytes": 4294967296,
+  "exec_side": "src",
+  "chunk": 0,
+  "streams": 1,
+  "start_offset_s": 0.0
+ }
+}

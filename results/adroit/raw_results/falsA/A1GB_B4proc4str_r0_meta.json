@@ -1,0 +1,80 @@
+{
+ "label": "A=1GB, B = 4 processes x 4 streams 1GB flows",
+ "config": {
+  "A": {
+   "kind": "comm",
+   "pattern": "arrivals",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "exec_side": "src",
+   "period_s": 0.5,
+   "n": 40,
+   "jitter_s": 0.0,
+   "warm_s": 1.0,
+   "seed": 7
+  },
+  "B0": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 4,
+   "start_offset_s": 0.0
+  },
+  "B1": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 4,
+   "start_offset_s": 0.0
+  },
+  "B2": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 4,
+   "start_offset_s": 0.0
+  },
+  "B3": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 4,
+   "start_offset_s": 0.0
+  }
+ },
+ "duration_s": 22.0,
+ "wall_start": 1793494313.723252,
+ "wall_end": 1793494343.997775,
+ "rows": {
+  "A": 40,
+  "B2": 108,
+  "B1": 108,
+  "B3": 108,
+  "B0": 108
+ },
+ "exit_codes": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "env": null
+}

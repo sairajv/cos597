@@ -1,0 +1,26 @@
+{
+ "label": "B alone 8GB flows chunk=64MB",
+ "config": {
+  "B": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 8589934592,
+   "exec_side": "src",
+   "chunk": 67108864,
+   "streams": 1,
+   "start_offset_s": 0.0
+  }
+ },
+ "duration_s": 12,
+ "wall_start": 1793492589.1664517,
+ "wall_end": 1793492608.578917,
+ "rows": {
+  "B": 4017
+ },
+ "exit_codes": [
+  0
+ ],
+ "env": null
+}

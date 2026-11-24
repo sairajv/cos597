@@ -1,0 +1,50 @@
+{
+  "args": {
+    "url": "http://127.0.0.1:8000",
+    "api": "chat",
+    "model": null,
+    "tokenizer": "/scratch/network/sv4318/hf_cache/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775",
+    "lengths": "512,8192",
+    "n": 1,
+    "warmup": 1,
+    "max_tokens": 32,
+    "margin": 16,
+    "concurrency": 1,
+    "order": "by_length",
+    "timeout": 600,
+    "tag": "ucxcheck",
+    "backend": "nixl",
+    "out": "raw_results/rq10/ucxcheck.csv",
+    "metrics_urls": "http://127.0.0.1:30000,http://127.0.0.1:30001",
+    "no_metrics": false,
+    "dry_run": false
+  },
+  "model": "rq10-qwen2.5-0.5b",
+  "max_position_embeddings": 32768,
+  "chat_template_overhead": 29,
+  "prompts": {
+    "512": {
+      "target": 512,
+      "local_prompt_tokens": 512
+    },
+    "8192": {
+      "target": 8192,
+      "local_prompt_tokens": 8192
+    }
+  },
+  "n_jobs": 4,
+  "host": "adroit-h11g1",
+  "start_wall": 1793499231.631379,
+  "start": "2026-10-31 22:13:51",
+  "versions": {
+    "sglang": "0.5.23",
+    "sglang-router": "0.3.2",
+    "nixl-cu13": "1.5.2",
+    "mooncake-transfer-engine": "0.3.13.post1",
+    "transformers": "5.19.0",
+    "requests": "2.34.2"
+  },
+  "v1_models": "{\"object\":\"list\",\"data\":[{\"id\":\"rq10-qwen2.5-0.5b\",\"object\":\"model\",\"owned_by\":\"local\"}]}",
+  "end": "2026-10-31 22:13:53",
+  "elapsed_s": 2.015
+}

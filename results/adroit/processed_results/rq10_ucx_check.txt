@@ -1,0 +1,15 @@
+RQ10 transport check (scripts/rq10_ucx_check.sh, UCX_PROTO_INFO=y, 2026-10-31 22:13; full tables in raw_results/rq10/logs_ucxcheck/)
+
+NIXL 1.5.2 (nixl-cu13) / UCX, UCX_TLS=cuda_copy,cuda_ipc,tcp,sm,self (the setting used for ALL RQ10 runs above).
+Protocol selected by UCX for the KV writes into the decode GPU ("remote memory write by ucp_put* from host memory to cuda/dev[2|3]"):
+    | 0..inf | software emulation | tcp/ib0 |          (29 of 29 such tables, prefill and decode)
+No table selected cuda_ipc.  UCX also warned at start-up: "1 IB device(s) were detected, but accelerated IB support was not found".
+=> In the RQ10 runs the KV cache moved GPU0 -> host (cuda_copy staging) -> TCP over the IPoIB interface ib0 (kernel loopback) -> host -> GPU1,
+   NOT GPU0 -> GPU1 over CUDA P2P.  This is NIXL/UCX's fallback path on this node, not the copy-engine P2P path of RQ1-RQ9.
+A second attempt with tcp removed from UCX_TLS (scripts/rq10_ipc.sh) is recorded below if it ran.
+
+Attempt to force cuda_ipc (scripts/rq10_ipc.sh, UCX_TLS=cuda_copy,cuda_ipc,sm,self, 22:16): NIXL backend creation FAILED on both
+servers: "UCX ERROR no active messages transport ... self/memory - no peer failure handler, sysv/memory - no peer failure handler,
+posix/memory ..." -> "UCX endpoint create failed" -> NIXL_ERR_BACKEND (raw_results/rq10_attempt_ipc_failed/).  NIXL needs a
+transport with peer-failure handling (tcp or rc); on this node the GPU-to-GPU KV path of NIXL 1.5.2/UCX therefore stays on the
+host-staged TCP software-emulation path.  No RQ10 measurement on a true cuda_ipc P2P path exists in this package.

@@ -1,0 +1,3 @@
+nvbandwidth exit 0
+=== smoke tenants ===
+{"out": "raw_results/smoke", "rows": {"A": 40, "B": 30}, "exit": [0, 0]}

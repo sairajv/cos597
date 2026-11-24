@@ -1,0 +1,581 @@
+# HELP sglang:process_cpu_seconds_total Total CPU time consumed by this process (user + system)
+# TYPE sglang:process_cpu_seconds_total counter
+sglang:process_cpu_seconds_total{component="tokenizer"} 0.33999999999999897
+sglang:process_cpu_seconds_total{component="detokenizer"} 0.05000000000000071
+# HELP sglang:http_requests_total Total number of HTTP requests by endpoint and method
+# TYPE sglang:http_requests_total counter
+sglang:http_requests_total{endpoint="/model_info",method="GET"} 2.0
+sglang:http_requests_total{endpoint="/generate",method="POST"} 1.0
+sglang:http_requests_total{endpoint="/freeze_gc",method="POST"} 1.0
+sglang:http_requests_total{endpoint="/health",method="GET"} 2.0
+sglang:http_requests_total{endpoint="/*",method="PRI"} 2.0
+sglang:http_requests_total{endpoint="/server_info",method="GET"} 1.0
+sglang:http_requests_total{endpoint="/metrics",method="GET"} 1.0
+# HELP sglang:http_responses_total Total number of HTTP responses by endpoint and status code
+# TYPE sglang:http_responses_total counter
+sglang:http_responses_total{endpoint="/model_info",method="GET",status_code="200"} 2.0
+sglang:http_responses_total{endpoint="/generate",method="POST",status_code="200"} 1.0
+sglang:http_responses_total{endpoint="/freeze_gc",method="POST",status_code="200"} 1.0
+sglang:http_responses_total{endpoint="/health",method="GET",status_code="200"} 2.0
+sglang:http_responses_total{endpoint="/*",method="PRI",status_code="404"} 2.0
+sglang:http_responses_total{endpoint="/server_info",method="GET",status_code="200"} 1.0
+# HELP sglang:prompt_tokens_total Number of prefill tokens processed.
+# TYPE sglang:prompt_tokens_total counter
+sglang:prompt_tokens_total{engine_type="decode",is_streaming="false",model_name="rq10-qwen2.5-0.5b"} 4.0
+# HELP sglang:generation_tokens_total Number of generation tokens processed.
+# TYPE sglang:generation_tokens_total counter
+sglang:generation_tokens_total{engine_type="decode",is_streaming="false",model_name="rq10-qwen2.5-0.5b"} 8.0
+# HELP sglang:num_requests_total Number of requests processed.
+# TYPE sglang:num_requests_total counter
+sglang:num_requests_total{engine_type="decode",is_streaming="false",model_name="rq10-qwen2.5-0.5b"} 1.0
+# HELP sglang:prefill_effective_tokens_total Effective prefill tokens with retracted-request re-counts excluded, updated on each log interval. mode: device_hit, host_hit, storage_hit, input. Windowed prefix cache hit rate = rate(sum of *_hit) / rate(sum of all modes); per-tier rate uses a single *_hit mode in the numerator.
+# TYPE sglang:prefill_effective_tokens_total counter
+sglang:prefill_effective_tokens_total{engine_type="decode",mode="input",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:prefill_effective_tokens_total{engine_type="decode",mode="device_hit",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:prefill_effective_tokens_total{engine_type="decode",mode="host_hit",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:prefill_effective_tokens_total{engine_type="decode",mode="storage_hit",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+# HELP sglang:scheduler_idle_seconds_total Total wall time while the scheduler has no runnable or queued work.
+# TYPE sglang:scheduler_idle_seconds_total counter
+sglang:scheduler_idle_seconds_total{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 17.875902693
+# HELP sglang:scheduler_process_cpu_seconds_total Total CPU time consumed by the scheduler process across all threads.
+# TYPE sglang:scheduler_process_cpu_seconds_total counter
+sglang:scheduler_process_cpu_seconds_total{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 35.925189902
+# HELP sglang:scheduler_stage_seconds_total Total scheduler-loop wall time exclusively attributed to each stage. forward_overlap (full, partial, none): full=both endpoints active, partial=one, none=no observed overlap (including unavailable timing). Not exact overlapped/exposed seconds.
+# TYPE sglang:scheduler_stage_seconds_total counter
+sglang:scheduler_stage_seconds_total{category="other",engine_type="decode",forward_overlap="none",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 1.7970161450000002
+sglang:scheduler_stage_seconds_total{category="recv_requests",engine_type="decode",forward_overlap="none",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.674147697
+sglang:scheduler_stage_seconds_total{category="process_input_requests",engine_type="decode",forward_overlap="none",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.456159819
+sglang:scheduler_stage_seconds_total{category="get_next_batch_to_run",engine_type="decode",forward_overlap="none",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.44888390899999997
+sglang:scheduler_stage_seconds_total{category="process_queue",engine_type="decode",forward_overlap="none",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 2.607044467
+sglang:scheduler_stage_seconds_total{category="run_batch",engine_type="decode",forward_overlap="none",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.025666655
+sglang:scheduler_stage_seconds_total{category="process_batch_result",engine_type="decode",forward_overlap="none",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.00382035
+sglang:scheduler_stage_seconds_total{category="sanity_check_cache",engine_type="decode",forward_overlap="none",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 2.0977100330000003
+sglang:scheduler_stage_seconds_total{category="idle",engine_type="decode",forward_overlap="none",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 6.890188357
+# HELP sglang:dp_attention_tokens_total Tokens of MLP-sync steps on this DP rank. kind=scheduled: tokens this rank ran; kind=imbalance: tokens the busiest rank ran beyond this rank, i.e. capacity lost to DP imbalance on this rank. On speculative-decode steps the unit is batch rows (requests).
+# TYPE sglang:dp_attention_tokens_total counter
+sglang:dp_attention_tokens_total{engine_type="decode",kind="scheduled",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_tokens_total{engine_type="decode",kind="imbalance",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+# HELP sglang:dp_attention_steps_total MLP-sync steps on this DP rank. rank_state=idle: this rank had no tokens and only ran to keep the DP collectives in lockstep.
+# TYPE sglang:dp_attention_steps_total counter
+sglang:dp_attention_steps_total{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",rank_state="active",tp_rank="0"} 0.0
+sglang:dp_attention_steps_total{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",rank_state="idle",tp_rank="0"} 0.0
+# HELP sglang:dp_attention_pairs_total Causal (query, key) pairs attended by MLP-sync steps on this DP rank, pricing every layer as full attention: a decode row reads its sequence, a prefill chunk its prefix plus the pairs within the chunk. kind=scheduled: this rank; kind=imbalance: the busiest rank's excess over this rank. The context-length counterpart of sglang:dp_attention_tokens_total; like it, speculative-decode steps count one query per row. Sliding-window layers execute fewer pairs than counted, so on hybrid-SWA models long rows are overstated.
+# TYPE sglang:dp_attention_pairs_total counter
+sglang:dp_attention_pairs_total{engine_type="decode",kind="scheduled",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_pairs_total{engine_type="decode",kind="imbalance",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+# HELP sglang:hicache_dropped_tokens_total The number of logical device KV tokens destroyed without a host backup. The pool label is always kv; reason is host_pressure for write-back failure, or write_through_unbacked_eviction when eager write-through did not complete before eviction.
+# TYPE sglang:hicache_dropped_tokens_total counter
+sglang:hicache_dropped_tokens_total{cache_type="UnifiedRadixCache",dp_rank="0",pool="kv",pp_rank="0",reason="host_pressure",tp_rank="0"} 0.0
+sglang:hicache_dropped_tokens_total{cache_type="UnifiedRadixCache",dp_rank="0",pool="kv",pp_rank="0",reason="write_through_unbacked_eviction",tp_rank="0"} 0.0
+# HELP sglang:cuda_graph_passes_total Total number of forward passes categorized by CUDA graph.
+# TYPE sglang:cuda_graph_passes_total counter
+sglang:cuda_graph_passes_total{engine_type="decode",mode="decode_cuda_graph",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 8.0
+# HELP sglang:realtime_tokens_total Total number of tokens processed (updated on each log interval). mode: prefill_compute, prefill_cache, decode.
+# TYPE sglang:realtime_tokens_total counter
+sglang:realtime_tokens_total{engine_type="decode",mode="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 8.0
+# HELP sglang:dp_attention_token_imbalance_ratio Per MLP-sync step, max tokens over mean tokens across the DP ranks (1.0 = balanced, num_dp_ranks = one busy rank). Reported once per engine, by the scheduler of DP rank 0.
+# TYPE sglang:dp_attention_token_imbalance_ratio histogram
+sglang:dp_attention_token_imbalance_ratio_sum{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_token_imbalance_ratio_bucket{engine_type="decode",le="1.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_token_imbalance_ratio_bucket{engine_type="decode",le="1.5",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_token_imbalance_ratio_bucket{engine_type="decode",le="2.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_token_imbalance_ratio_bucket{engine_type="decode",le="2.5",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_token_imbalance_ratio_bucket{engine_type="decode",le="3.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_token_imbalance_ratio_bucket{engine_type="decode",le="4.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_token_imbalance_ratio_bucket{engine_type="decode",le="5.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_token_imbalance_ratio_bucket{engine_type="decode",le="7.5",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_token_imbalance_ratio_bucket{engine_type="decode",le="10.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_token_imbalance_ratio_bucket{engine_type="decode",le="15.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_token_imbalance_ratio_bucket{engine_type="decode",le="20.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_token_imbalance_ratio_bucket{engine_type="decode",le="30.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_token_imbalance_ratio_bucket{engine_type="decode",le="45.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_token_imbalance_ratio_bucket{engine_type="decode",le="60.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_token_imbalance_ratio_bucket{engine_type="decode",le="+Inf",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_token_imbalance_ratio_count{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+# HELP sglang:dp_attention_sync_wait_seconds Wall time of this DP rank's scheduler MLP-sync all-gather per step. On the gloo path (the default with overlap scheduling) this is waiting for the slowest rank; on the device-group paths it also includes the gather's stream sync.
+# TYPE sglang:dp_attention_sync_wait_seconds histogram
+sglang:dp_attention_sync_wait_seconds_sum{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_sync_wait_seconds_bucket{engine_type="decode",le="0.0001",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_sync_wait_seconds_bucket{engine_type="decode",le="0.00025",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_sync_wait_seconds_bucket{engine_type="decode",le="0.0005",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_sync_wait_seconds_bucket{engine_type="decode",le="0.001",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_sync_wait_seconds_bucket{engine_type="decode",le="0.0025",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_sync_wait_seconds_bucket{engine_type="decode",le="0.005",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_sync_wait_seconds_bucket{engine_type="decode",le="0.01",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_sync_wait_seconds_bucket{engine_type="decode",le="0.025",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_sync_wait_seconds_bucket{engine_type="decode",le="0.05",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_sync_wait_seconds_bucket{engine_type="decode",le="0.1",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_sync_wait_seconds_bucket{engine_type="decode",le="0.25",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_sync_wait_seconds_bucket{engine_type="decode",le="0.5",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_sync_wait_seconds_bucket{engine_type="decode",le="1.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_sync_wait_seconds_bucket{engine_type="decode",le="+Inf",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:dp_attention_sync_wait_seconds_count{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+# HELP sglang:per_stage_req_latency_seconds The latency of each stage of requests.
+# TYPE sglang:per_stage_req_latency_seconds histogram
+sglang:per_stage_req_latency_seconds_sum{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 0.0010608630254864693
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.001",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.0016200000000000001",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.0026244000000000007",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.004251528",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.006887475360000002",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.011157710083200004",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.018075490334784006",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.029282294342350097",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.047437316834607154",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.07684845327206359",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.12449449430074302",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.20168108076720373",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.3267233508428701",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.5292918283654495",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.8574527619520282",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="1.389073474362286",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="2.2502990284669036",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="3.6454844261163837",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="5.905684770308542",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="9.567209327899839",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="15.49887911119774",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="25.10818416014034",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="40.67525833942735",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="65.89391850987231",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="106.74814798599316",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="172.93199973730896",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="280.1498395744405",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="453.84274011059364",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="735.2252389791618",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="1191.064887146242",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="+Inf",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_count{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_prepare",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_sum{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 0.00850288663059473
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.001",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 2.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.0016200000000000001",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 2.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.0026244000000000007",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 2.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.004251528",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 2.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.006887475360000002",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 2.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.011157710083200004",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.018075490334784006",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.029282294342350097",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.047437316834607154",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.07684845327206359",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.12449449430074302",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.20168108076720373",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.3267233508428701",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.5292918283654495",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.8574527619520282",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="1.389073474362286",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="2.2502990284669036",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="3.6454844261163837",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="5.905684770308542",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="9.567209327899839",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="15.49887911119774",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="25.10818416014034",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="40.67525833942735",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="65.89391850987231",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="106.74814798599316",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="172.93199973730896",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="280.1498395744405",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="453.84274011059364",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="735.2252389791618",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="1191.064887146242",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="+Inf",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_count{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_bootstrap",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_sum{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 0.0011997660622000694
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.001",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.0016200000000000001",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.0026244000000000007",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.004251528",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.006887475360000002",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.011157710083200004",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.018075490334784006",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.029282294342350097",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.047437316834607154",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.07684845327206359",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.12449449430074302",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.20168108076720373",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.3267233508428701",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.5292918283654495",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.8574527619520282",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="1.389073474362286",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="2.2502990284669036",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="3.6454844261163837",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="5.905684770308542",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="9.567209327899839",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="15.49887911119774",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="25.10818416014034",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="40.67525833942735",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="65.89391850987231",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="106.74814798599316",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="172.93199973730896",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="280.1498395744405",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="453.84274011059364",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="735.2252389791618",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="1191.064887146242",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="+Inf",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_count{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_transferred",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_sum{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 0.0005872929468750954
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.001",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.0016200000000000001",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.0026244000000000007",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.004251528",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.006887475360000002",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.011157710083200004",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.018075490334784006",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.029282294342350097",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.047437316834607154",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.07684845327206359",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.12449449430074302",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.20168108076720373",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.3267233508428701",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.5292918283654495",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.8574527619520282",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="1.389073474362286",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="2.2502990284669036",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="3.6454844261163837",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="5.905684770308542",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="9.567209327899839",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="15.49887911119774",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="25.10818416014034",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="40.67525833942735",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="65.89391850987231",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="106.74814798599316",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="172.93199973730896",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="280.1498395744405",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="453.84274011059364",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="735.2252389791618",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="1191.064887146242",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="+Inf",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_count{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="decode_waiting",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_sum{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 0.008222902193665504
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.001",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 2.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.0016200000000000001",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 2.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.0026244000000000007",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 2.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.004251528",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 2.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.006887475360000002",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 2.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.011157710083200004",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.018075490334784006",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.029282294342350097",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.047437316834607154",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.07684845327206359",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.12449449430074302",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.20168108076720373",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.3267233508428701",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.5292918283654495",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="0.8574527619520282",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="1.389073474362286",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="2.2502990284669036",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="3.6454844261163837",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="5.905684770308542",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="9.567209327899839",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="15.49887911119774",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="25.10818416014034",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="40.67525833942735",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="65.89391850987231",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="106.74814798599316",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="172.93199973730896",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="280.1498395744405",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="453.84274011059364",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="735.2252389791618",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="1191.064887146242",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_bucket{engine_type="decode",le="+Inf",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+sglang:per_stage_req_latency_seconds_count{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",stage="fake_output",tp_rank="0"} 3.0
+# HELP sglang:kv_transfer_bootstrap_ms Histogram of KV transfer bootstrap time in ms.
+# TYPE sglang:kv_transfer_bootstrap_ms histogram
+sglang:kv_transfer_bootstrap_ms_sum{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.6748633459210396
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="decode",le="1.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="decode",le="2.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="decode",le="5.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="decode",le="10.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="decode",le="25.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="decode",le="50.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="decode",le="100.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="decode",le="250.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="decode",le="500.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="decode",le="1000.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="decode",le="2500.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="decode",le="+Inf",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_bootstrap_ms_count{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+# HELP sglang:kv_transfer_alloc_ms Histogram of KV transfer allocation waiting time in ms.
+# TYPE sglang:kv_transfer_alloc_ms histogram
+sglang:kv_transfer_alloc_ms_sum{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 7.828023284673691
+sglang:kv_transfer_alloc_ms_bucket{engine_type="decode",le="1.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 2.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="decode",le="2.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 2.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="decode",le="5.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 2.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="decode",le="10.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="decode",le="25.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="decode",le="50.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="decode",le="100.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="decode",le="250.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="decode",le="500.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="decode",le="1000.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="decode",le="2500.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="decode",le="+Inf",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:kv_transfer_alloc_ms_count{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+# HELP sglang:queue_time_seconds Histogram of queueing time in seconds.
+# TYPE sglang:queue_time_seconds histogram
+sglang:queue_time_seconds_sum{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0005872929468750954
+sglang:queue_time_seconds_bucket{engine_type="decode",le="0.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="0.001",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="0.005",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="0.01",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="0.05",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="0.1",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="0.2",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="0.5",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="1.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="2.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="3.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="4.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="5.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="10.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="15.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="20.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="30.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="40.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="50.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="60.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="70.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="80.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="90.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="100.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="200.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="300.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="400.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="500.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="600.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="700.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="800.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="900.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="1000.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="1200.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="1400.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="1600.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="1800.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="2000.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="2500.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="3000.0",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_bucket{engine_type="decode",le="+Inf",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+sglang:queue_time_seconds_count{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.0
+# HELP sglang:max_total_num_tokens Maximum total number of tokens in the KV cache pool.
+# TYPE sglang:max_total_num_tokens gauge
+sglang:max_total_num_tokens{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.697429e+06
+# HELP sglang:weight_memory_usage_gb Memory used by model weights in GB.
+# TYPE sglang:weight_memory_usage_gb gauge
+sglang:weight_memory_usage_gb{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.9765625
+# HELP sglang:kv_cache_memory_usage_gb Memory used by the KV cache pools in GB.
+# TYPE sglang:kv_cache_memory_usage_gb gauge
+sglang:kv_cache_memory_usage_gb{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 42.31372833251953
+# HELP sglang:graph_memory_usage_gb Memory used by captured device graphs in GB.
+# TYPE sglang:graph_memory_usage_gb gauge
+sglang:graph_memory_usage_gb{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",phase="prefill",pp_rank="0",tp_rank="0"} 0.0
+sglang:graph_memory_usage_gb{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",phase="decode",pp_rank="0",tp_rank="0"} 0.419921875
+sglang:graph_memory_usage_gb{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",phase="target_verify",pp_rank="0",tp_rank="0"} 0.0
+sglang:graph_memory_usage_gb{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",phase="draft_prefill",pp_rank="0",tp_rank="0"} 0.0
+sglang:graph_memory_usage_gb{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",phase="draft_decode",pp_rank="0",tp_rank="0"} 0.0
+sglang:graph_memory_usage_gb{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",phase="draft_extend",pp_rank="0",tp_rank="0"} 0.0
+# HELP sglang:page_size KV cache page size in tokens.
+# TYPE sglang:page_size gauge
+sglang:page_size{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 1.0
+# HELP sglang:num_pages Number of KV cache pages.
+# TYPE sglang:num_pages gauge
+sglang:num_pages{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3.697429e+06
+# HELP sglang:context_len Maximum context length.
+# TYPE sglang:context_len gauge
+sglang:context_len{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 32768.0
+# HELP sglang:startup_available_gpu_memory_gb Available GPU memory in GB at startup.
+# TYPE sglang:startup_available_gpu_memory_gb gauge
+sglang:startup_available_gpu_memory_gb{engine_type="decode",model_name="rq10-qwen2.5-0.5b",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 34.2982177734375
+# HELP sglang:startup_time_seconds Engine startup duration by phase in seconds.
+# TYPE sglang:startup_time_seconds gauge
+sglang:startup_time_seconds{engine_type="decode",model_name="rq10-qwen2.5-0.5b",phase="load_weight"} 0.2392620975151658
+sglang:startup_time_seconds{engine_type="decode",model_name="rq10-qwen2.5-0.5b",phase="kv_cache_allocation"} 0.33497977908700705
+sglang:startup_time_seconds{engine_type="decode",model_name="rq10-qwen2.5-0.5b",phase="scheduler_e2e"} 10.318558883853257
+sglang:startup_time_seconds{engine_type="decode",model_name="rq10-qwen2.5-0.5b",phase="tokenizer_e2e"} 19.51362592447549
+# HELP sglang:startup_cuda_graph_time_seconds CUDA graph capture duration by phase in seconds.
+# TYPE sglang:startup_cuda_graph_time_seconds gauge
+sglang:startup_cuda_graph_time_seconds{engine_type="decode",model_name="rq10-qwen2.5-0.5b",phase="prefill"} 0.0
+sglang:startup_cuda_graph_time_seconds{engine_type="decode",model_name="rq10-qwen2.5-0.5b",phase="decode"} 2.8814206570386887
+sglang:startup_cuda_graph_time_seconds{engine_type="decode",model_name="rq10-qwen2.5-0.5b",phase="target_verify"} 0.0
+sglang:startup_cuda_graph_time_seconds{engine_type="decode",model_name="rq10-qwen2.5-0.5b",phase="draft_prefill"} 0.0
+sglang:startup_cuda_graph_time_seconds{engine_type="decode",model_name="rq10-qwen2.5-0.5b",phase="draft_decode"} 0.0
+sglang:startup_cuda_graph_time_seconds{engine_type="decode",model_name="rq10-qwen2.5-0.5b",phase="draft_extend"} 0.0
+# HELP sglang:routing_keys_active Number of unique routing keys with active requests
+# TYPE sglang:routing_keys_active gauge
+sglang:routing_keys_active 0.0
+# HELP sglang:http_requests_active Number of currently active HTTP requests
+# TYPE sglang:http_requests_active gauge
+sglang:http_requests_active{endpoint="/model_info",method="GET"} 0.0
+sglang:http_requests_active{endpoint="/generate",method="POST"} 0.0
+sglang:http_requests_active{endpoint="/freeze_gc",method="POST"} 0.0
+sglang:http_requests_active{endpoint="/health",method="GET"} 0.0
+sglang:http_requests_active{endpoint="/*",method="PRI"} 0.0
+sglang:http_requests_active{endpoint="/server_info",method="GET"} 0.0
+sglang:http_requests_active{endpoint="/metrics",method="GET"} 1.0
+# HELP sglang:time_to_first_token_seconds Histogram of time to first token in seconds.
+# TYPE sglang:time_to_first_token_seconds histogram
+sglang:time_to_first_token_seconds_sum{engine_type="decode",is_streaming="false",model_name="rq10-qwen2.5-0.5b"} 0.05629711225628853
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="0.1",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="0.2",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="0.4",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="0.6",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="0.8",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="1.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="2.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="4.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="6.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="8.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="10.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="20.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="40.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="60.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="80.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="100.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="200.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="400.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_bucket{engine_type="decode",is_streaming="false",le="+Inf",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:time_to_first_token_seconds_count{engine_type="decode",is_streaming="false",model_name="rq10-qwen2.5-0.5b"} 1.0
+# HELP sglang:e2e_request_latency_seconds Histogram of End-to-end request latency in seconds
+# TYPE sglang:e2e_request_latency_seconds histogram
+sglang:e2e_request_latency_seconds_sum{engine_type="decode",is_streaming="false",model_name="rq10-qwen2.5-0.5b"} 0.05629711225628853
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="0.1",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="0.2",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="0.4",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="0.6",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="0.8",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="1.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="2.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="4.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="6.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="8.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="10.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="20.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="40.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="60.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="80.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="100.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="200.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="400.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="600.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="1200.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="1800.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="2400.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_bucket{engine_type="decode",is_streaming="false",le="+Inf",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:e2e_request_latency_seconds_count{engine_type="decode",is_streaming="false",model_name="rq10-qwen2.5-0.5b"} 1.0
+# HELP sglang:prompt_tokens_histogram Histogram of prompt token length.
+# TYPE sglang:prompt_tokens_histogram histogram
+sglang:prompt_tokens_histogram_sum{engine_type="decode",model_name="rq10-qwen2.5-0.5b"} 4.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="100.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="300.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="700.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="1000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="1500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="2000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="3000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="4000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="5000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="6000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="7000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="8000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="9000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="10000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="12500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="15000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="17500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="20000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="22500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="25000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="27500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="30000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="35000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="40000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="60000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="80000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="100000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="200000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="300000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="400000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="600000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="800000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="1e+06",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="1.1e+06",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_bucket{engine_type="decode",le="+Inf",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:prompt_tokens_histogram_count{engine_type="decode",model_name="rq10-qwen2.5-0.5b"} 1.0
+# HELP sglang:uncached_prompt_tokens_histogram Histogram of uncached (compute) prompt token length.
+# TYPE sglang:uncached_prompt_tokens_histogram histogram
+sglang:uncached_prompt_tokens_histogram_sum{engine_type="decode",model_name="rq10-qwen2.5-0.5b"} 4.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="100.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="300.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="700.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="1000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="1500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="2000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="3000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="4000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="5000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="6000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="7000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="8000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="9000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="10000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="12500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="15000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="17500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="20000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="22500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="25000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="27500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="30000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="35000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="40000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="60000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="80000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="100000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="200000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="300000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="400000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="600000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="800000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="1e+06",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="1.1e+06",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_bucket{engine_type="decode",le="+Inf",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:uncached_prompt_tokens_histogram_count{engine_type="decode",model_name="rq10-qwen2.5-0.5b"} 1.0
+# HELP sglang:generation_tokens_histogram Histogram of generation token length.
+# TYPE sglang:generation_tokens_histogram histogram
+sglang:generation_tokens_histogram_sum{engine_type="decode",model_name="rq10-qwen2.5-0.5b"} 8.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="100.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="300.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="700.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="1000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="1500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="2000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="3000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="4000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="5000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="6000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="7000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="8000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="9000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="10000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="12500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="15000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="17500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="20000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="22500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="25000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="27500.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="30000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="35000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="40000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="60000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="80000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="100000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="200000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="300000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="400000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="600000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="800000.0",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="1e+06",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="1.1e+06",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_bucket{engine_type="decode",le="+Inf",model_name="rq10-qwen2.5-0.5b"} 1.0
+sglang:generation_tokens_histogram_count{engine_type="decode",model_name="rq10-qwen2.5-0.5b"} 1.0

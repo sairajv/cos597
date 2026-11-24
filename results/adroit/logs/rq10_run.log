@@ -1,0 +1,100 @@
+=== RQ10 start 21:57:16 backend=nixl ===
+  decode cmd     : CUDA_VISIBLE_DEVICES=0,1 /scratch/network/sv4318/venvs/sglang/bin/python -m sglang.launch_server --model-path /scratch/network/sv4318/hf_cache/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775 --served-model-name rq10-qwen2.5-0.5b --disaggregation-mode decode --host 127.0.0.1 --port 30001 --disaggregation-transfer-backend nixl --base-gpu-id 1 --log-level info --enable-metrics --log-requests --log-requests-level 0 --mem-fraction-static 0.55 --attention-backend triton --sampling-backend pytorch
+  lb cmd         : /scratch/network/sv4318/venvs/sglang/bin/python -m sglang_router.launch_router --pd-disaggregation --prefill http://127.0.0.1:30000 8998 --decode http://127.0.0.1:30001 --host 127.0.0.1 --port 8000 --policy round_robin --worker-startup-timeout-secs 600 --worker-startup-check-interval 5 --log-level info
++ nvidia-smi --query-gpu=index,name,memory.used --format=csv
+index, name, memory.used [MiB]
+0, NVIDIA A100 80GB PCIe, 0 MiB
+1, NVIDIA A100 80GB PCIe, 0 MiB
++ /scratch/network/sv4318/venvs/sglang/bin/python -c 'from nixl._api import nixl_agent'
++ env HF_HOME=/scratch/network/sv4318/hf_cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 SGLANG_CACHE_DIR=/scratch/network/sv4318/pd_comm_fairness/.cache/sglang FLASHINFER_WORKSPACE_BASE=/scratch/network/sv4318/pd_comm_fairness/.cache/sglang TRITON_CACHE_DIR=/scratch/network/sv4318/pd_comm_fairness/.cache/sglang/triton TORCHINDUCTOR_CACHE_DIR=/scratch/network/sv4318/pd_comm_fairness/.cache/sglang/inductor CUDA_CACHE_PATH=/scratch/network/sv4318/pd_comm_fairness/.cache/sglang/nv XDG_CACHE_HOME=/scratch/network/sv4318/pd_comm_fairness/.cache/xdg TOKENIZERS_PARALLELISM=false SGLANG_DISAGGREGATION_NIXL_BACKEND=UCX UCX_LOG_LEVEL=warn UCX_TLS=cuda_copy,cuda_ipc,tcp,sm,self CUDA_VISIBLE_DEVICES=0,1 /scratch/network/sv4318/venvs/sglang/bin/python -m sglang.launch_server --model-path /scratch/network/sv4318/hf_cache/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775 --served-model-name rq10-qwen2.5-0.5b --disaggregation-mode prefill --host 127.0.0.1 --port 30000 --disaggregation-bootstrap-port 8998 --disaggregation-transfer-backend nixl --base-gpu-id 0 --log-level info --enable-metrics --log-requests --log-requests-level 0 --mem-fraction-static 0.55 --attention-backend triton --sampling-backend pytorch >/scratch/network/sv4318/pd_comm_fairness/logs/rq10_prefill.log 2>&1 &
+[rq10 21:57:17] prefill started pid=251737 log=/scratch/network/sv4318/pd_comm_fairness/logs/rq10_prefill.log
++ env HF_HOME=/scratch/network/sv4318/hf_cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 SGLANG_CACHE_DIR=/scratch/network/sv4318/pd_comm_fairness/.cache/sglang FLASHINFER_WORKSPACE_BASE=/scratch/network/sv4318/pd_comm_fairness/.cache/sglang TRITON_CACHE_DIR=/scratch/network/sv4318/pd_comm_fairness/.cache/sglang/triton TORCHINDUCTOR_CACHE_DIR=/scratch/network/sv4318/pd_comm_fairness/.cache/sglang/inductor CUDA_CACHE_PATH=/scratch/network/sv4318/pd_comm_fairness/.cache/sglang/nv XDG_CACHE_HOME=/scratch/network/sv4318/pd_comm_fairness/.cache/xdg TOKENIZERS_PARALLELISM=false SGLANG_DISAGGREGATION_NIXL_BACKEND=UCX UCX_LOG_LEVEL=warn UCX_TLS=cuda_copy,cuda_ipc,tcp,sm,self CUDA_VISIBLE_DEVICES=0,1 /scratch/network/sv4318/venvs/sglang/bin/python -m sglang.launch_server --model-path /scratch/network/sv4318/hf_cache/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775 --served-model-name rq10-qwen2.5-0.5b --disaggregation-mode decode --host 127.0.0.1 --port 30001 --disaggregation-transfer-backend nixl --base-gpu-id 1 --log-level info --enable-metrics --log-requests --log-requests-level 0 --mem-fraction-static 0.55 --attention-backend triton --sampling-backend pytorch >/scratch/network/sv4318/pd_comm_fairness/logs/rq10_decode.log 2>&1 &
+[rq10 21:57:17] decode started pid=251744 log=/scratch/network/sv4318/pd_comm_fairness/logs/rq10_decode.log
++ curl -sf -m 30 http://127.0.0.1:30000/health   # repeated until 200 or 1200s
+[rq10 21:58:13] prefill healthy: http://127.0.0.1:30000/health
++ curl -sf -m 30 http://127.0.0.1:30001/health   # repeated until 200 or 1200s
+[rq10 21:58:29] decode healthy: http://127.0.0.1:30001/health
++ curl -sf -m 30 http://127.0.0.1:30000/health   # bootstrap server lives on port 8998
+[rq10 21:58:29] bootstrap server healthy on 8998
++ env HF_HOME=/scratch/network/sv4318/hf_cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 SGLANG_CACHE_DIR=/scratch/network/sv4318/pd_comm_fairness/.cache/sglang FLASHINFER_WORKSPACE_BASE=/scratch/network/sv4318/pd_comm_fairness/.cache/sglang TRITON_CACHE_DIR=/scratch/network/sv4318/pd_comm_fairness/.cache/sglang/triton TORCHINDUCTOR_CACHE_DIR=/scratch/network/sv4318/pd_comm_fairness/.cache/sglang/inductor CUDA_CACHE_PATH=/scratch/network/sv4318/pd_comm_fairness/.cache/sglang/nv XDG_CACHE_HOME=/scratch/network/sv4318/pd_comm_fairness/.cache/xdg TOKENIZERS_PARALLELISM=false /scratch/network/sv4318/venvs/sglang/bin/python -m sglang_router.launch_router --pd-disaggregation --prefill http://127.0.0.1:30000 8998 --decode http://127.0.0.1:30001 --host 127.0.0.1 --port 8000 --policy round_robin --worker-startup-timeout-secs 600 --worker-startup-check-interval 5 --log-level info >/scratch/network/sv4318/pd_comm_fairness/logs/rq10_lb.log 2>&1 &
+[rq10 21:58:29] lb started pid=252339 log=/scratch/network/sv4318/pd_comm_fairness/logs/rq10_lb.log
++ curl -sf -m 30 http://127.0.0.1:8000/health   # repeated until 200 or 300s
+[rq10 21:58:39] lb healthy: http://127.0.0.1:8000/health
++ curl -s -m 10 http://127.0.0.1:8000/v1/models
+{"object":"list","data":[{"id":"rq10-qwen2.5-0.5b","object":"model","owned_by":"local"}]}
+RQ10 PD stack is up  (backend=nixl, gpu_mode=base_gpu_id)
+  LB URL   : http://127.0.0.1:8000
+  prefill  : http://127.0.0.1:30000   (bootstrap 8998, GPU 0)  metrics: http://127.0.0.1:30000/metrics
+  decode   : http://127.0.0.1:30001   (GPU 1)                       metrics: http://127.0.0.1:30001/metrics
+  logs     : /scratch/network/sv4318/pd_comm_fairness/logs/rq10_prefill.log  rq10_decode.log  rq10_lb.log   pids: /scratch/network/sv4318/pd_comm_fairness/logs/rq10_pids.txt   meta: /scratch/network/sv4318/pd_comm_fairness/logs/rq10_launch_meta.json
+  smoke    : /scratch/network/sv4318/venvs/sglang/bin/python /scratch/network/sv4318/pd_comm_fairness/scripts/rq10_client.py --url http://127.0.0.1:8000 --lengths 512 --n 2 --tag smoke_nixl
+http://127.0.0.1:8000
++ curl -s -o /dev/null -w '%{http_code}' -m 30 http://127.0.0.1:30000/health
+http://127.0.0.1:30000/health -> HTTP 200
++ curl -s -o /dev/null -w '%{http_code}' -m 30 http://127.0.0.1:30001/health
+http://127.0.0.1:30001/health -> HTTP 200
++ curl -s -o /dev/null -w '%{http_code}' -m 30 http://127.0.0.1:8998/health
+http://127.0.0.1:8998/health -> HTTP 200
++ curl -s -o /dev/null -w '%{http_code}' -m 30 http://127.0.0.1:8000/health
+http://127.0.0.1:8000/health -> HTTP 200
+[   2/3] measure target=   512 prompt=   512 ttft=   71.756 ms  e2e=  122.361 ms  itl_mean=  1.626 ms chunks=32 status=200 
+[   3/3] measure target=   512 prompt=   512 ttft=   21.456 ms  e2e=   72.210 ms  itl_mean=  1.631 ms chunks=32 status=200 
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/smoke.csv.metrics_after_30000.txt (HTTP 200)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/smoke.csv.metrics_after_30001.txt (HTTP 200)
+[done] 3 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/smoke.csv  (+ .meta.json, .metrics_*.txt)
+--- condition nocomp 21:58:48
+[  34/42] measure target= 16384 prompt= 16384 ttft=   61.343 ms  e2e=  185.182 ms  itl_mean=  4.115 ms chunks=30 status=200 
+[  35/42] measure target= 16384 prompt= 16384 ttft=   61.063 ms  e2e=  184.766 ms  itl_mean=  4.109 ms chunks=30 status=200 
+[  36/42] warmup  target= 30000 prompt= 30000 ttft=  585.334 ms  e2e=  776.216 ms  itl_mean=  6.349 ms chunks=30 status=200 
+[  37/42] measure target= 30000 prompt= 30000 ttft=  107.842 ms  e2e=  298.995 ms  itl_mean=  6.354 ms chunks=30 status=200 
+[  38/42] measure target= 30000 prompt= 30000 ttft=  106.275 ms  e2e=  296.827 ms  itl_mean=  6.339 ms chunks=30 status=200 
+[  39/42] measure target= 30000 prompt= 30000 ttft=  106.420 ms  e2e=  297.108 ms  itl_mean=  6.342 ms chunks=30 status=200 
+[  40/42] measure target= 30000 prompt= 30000 ttft=  106.519 ms  e2e=  297.491 ms  itl_mean=  6.352 ms chunks=30 status=200 
+[  41/42] measure target= 30000 prompt= 30000 ttft=  106.954 ms  e2e=  297.541 ms  itl_mean=  6.338 ms chunks=30 status=200 
+[  42/42] measure target= 30000 prompt= 30000 ttft=  106.748 ms  e2e=  297.431 ms  itl_mean=  6.342 ms chunks=30 status=200 
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/nocomp.csv.metrics_after_30000.txt (HTTP 200)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/nocomp.csv.metrics_after_30001.txt (HTTP 200)
+[done] 42 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/nocomp.csv  (+ .meta.json, .metrics_*.txt)
+--- condition comp1 21:59:12
+[  34/42] measure target= 16384 prompt= 16384 ttft=  157.134 ms  e2e=  285.446 ms  itl_mean=  4.262 ms chunks=30 status=200 
+[  35/42] measure target= 16384 prompt= 16384 ttft=  156.941 ms  e2e=  284.677 ms  itl_mean=  4.244 ms chunks=30 status=200 
+[  36/42] warmup  target= 30000 prompt= 30000 ttft=  207.199 ms  e2e=  402.498 ms  itl_mean=  6.496 ms chunks=30 status=200 
+[  37/42] measure target= 30000 prompt= 30000 ttft=  210.284 ms  e2e=  404.982 ms  itl_mean=  6.476 ms chunks=30 status=200 
+[  38/42] measure target= 30000 prompt= 30000 ttft=  205.642 ms  e2e=  400.658 ms  itl_mean=  6.485 ms chunks=30 status=200 
+[  39/42] measure target= 30000 prompt= 30000 ttft=  200.930 ms  e2e=  395.812 ms  itl_mean=  6.483 ms chunks=30 status=200 
+[  40/42] measure target= 30000 prompt= 30000 ttft=  206.671 ms  e2e=  402.263 ms  itl_mean=  6.512 ms chunks=30 status=200 
+[  41/42] measure target= 30000 prompt= 30000 ttft=  201.866 ms  e2e=  396.793 ms  itl_mean=  6.481 ms chunks=30 status=200 
+[  42/42] measure target= 30000 prompt= 30000 ttft=  201.040 ms  e2e=  396.278 ms  itl_mean=  6.495 ms chunks=30 status=200 
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/comp1.csv.metrics_after_30000.txt (HTTP 200)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/comp1.csv.metrics_after_30001.txt (HTTP 200)
+[done] 42 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/comp1.csv  (+ .meta.json, .metrics_*.txt)
+--- condition comp4 21:59:41
+[  34/42] measure target= 16384 prompt= 16384 ttft=  610.422 ms  e2e=  738.228 ms  itl_mean=  4.242 ms chunks=30 status=200 
+[  35/42] measure target= 16384 prompt= 16384 ttft=  659.746 ms  e2e=  788.021 ms  itl_mean=  4.261 ms chunks=30 status=200 
+[  36/42] warmup  target= 30000 prompt= 30000 ttft=  748.475 ms  e2e=  943.873 ms  itl_mean=  6.486 ms chunks=30 status=200 
+[  37/42] measure target= 30000 prompt= 30000 ttft=  726.083 ms  e2e=  921.240 ms  itl_mean=  6.492 ms chunks=30 status=200 
+[  38/42] measure target= 30000 prompt= 30000 ttft=  695.287 ms  e2e=  890.526 ms  itl_mean=  6.493 ms chunks=30 status=200 
+[  39/42] measure target= 30000 prompt= 30000 ttft=  733.643 ms  e2e=  928.500 ms  itl_mean=  6.473 ms chunks=30 status=200 
+[  40/42] measure target= 30000 prompt= 30000 ttft=  721.727 ms  e2e=  916.756 ms  itl_mean=  6.480 ms chunks=30 status=200 
+[  41/42] measure target= 30000 prompt= 30000 ttft=  737.181 ms  e2e=  932.388 ms  itl_mean=  6.492 ms chunks=30 status=200 
+[  42/42] measure target= 30000 prompt= 30000 ttft=  711.473 ms  e2e=  907.029 ms  itl_mean=  6.503 ms chunks=30 status=200 
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/comp4.csv.metrics_after_30000.txt (HTTP 200)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/comp4.csv.metrics_after_30001.txt (HTTP 200)
+[done] 42 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/comp4.csv  (+ .meta.json, .metrics_*.txt)
+--- condition nocomp2 22:00:16
+[  34/42] measure target= 16384 prompt= 16384 ttft=  614.392 ms  e2e=  743.226 ms  itl_mean=  4.278 ms chunks=30 status=200 
+[  35/42] measure target= 16384 prompt= 16384 ttft=  629.402 ms  e2e=  755.457 ms  itl_mean=  4.184 ms chunks=30 status=200 
+[  36/42] warmup  target= 30000 prompt= 30000 ttft=  738.903 ms  e2e=  932.146 ms  itl_mean=  6.423 ms chunks=30 status=200 
+[  37/42] measure target= 30000 prompt= 30000 ttft=  732.352 ms  e2e=  927.577 ms  itl_mean=  6.491 ms chunks=30 status=200 
+[  38/42] measure target= 30000 prompt= 30000 ttft=  731.952 ms  e2e=  927.471 ms  itl_mean=  6.502 ms chunks=30 status=200 
+[  39/42] measure target= 30000 prompt= 30000 ttft=  733.224 ms  e2e=  928.039 ms  itl_mean=  6.478 ms chunks=30 status=200 
+[  40/42] measure target= 30000 prompt= 30000 ttft=  743.407 ms  e2e=  939.157 ms  itl_mean=  6.512 ms chunks=30 status=200 
+[  41/42] measure target= 30000 prompt= 30000 ttft=  678.873 ms  e2e=  874.002 ms  itl_mean=  6.488 ms chunks=30 status=200 
+[  42/42] measure target= 30000 prompt= 30000 ttft=  740.628 ms  e2e=  936.422 ms  itl_mean=  6.507 ms chunks=30 status=200 
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/nocomp2.csv.metrics_after_30000.txt (HTTP 200)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/nocomp2.csv.metrics_after_30001.txt (HTTP 200)
+[done] 42 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/nocomp2.csv  (+ .meta.json, .metrics_*.txt)
++ kill -TERM -- -251744   # decode process group
++ kill -TERM -- -252339   # lb process group
+[rq10 22:00:51] stop done (killed=1)
+=== RQ10 done 22:00:51 ===

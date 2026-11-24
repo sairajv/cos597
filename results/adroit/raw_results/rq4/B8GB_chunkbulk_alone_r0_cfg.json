@@ -1,0 +1,15 @@
+{
+ "_duration_s": 12,
+ "_label": "B alone 8GB flows chunk=bulk",
+ "B": {
+  "kind": "comm",
+  "pattern": "continuous",
+  "src": 0,
+  "dst": 1,
+  "bytes": 8589934592,
+  "exec_side": "src",
+  "chunk": 0,
+  "streams": 1,
+  "start_offset_s": 0.0
+ }
+}

@@ -1,0 +1,270 @@
+{
+	"nvbandwidth" : 
+	{
+		"CUDA Driver API Version" : 13030,
+		"CUDA Runtime Version" : 12080,
+		"Driver Version" : "610.57.04",
+		"GPU Device list" : 
+		[
+			"0: NVIDIA A100 80GB PCIe (00000000:61:00): (adroit-h11g1)",
+			"1: NVIDIA A100 80GB PCIe (00000000:ca:00): (adroit-h11g1)"
+		],
+		"Version Major" : 0,
+		"Version Minor" : 10,
+		"Version Patch" : 0,
+		"bounceBufferConfComputeEnabled" : false,
+		"git_version" : "v0.10",
+		"testcases" : 
+		[
+			{
+				"bandwidth_description" : "memcpy CE GPU(row) -> GPU(column) bandwidth (GB/s)",
+				"bandwidth_matrix" : 
+				[
+					[
+						"N/A",
+						"22.6473"
+					],
+					[
+						"22.6478",
+						"N/A"
+					]
+				],
+				"name" : "device_to_device_memcpy_read_ce",
+				"status" : "Passed",
+				"sum" : 45.295110401000002
+			},
+			{
+				"bandwidth_description" : "memcpy CE GPU(row) <- GPU(column) bandwidth (GB/s)",
+				"bandwidth_matrix" : 
+				[
+					[
+						"N/A",
+						"22.6716"
+					],
+					[
+						"22.6716",
+						"N/A"
+					]
+				],
+				"name" : "device_to_device_memcpy_write_ce",
+				"status" : "Passed",
+				"sum" : 45.343168802999998
+			},
+			{
+				"bandwidth_description" : "memcpy CE GPU(row) <-> GPU(column) Total bandwidth (GB/s)",
+				"bandwidth_matrix" : 
+				[
+					[
+						"N/A",
+						"20.4664"
+					],
+					[
+						"20.4664",
+						"N/A"
+					],
+					[
+						"N/A",
+						"20.5465"
+					],
+					[
+						"20.5465",
+						"N/A"
+					],
+					[
+						"N/A",
+						"41.0129"
+					],
+					[
+						"41.0129",
+						"N/A"
+					]
+				],
+				"name" : "device_to_device_bidirectional_memcpy_read_ce",
+				"status" : "Passed",
+				"sum" : 82.025898304000009
+			},
+			{
+				"bandwidth_description" : "memcpy CE GPU(row) <-> GPU(column) Total bandwidth (GB/s)",
+				"bandwidth_matrix" : 
+				[
+					[
+						"N/A",
+						"20.4958"
+					],
+					[
+						"20.4958",
+						"N/A"
+					],
+					[
+						"N/A",
+						"20.5746"
+					],
+					[
+						"20.5746",
+						"N/A"
+					],
+					[
+						"N/A",
+						"41.0704"
+					],
+					[
+						"41.0704",
+						"N/A"
+					]
+				],
+				"name" : "device_to_device_bidirectional_memcpy_write_ce",
+				"status" : "Passed",
+				"sum" : 82.140895104000009
+			},
+			{
+				"bandwidth_description" : "memcpy SM GPU(row) -> GPU(column) bandwidth (GB/s)",
+				"bandwidth_matrix" : 
+				[
+					[
+						"N/A",
+						"20.6823"
+					],
+					[
+						"20.7815",
+						"N/A"
+					]
+				],
+				"name" : "device_to_device_memcpy_read_sm",
+				"status" : "Passed",
+				"sum" : 41.463767928999999
+			},
+			{
+				"name" : "device_to_device_memcpy_write_ce_sm",
+				"status" : "ERROR"
+			},
+			{
+				"bandwidth_description" : "memcpy SM GPU(row) <- GPU(column) bandwidth (GB/s)",
+				"bandwidth_matrix" : 
+				[
+					[
+						"N/A",
+						"18.8001"
+					],
+					[
+						"18.805",
+						"N/A"
+					]
+				],
+				"name" : "device_to_device_memcpy_write_sm",
+				"status" : "Passed",
+				"sum" : 37.605059663000006
+			},
+			{
+				"bandwidth_description" : "memcpy SM GPU(row) <-> GPU(column) Total bandwidth (GB/s)",
+				"bandwidth_matrix" : 
+				[
+					[
+						"N/A",
+						"16.9474"
+					],
+					[
+						"16.9474",
+						"N/A"
+					],
+					[
+						"N/A",
+						"16.9482"
+					],
+					[
+						"16.9482",
+						"N/A"
+					],
+					[
+						"N/A",
+						"33.8956"
+					],
+					[
+						"33.8956",
+						"N/A"
+					]
+				],
+				"name" : "device_to_device_bidirectional_memcpy_read_sm",
+				"status" : "Passed",
+				"sum" : 67.791267956000013
+			},
+			{
+				"bandwidth_description" : "memcpy SM GPU(row) <-> GPU(column) Total bandwidth (GB/s)",
+				"bandwidth_matrix" : 
+				[
+					[
+						"N/A",
+						"17.0922"
+					],
+					[
+						"17.0922",
+						"N/A"
+					],
+					[
+						"N/A",
+						"17.1218"
+					],
+					[
+						"17.1218",
+						"N/A"
+					],
+					[
+						"N/A",
+						"34.214"
+					],
+					[
+						"34.214",
+						"N/A"
+					]
+				],
+				"name" : "device_to_device_bidirectional_memcpy_write_sm",
+				"status" : "Passed",
+				"sum" : 68.42805949000001
+			},
+			{
+				"bandwidth_description" : "memcpy CE CPU(row) -> GPU(column) bandwidth (GB/s)",
+				"bandwidth_matrix" : 
+				[
+					[
+						"24.9555",
+						"25.1136"
+					]
+				],
+				"name" : "host_to_device_memcpy_ce",
+				"status" : "Passed",
+				"sum" : 50.069115879999998
+			},
+			{
+				"bandwidth_description" : "memcpy CE CPU(row) <- GPU(column) bandwidth (GB/s)",
+				"bandwidth_matrix" : 
+				[
+					[
+						"26.3182",
+						"26.2314"
+					]
+				],
+				"name" : "device_to_host_memcpy_ce",
+				"status" : "Passed",
+				"sum" : 52.549620762000004
+			},
+			{
+				"bandwidth_description" : "Device to Device Latency SM GPU(row) <-> GPU(column) (ns)",
+				"bandwidth_matrix" : 
+				[
+					[
+						"N/A",
+						"1286.54"
+					],
+					[
+						"1287.06",
+						"N/A"
+					]
+				],
+				"name" : "device_to_device_latency_sm",
+				"status" : "Passed",
+				"sum" : 2573.6007634550333
+			}
+		],
+		"version" : "v0.10.0"
+	}
+}
+

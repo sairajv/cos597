@@ -1,0 +1,37 @@
+{
+ "label": "compute gemm on GPU0 (source), background 0->1 push 4GB",
+ "config": {
+  "C": {
+   "kind": "compute",
+   "pattern": "arrivals",
+   "dev": 0,
+   "kernel": "gemm",
+   "period_s": 0.05,
+   "n": 120,
+   "warm_s": 1.0
+  },
+  "B": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 4294967296,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  }
+ },
+ "duration_s": 8.0,
+ "wall_start": 1793493389.1051598,
+ "wall_end": 1793493404.6880689,
+ "rows": {
+  "C": 120,
+  "B": 43
+ },
+ "exit_codes": [
+  0,
+  0
+ ],
+ "env": null
+}

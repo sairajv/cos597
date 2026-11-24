@@ -1,0 +1,4 @@
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 10 files:  70%|███████   | 7/10 [00:00<00:00, 64.23it/s]Fetching 10 files: 100%|██████████| 10/10 [00:09<00:00,  1.07it/s]
+SNAPSHOT /scratch/network/sv4318/hf_cache/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775
+EXIT 0

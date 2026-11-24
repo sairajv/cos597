@@ -1,0 +1,90 @@
+{
+ "env": {
+  "hostname": "adroit-h11g1",
+  "python": "3.9.25",
+  "torch": "2.8.0+cu128",
+  "torch_cuda": "12.8",
+  "nccl": "2.27.3",
+  "cudart_path": "/scratch/network/sv4318/venvs/faiss/lib/python3.9/site-packages/nvidia/cuda_runtime/lib/libcudart.so.12",
+  "device_count": 2,
+  "devices": [
+   {
+    "index": 0,
+    "name": "NVIDIA A100 80GB PCIe",
+    "total_mem_GiB": 79.27,
+    "sms": 108,
+    "asyncEngineCount": 3
+   },
+   {
+    "index": 1,
+    "name": "NVIDIA A100 80GB PCIe",
+    "total_mem_GiB": 79.27,
+    "sms": 108,
+    "asyncEngineCount": 3
+   }
+  ],
+  "cuda_visible_devices": "0,1",
+  "slurm_job": "3444078",
+  "driver": "610.57.04",
+  "p2p_0_1": {
+   "can_access": true,
+   "perf_rank": 0,
+   "access": 1,
+   "native_atomics": 0
+  },
+  "p2p_1_0": {
+   "can_access": true,
+   "perf_rank": 0,
+   "access": 1,
+   "native_atomics": 0
+  }
+ },
+ "rounds": 40,
+ "sizes": [
+  [
+   "4KB",
+   4096
+  ],
+  [
+   "64KB",
+   65536
+  ],
+  [
+   "1MB",
+   1048576
+  ],
+  [
+   "16MB",
+   16777216
+  ],
+  [
+   "64MB",
+   67108864
+  ],
+  [
+   "256MB",
+   268435456
+  ],
+  [
+   "1GB",
+   1073741824
+  ],
+  [
+   "2GB",
+   2147483648
+  ],
+  [
+   "4GB",
+   4294967296
+  ],
+  [
+   "8GB",
+   8589934592
+  ]
+ ],
+ "start_time": "2026-10-31 19:53:46",
+ "tag": "",
+ "path": "cudaMemcpyPeerAsync, PCIe Gen4 x16 + UPI (nvidia-smi topo = SYS), P2P enabled",
+ "end_time": "2026-10-31 19:55:45",
+ "n_rows": 1600
+}

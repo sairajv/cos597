@@ -1,0 +1,4 @@
+lo               UNKNOWN        <hw-address-redacted> <LOOPBACK,UP,LOWER_UP> 
+eno8303          UP             <hw-address-redacted> <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eno8403          DOWN           <hw-address-redacted> <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+ib0              UP             <hw-address-redacted> <BROADCAST,MULTICAST,UP,LOWER_UP> 

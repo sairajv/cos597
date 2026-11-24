@@ -1,0 +1,47 @@
+adroit-h11g1:246586:246586 [1] NCCL INFO cudaDriverVersion 13030
+adroit-h11g1:246586:246586 [1] NCCL INFO Bootstrap: Using ib0:172.28.61.129<0>
+adroit-h11g1:246586:246586 [1] NCCL INFO NCCL version 2.27.3+cuda12.9
+adroit-h11g1:246586:246586 [1] NCCL INFO Comm config Blocking set to 1
+adroit-h11g1:246586:246837 [1] NCCL INFO NET/Plugin: Could not find: libnccl-net.so. 
+adroit-h11g1:246586:246837 [1] NCCL INFO NET/IB : Using [0]mlx5_0:1/IB [RO]; OOB ib0:172.28.61.129<0>
+adroit-h11g1:246586:246837 [1] NCCL INFO Initialized NET plugin IB
+adroit-h11g1:246586:246837 [1] NCCL INFO Assigned NET plugin IB to comm
+adroit-h11g1:246586:246837 [1] NCCL INFO Using network IB
+adroit-h11g1:246586:246837 [1] NCCL INFO DMA-BUF is available on GPU device 1
+adroit-h11g1:246586:246837 [1] NCCL INFO ncclCommInitRankConfig comm 0x5576c3dab120 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId ca000 commId 0x6925f0be8d83977c - Init START
+adroit-h11g1:246586:246837 [1] NCCL INFO RAS client listening socket at 127.0.0.1<28028>
+adroit-h11g1:246586:246837 [1] NCCL INFO Bootstrap timings total 0.009065 (create 0.000022, send 0.000074, recv 0.000734, ring 0.000020, delay 0.000000)
+adroit-h11g1:246586:246837 [1] NCCL INFO NCCL_P2P_LEVEL set by environment to SYS
+adroit-h11g1:246586:246837 [1] NCCL INFO Setting affinity for GPU 1 to 1,3,5,7,9,11,13,15
+adroit-h11g1:246586:246837 [1] NCCL INFO comm 0x5576c3dab120 rank 1 nRanks 2 nNodes 1 localRanks 2 localRank 1 MNNVL 0
+adroit-h11g1:246586:246837 [1] NCCL INFO Trees [0] -1/-1/-1->1->0 [1] -1/-1/-1->1->0
+adroit-h11g1:246586:246837 [1] NCCL INFO P2P Chunksize set to 131072
+adroit-h11g1:246586:246837 [1] NCCL INFO PROFILER/Plugin: Could not find: libnccl-profiler.so. 
+adroit-h11g1:246586:246896 [1] NCCL INFO [Proxy Service] Device 1 CPU core 5
+adroit-h11g1:246586:246898 [1] NCCL INFO [Proxy Service UDS] Device 1 CPU core 3
+adroit-h11g1:246586:246837 [1] NCCL INFO threadThresholds 8/8/64 | 16/8/64 | 512 | 512
+adroit-h11g1:246586:246837 [1] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 2 p2p channels per peer
+adroit-h11g1:246586:246837 [1] NCCL INFO TUNER/Plugin: Could not find: libnccl-tuner.so. Using internal tuner plugin.
+adroit-h11g1:246586:246837 [1] NCCL INFO ncclCommInitRankConfig comm 0x5576c3dab120 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId ca000 commId 0x6925f0be8d83977c - Init COMPLETE
+adroit-h11g1:246586:246837 [1] NCCL INFO Init timings - ncclCommInitRankConfig: rank 1 nranks 2 total 0.24 (kernels 0.21, alloc 0.00, bootstrap 0.01, allgathers 0.01, topo 0.01, graphs 0.00, connections 0.00, rest 0.00)
+adroit-h11g1:246586:246586 [1] NCCL INFO Comm config Blocking set to 1
+adroit-h11g1:246586:246937 [1] NCCL INFO Assigned NET plugin IB to comm
+adroit-h11g1:246586:246937 [1] NCCL INFO Using network IB
+adroit-h11g1:246586:246937 [1] NCCL INFO DMA-BUF is available on GPU device 1
+adroit-h11g1:246586:246937 [1] NCCL INFO ncclCommInitRankConfig comm 0x5576c4136cb0 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId ca000 commId 0x945b35d8d5efbddd - Init START
+adroit-h11g1:246586:246937 [1] NCCL INFO Bootstrap timings total 0.000228 (create 0.000013, send 0.000037, recv 0.000098, ring 0.000015, delay 0.000000)
+adroit-h11g1:246586:246937 [1] NCCL INFO Setting affinity for GPU 1 to 1,3,5,7,9,11,13,15
+adroit-h11g1:246586:246937 [1] NCCL INFO comm 0x5576c4136cb0 rank 1 nRanks 2 nNodes 1 localRanks 2 localRank 1 MNNVL 0
+adroit-h11g1:246586:246937 [1] NCCL INFO Trees [0] -1/-1/-1->1->0 [1] -1/-1/-1->1->0
+adroit-h11g1:246586:246937 [1] NCCL INFO P2P Chunksize set to 131072
+adroit-h11g1:246586:246946 [1] NCCL INFO [Proxy Service] Device 1 CPU core 1
+adroit-h11g1:246586:246947 [1] NCCL INFO [Proxy Service UDS] Device 1 CPU core 7
+adroit-h11g1:246586:246937 [1] NCCL INFO threadThresholds 8/8/64 | 16/8/64 | 512 | 512
+adroit-h11g1:246586:246937 [1] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 2 p2p channels per peer
+adroit-h11g1:246586:246937 [1] NCCL INFO ncclCommInitRankConfig comm 0x5576c4136cb0 rank 1 nranks 2 cudaDev 1 nvmlDev 1 busId ca000 commId 0x945b35d8d5efbddd - Init COMPLETE
+adroit-h11g1:246586:246937 [1] NCCL INFO Init timings - ncclCommInitRankConfig: rank 1 nranks 2 total 0.05 (kernels 0.00, alloc 0.00, bootstrap 0.00, allgathers 0.01, topo 0.03, graphs 0.00, connections 0.01, rest 0.00)
+adroit-h11g1:246586:246952 [1] NCCL INFO Channel 00/0 : 1[1] -> 0[0] via P2P/CUMEM
+adroit-h11g1:246586:246952 [1] NCCL INFO Channel 01/0 : 1[1] -> 0[0] via P2P/CUMEM
+adroit-h11g1:246586:246952 [1] NCCL INFO Connected all rings, use ring PXN 0 GDR 1
+adroit-h11g1:246586:246586 [1] NCCL INFO comm 0x5576c4136cb0 rank 1 nranks 2 cudaDev 1 busId ca000 - Destroy COMPLETE
+adroit-h11g1:246586:246586 [1] NCCL INFO comm 0x5576c3dab120 rank 1 nranks 2 cudaDev 1 busId ca000 - Destroy COMPLETE

@@ -1,0 +1,16 @@
+{
+ "_duration_s": 17.0,
+ "_label": "NCCL/shm: A=1GB alone",
+ "_env": {
+  "NCCL_P2P_DISABLE": "1"
+ },
+ "A": {
+  "pattern": "arrivals",
+  "src": 0,
+  "dst": 1,
+  "bytes": 1073741824,
+  "period_s": 0.5,
+  "n": 30,
+  "warm_s": 1.0
+ }
+}

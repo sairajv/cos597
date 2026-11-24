@@ -1,0 +1,41 @@
+{
+ "label": "A=64MB random arrivals, B 8GB chunk=1GB, FIFO",
+ "config": {
+  "A": {
+   "kind": "comm",
+   "pattern": "arrivals",
+   "src": 0,
+   "dst": 1,
+   "bytes": 67108864,
+   "exec_side": "src",
+   "period_s": 0.6,
+   "n": 40,
+   "jitter_s": 0.3,
+   "warm_s": 1.0,
+   "seed": 7
+  },
+  "B": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 8589934592,
+   "exec_side": "src",
+   "chunk": 1073741824,
+   "streams": 1,
+   "start_offset_s": 0.0
+  }
+ },
+ "duration_s": 26.3,
+ "wall_start": 1793492696.7682662,
+ "wall_end": 1793492730.5183477,
+ "rows": {
+  "A": 40,
+  "B": 553
+ },
+ "exit_codes": [
+  0,
+  0
+ ],
+ "env": null
+}

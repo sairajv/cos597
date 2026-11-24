@@ -1,0 +1,25 @@
+{
+ "label": "compute membw on GPU1, background none",
+ "config": {
+  "C": {
+   "kind": "compute",
+   "pattern": "arrivals",
+   "dev": 1,
+   "kernel": "membw",
+   "period_s": 0.05,
+   "n": 120,
+   "warm_s": 1.0,
+   "mem_bytes": 2147483648
+  }
+ },
+ "duration_s": 8.0,
+ "wall_start": 1793493419.6032863,
+ "wall_end": 1793493433.9994562,
+ "rows": {
+  "C": 120
+ },
+ "exit_codes": [
+  0
+ ],
+ "env": null
+}

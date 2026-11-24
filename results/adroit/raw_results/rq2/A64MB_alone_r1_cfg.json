@@ -1,0 +1,17 @@
+{
+ "_duration_s": 22.0,
+ "_label": "A=64MB alone",
+ "A": {
+  "kind": "comm",
+  "pattern": "arrivals",
+  "src": 0,
+  "dst": 1,
+  "bytes": 67108864,
+  "exec_side": "src",
+  "period_s": 0.5,
+  "n": 40,
+  "jitter_s": 0.0,
+  "warm_s": 1.0,
+  "seed": 7
+ }
+}

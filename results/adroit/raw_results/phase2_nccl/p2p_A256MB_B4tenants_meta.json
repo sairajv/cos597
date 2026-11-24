@@ -1,0 +1,105 @@
+{
+ "label": "NCCL/p2p: A=256MB, B = 4 tenants (4 communicators) continuous 1GB",
+ "config": {
+  "A": {
+   "pattern": "arrivals",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "period_s": 0.5,
+   "n": 30,
+   "warm_s": 1.0
+  },
+  "B0": {
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "start_offset_s": 0.0
+  },
+  "B1": {
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "start_offset_s": 0.0
+  },
+  "B2": {
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "start_offset_s": 0.0
+  },
+  "B3": {
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "start_offset_s": 0.0
+  }
+ },
+ "env": {
+  "NCCL_P2P_LEVEL": "SYS"
+ },
+ "duration_s": 17.0,
+ "wall_start": 1793497239.405445,
+ "wall_end": 1793497274.0553696,
+ "results": {
+  "B1:0": {
+   "rows": 54,
+   "integrity_ok": true
+  },
+  "B1:1": {
+   "rows": 54,
+   "integrity_ok": true
+  },
+  "B3:1": {
+   "rows": 8,
+   "integrity_ok": true
+  },
+  "B3:0": {
+   "rows": 8,
+   "integrity_ok": true
+  },
+  "B2:1": {
+   "rows": 6,
+   "integrity_ok": true
+  },
+  "B0:1": {
+   "rows": 6,
+   "integrity_ok": true
+  },
+  "B0:0": {
+   "rows": 6,
+   "integrity_ok": true
+  },
+  "B2:0": {
+   "rows": 6,
+   "integrity_ok": true
+  },
+  "A:0": {
+   "rows": 30,
+   "integrity_ok": true
+  },
+  "A:1": {
+   "rows": 30,
+   "integrity_ok": true
+  }
+ },
+ "exit_codes": [
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "nccl_transports_seen": [
+  "P2P/CUMEM"
+ ]
+}

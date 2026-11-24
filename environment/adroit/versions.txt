@@ -1,0 +1,15 @@
+collected: Sat Oct 31 08:12:21 PM EDT 2026
+login node: adroit5
+compute node: adroit-h11g1 (SLURM job 3444078, 2x A100 80GB PCIe: 61:00.0 NUMA0, CA:00.0 NUMA1; cgroup indices 0,1)
+driver: 610.57.04 (CUDA UMD 13.3)
+python (microbenchmarks): /scratch/network/sv4318/venvs/latagg/bin/python Python 3.9.25
+torch 2.8.0+cu128 cuda 12.8 nccl (2, 27, 3)
+numpy 2.0.2 pandas 2.3.3 matplotlib 3.9.4
+cudart used via ctypes: /scratch/network/sv4318/venvs/faiss/lib/python3.9/site-packages/nvidia/cuda_runtime/lib/libcudart.so.12
+nvcc (login node, for nvbandwidth): Build cuda_12.8.r12.8/compiler.35583870_0
+nvbandwidth: 82fc4e8 2026-07-21 11:40:28 -0700 built with -DCMAKE_CUDA_ARCHITECTURES=80
+nccl-tests source: afd59ab 2026-10-05 14:40:17 -0500 (not built)
+nsys: NVIDIA Nsight Systems version 2026.2.1.210-262137639646v0
+ucx (node): 1.21.0 with cuda_ipc, cuda_copy, rc_mlx5, dc_mlx5 transports
+sglang venv: /scratch/network/sv4318/venvs/sglang python3.12 sglang 0.5.23 torch 2.14.1+cu130
+RDMA: mlx5_0 ConnectX-6, 100 Gb/s HDR, ib_uverbs loaded, NO nvidia_peermem (no GPUDirect RDMA)

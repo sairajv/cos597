@@ -1,0 +1,38 @@
+{
+ "label": "compute membw on GPU1, background B01push",
+ "config": {
+  "C": {
+   "kind": "compute",
+   "pattern": "arrivals",
+   "dev": 1,
+   "kernel": "membw",
+   "period_s": 0.05,
+   "n": 120,
+   "warm_s": 1.0,
+   "mem_bytes": 2147483648
+  },
+  "B": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 4294967296,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  }
+ },
+ "duration_s": 8.0,
+ "wall_start": 1793493434.2803051,
+ "wall_end": 1793493449.8709903,
+ "rows": {
+  "C": 120,
+  "B": 43
+ },
+ "exit_codes": [
+  0,
+  0
+ ],
+ "env": null
+}

@@ -1,0 +1,39 @@
+{
+ "label": "A 1 stream vs B 8 streams",
+ "config": {
+  "A": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 1,
+   "start_offset_s": 0.0
+  },
+  "B": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "exec_side": "src",
+   "chunk": 0,
+   "streams": 8,
+   "start_offset_s": 0.0
+  }
+ },
+ "duration_s": 10,
+ "wall_start": 1793495619.8585484,
+ "wall_end": 1793495637.459529,
+ "rows": {
+  "A": 408,
+  "B": 440
+ },
+ "exit_codes": [
+  0,
+  0
+ ],
+ "env": null
+}

@@ -1,0 +1,38 @@
+{
+ "_duration_s": 8.0,
+ "_label": "compute gemv on GPU1, background bidirectional 4GB",
+ "C": {
+  "kind": "compute",
+  "pattern": "arrivals",
+  "dev": 1,
+  "kernel": "gemv",
+  "period_s": 0.05,
+  "n": 120,
+  "warm_s": 1.0,
+  "hidden": 8192,
+  "layers": 16,
+  "batch": 8
+ },
+ "B": {
+  "kind": "comm",
+  "pattern": "continuous",
+  "src": 0,
+  "dst": 1,
+  "bytes": 4294967296,
+  "exec_side": "src",
+  "chunk": 0,
+  "streams": 1,
+  "start_offset_s": 0.0
+ },
+ "B2": {
+  "kind": "comm",
+  "pattern": "continuous",
+  "src": 1,
+  "dst": 0,
+  "bytes": 4294967296,
+  "exec_side": "src",
+  "chunk": 0,
+  "streams": 1,
+  "start_offset_s": 0.0
+ }
+}

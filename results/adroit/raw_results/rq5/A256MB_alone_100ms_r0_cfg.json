@@ -1,0 +1,17 @@
+{
+ "_duration_s": 17.0,
+ "_label": "A 256MB every 100 ms alone",
+ "A": {
+  "kind": "comm",
+  "pattern": "arrivals",
+  "src": 0,
+  "dst": 1,
+  "bytes": 268435456,
+  "exec_side": "src",
+  "period_s": 0.1,
+  "n": 150,
+  "jitter_s": 0.0,
+  "warm_s": 1.0,
+  "seed": 7
+ }
+}

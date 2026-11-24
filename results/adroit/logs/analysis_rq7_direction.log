@@ -1,0 +1,10 @@
+A_size     cond                        cond_label  n  alone_median_ms  fct_median_ms  fct_p99_ms  fct_max_ms  delta_median_ms  delta_p99_ms  slowdown_median  slowdown_p99  B_0to1_GBps  B_1to0_GBps
+ 256MB    alone                             alone 39           11.847         11.847      12.074      12.203            0.000         0.227            1.000         1.019        0.000        0.000
+ 256MB    Bsame B 4 GB flows 0→1 (same direction) 39           11.847         23.938      24.465      24.474           12.091        12.618            2.021         2.065       21.771        0.000
+ 256MB Breverse        B 4 GB flows 1→0 (reverse) 39           11.847         13.058      13.092      13.099            1.211         1.245            1.102         1.105        0.000       22.571
+ 256MB    Bboth                 B both directions 39           11.847         26.285      26.826      26.833           14.438        14.980            2.219         2.264       19.673       20.517
+   1GB    alone                             alone 39           47.399         47.399      47.563      47.574            0.000         0.164            1.000         1.003        0.000        0.000
+   1GB    Bsame B 4 GB flows 0→1 (same direction) 39           47.399         94.175      94.867      94.873           46.776        47.468            1.987         2.001       19.125        0.000
+   1GB Breverse        B 4 GB flows 1→0 (reverse) 39           47.399         52.204      52.370      52.381            4.805         4.971            1.101         1.105        0.000       22.291
+   1GB    Bboth                 B both directions 39           47.399        104.380     105.097     105.116           56.981        57.698            2.202         2.217       17.020       20.497
+rq7 figure written

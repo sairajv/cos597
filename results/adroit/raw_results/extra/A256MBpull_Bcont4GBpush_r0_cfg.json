@@ -1,0 +1,28 @@
+{
+ "_duration_s": 22.0,
+ "_label": "A=256MB pull (dst CE), B 4GB push (src CE)",
+ "A": {
+  "kind": "comm",
+  "pattern": "arrivals",
+  "src": 0,
+  "dst": 1,
+  "bytes": 268435456,
+  "exec_side": "dst",
+  "period_s": 0.5,
+  "n": 40,
+  "jitter_s": 0.0,
+  "warm_s": 1.0,
+  "seed": 7
+ },
+ "B": {
+  "kind": "comm",
+  "pattern": "continuous",
+  "src": 0,
+  "dst": 1,
+  "bytes": 4294967296,
+  "exec_side": "src",
+  "chunk": 0,
+  "streams": 1,
+  "start_offset_s": 0.0
+ }
+}

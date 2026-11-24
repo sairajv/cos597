@@ -1,0 +1,30 @@
+=== RQ10 cuda-ipc-forced start 22:16:20 ===
+
+[2026-10-31 22:16:54] Received sigquit from a child process. It usually means the child failed.
+[2026-10-31 22:16:54] kill_process_tree called: parent_pid=258002, include_parent=True, pid=258002
+[rq10 22:16:55] prefill failed; stopping
+[rq10 22:16:55] stop done (killed=0)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/smoke_ipc.csv.metrics_after_30001.txt (HTTP None)
+[done] 3 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/smoke_ipc.csv  (+ .meta.json, .metrics_*.txt)
+scripts/rq10_ipc.sh: line 16: [: 0
+0: integer expression expected
+--- condition ipc_nocomp 22:17:00  gpu-apps-before: 
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/ipc_nocomp.csv.metrics_after_30000.txt (HTTP None)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/ipc_nocomp.csv.metrics_after_30001.txt (HTTP None)
+[done] 28 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/ipc_nocomp.csv  (+ .meta.json, .metrics_*.txt)
+--- condition ipc_comp1 22:17:04  gpu-apps-before: 
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/ipc_comp1.csv.metrics_after_30000.txt (HTTP None)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/ipc_comp1.csv.metrics_after_30001.txt (HTTP None)
+[done] 28 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/ipc_comp1.csv  (+ .meta.json, .metrics_*.txt)
+kill_bg: non-sglang GPU apps left = 0
+--- condition ipc_comp4 22:17:23  gpu-apps-before: 
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/ipc_comp4.csv.metrics_after_30000.txt (HTTP None)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/ipc_comp4.csv.metrics_after_30001.txt (HTTP None)
+[done] 28 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/ipc_comp4.csv  (+ .meta.json, .metrics_*.txt)
+kill_bg: non-sglang GPU apps left = 0
+--- condition ipc_nocomp2 22:17:44  gpu-apps-before: 
+[metrics] http://127.0.0.1:30000/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/ipc_nocomp2.csv.metrics_after_30000.txt (HTTP None)
+[metrics] http://127.0.0.1:30001/metrics -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/ipc_nocomp2.csv.metrics_after_30001.txt (HTTP None)
+[done] 28 requests -> /scratch/network/sv4318/pd_comm_fairness/raw_results/rq10/ipc_nocomp2.csv  (+ .meta.json, .metrics_*.txt)
+[rq10 22:17:49] stop done (killed=0)
+=== RQ10 cuda-ipc-forced done 22:17:49 ===

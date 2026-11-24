@@ -1,0 +1,291 @@
+-+-[0000:ff]-+-00.0  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-00.1  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-00.2  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-00.3  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-00.4  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-00.5  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-00.6  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-00.7  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-01.0  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-01.1  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-01.2  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-01.3  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-01.4  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-01.5  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-01.6  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-01.7  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-02.0  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-02.1  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-02.2  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-02.3  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-02.4  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-02.5  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-02.6  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-02.7  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-03.0  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-03.1  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-03.2  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-03.3  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-03.4  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-03.5  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-03.6  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-03.7  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-0a.0  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0a.1  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0a.2  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0a.3  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0a.4  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0a.5  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0a.6  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0a.7  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0b.0  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0b.1  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0b.2  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0b.3  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0b.4  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0b.5  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0b.6  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0b.7  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0c.0  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0c.1  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0c.2  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0c.3  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0c.4  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0c.5  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0c.6  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0c.7  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0d.0  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0d.1  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0d.2  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0d.3  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0d.4  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0d.5  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0d.6  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0d.7  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-1d.0  Intel Corporation Ice Lake CHA Registers
+ |           +-1d.1  Intel Corporation Ice Lake CHA Registers
+ |           +-1e.0  Intel Corporation Power Control Unit (PCU) CR0
+ |           +-1e.1  Intel Corporation Power Control Unit (PCU) CR1
+ |           +-1e.2  Intel Corporation Power Control Unit (PCU) CR2
+ |           +-1e.3  Intel Corporation Power Control Unit (PCU) CR3
+ |           +-1e.4  Intel Corporation Power Control Unit (PCU) CR4
+ |           +-1e.5  Intel Corporation Power Control Unit (PCU) CR5
+ |           +-1e.6  Intel Corporation Power Control Unit (PCU) CR6
+ |           \-1e.7  Intel Corporation Power Control Unit (PCU) CR7
+ +-[0000:fe]-+-00.0  Intel Corporation Device 3250
+ |           +-00.1  Intel Corporation Device 3251
+ |           +-00.2  Intel Corporation Device 3252
+ |           +-00.3  Intel Corporation Ice Lake IEH
+ |           +-00.5  Intel Corporation Device 3255
+ |           +-01.0  Intel Corporation Device 3240
+ |           +-01.1  Intel Corporation Device 3241
+ |           +-01.2  Intel Corporation Device 3242
+ |           +-02.0  Intel Corporation Device 3240
+ |           +-02.1  Intel Corporation Device 3241
+ |           +-02.2  Intel Corporation Device 3242
+ |           +-03.0  Intel Corporation Device 3240
+ |           +-03.1  Intel Corporation Device 3241
+ |           +-03.2  Intel Corporation Device 3242
+ |           +-05.0  Intel Corporation Xeon UPI Mesh Stop M2UPI Registers
+ |           +-05.1  Intel Corporation Device 3246
+ |           +-05.2  Intel Corporation Device 3247
+ |           +-06.0  Intel Corporation Xeon UPI Mesh Stop M2UPI Registers
+ |           +-06.1  Intel Corporation Device 3246
+ |           +-06.2  Intel Corporation Device 3247
+ |           +-07.0  Intel Corporation Xeon UPI Mesh Stop M2UPI Registers
+ |           +-07.1  Intel Corporation Device 3246
+ |           +-07.2  Intel Corporation Device 3247
+ |           +-0c.0  Intel Corporation Xeon IMC0 Mesh to Mem Registers
+ |           +-0d.0  Intel Corporation Xeon IMC0 Mesh to Mem Registers
+ |           +-0e.0  Intel Corporation Xeon IMC0 Mesh to Mem Registers
+ |           +-0f.0  Intel Corporation Xeon IMC0 Mesh to Mem Registers
+ |           +-1a.0  Intel Corporation Ice Lake DDRIO Registers
+ |           +-1b.0  Intel Corporation Ice Lake DDRIO Registers
+ |           +-1c.0  Intel Corporation Ice Lake DDRIO Registers
+ |           \-1d.0  Intel Corporation Ice Lake DDRIO Registers
+ +-[0000:f2]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Xeon Root Event Collector
+ |           +-01.0  Intel Corporation Data Streaming Accelerator (DSA)
+ |           +-03.0  Intel Corporation Ice Lake MSM
+ |           \-03.1  Intel Corporation Ice Lake PMON MSM
+ +-[0000:e0]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Xeon Root Event Collector
+ |           \-01.0-[e1]----00.0  NVIDIA Corporation GA100 [A100 PCIe 80GB]
+ +-[0000:c9]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Xeon Root Event Collector
+ |           \-01.0-[ca]----00.0  NVIDIA Corporation GA100 [A100 PCIe 80GB]
+ +-[0000:b4]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           \-00.4  Intel Corporation Xeon Root Event Collector
+ +-[0000:9f]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           \-00.4  Intel Corporation Xeon Root Event Collector
+ +-[0000:8a]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Xeon Root Event Collector
+ |           \-05.0-[8b]----00.0  Broadcom / LSI MegaRAID 12GSAS/PCIe Secure SAS39xx
+ +-[0000:80]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           \-00.4  Intel Corporation Xeon Root Event Collector
+ +-[0000:7f]-+-00.0  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-00.1  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-00.2  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-00.3  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-00.4  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-00.5  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-00.6  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-00.7  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-01.0  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-01.1  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-01.2  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-01.3  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-01.4  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-01.5  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-01.6  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-01.7  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-02.0  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-02.1  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-02.2  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-02.3  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-02.4  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-02.5  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-02.6  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-02.7  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-03.0  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-03.1  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-03.2  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-03.3  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-03.4  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-03.5  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-03.6  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-03.7  Intel Corporation Xeon Unicast Group1 CHA Registers
+ |           +-0a.0  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0a.1  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0a.2  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0a.3  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0a.4  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0a.5  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0a.6  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0a.7  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0b.0  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0b.1  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0b.2  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0b.3  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0b.4  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0b.5  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0b.6  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0b.7  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0c.0  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0c.1  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0c.2  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0c.3  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0c.4  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0c.5  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0c.6  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0c.7  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0d.0  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0d.1  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0d.2  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0d.3  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0d.4  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0d.5  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0d.6  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-0d.7  Intel Corporation Xeon Unicast Group0 CHA Registers
+ |           +-1d.0  Intel Corporation Ice Lake CHA Registers
+ |           +-1d.1  Intel Corporation Ice Lake CHA Registers
+ |           +-1e.0  Intel Corporation Power Control Unit (PCU) CR0
+ |           +-1e.1  Intel Corporation Power Control Unit (PCU) CR1
+ |           +-1e.2  Intel Corporation Power Control Unit (PCU) CR2
+ |           +-1e.3  Intel Corporation Power Control Unit (PCU) CR3
+ |           +-1e.4  Intel Corporation Power Control Unit (PCU) CR4
+ |           +-1e.5  Intel Corporation Power Control Unit (PCU) CR5
+ |           +-1e.6  Intel Corporation Power Control Unit (PCU) CR6
+ |           \-1e.7  Intel Corporation Power Control Unit (PCU) CR7
+ +-[0000:7e]-+-00.0  Intel Corporation Device 3250
+ |           +-00.1  Intel Corporation Device 3251
+ |           +-00.2  Intel Corporation Device 3252
+ |           +-00.3  Intel Corporation Ice Lake IEH
+ |           +-00.5  Intel Corporation Device 3255
+ |           +-01.0  Intel Corporation Device 3240
+ |           +-01.1  Intel Corporation Device 3241
+ |           +-01.2  Intel Corporation Device 3242
+ |           +-02.0  Intel Corporation Device 3240
+ |           +-02.1  Intel Corporation Device 3241
+ |           +-02.2  Intel Corporation Device 3242
+ |           +-03.0  Intel Corporation Device 3240
+ |           +-03.1  Intel Corporation Device 3241
+ |           +-03.2  Intel Corporation Device 3242
+ |           +-05.0  Intel Corporation Xeon UPI Mesh Stop M2UPI Registers
+ |           +-05.1  Intel Corporation Device 3246
+ |           +-05.2  Intel Corporation Device 3247
+ |           +-06.0  Intel Corporation Xeon UPI Mesh Stop M2UPI Registers
+ |           +-06.1  Intel Corporation Device 3246
+ |           +-06.2  Intel Corporation Device 3247
+ |           +-07.0  Intel Corporation Xeon UPI Mesh Stop M2UPI Registers
+ |           +-07.1  Intel Corporation Device 3246
+ |           +-07.2  Intel Corporation Device 3247
+ |           +-0c.0  Intel Corporation Xeon IMC0 Mesh to Mem Registers
+ |           +-0d.0  Intel Corporation Xeon IMC0 Mesh to Mem Registers
+ |           +-0e.0  Intel Corporation Xeon IMC0 Mesh to Mem Registers
+ |           +-0f.0  Intel Corporation Xeon IMC0 Mesh to Mem Registers
+ |           +-1a.0  Intel Corporation Ice Lake DDRIO Registers
+ |           +-1b.0  Intel Corporation Ice Lake DDRIO Registers
+ |           +-1c.0  Intel Corporation Ice Lake DDRIO Registers
+ |           \-1d.0  Intel Corporation Ice Lake DDRIO Registers
+ +-[0000:75]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Xeon Root Event Collector
+ |           +-01.0  Intel Corporation Data Streaming Accelerator (DSA)
+ |           +-03.0  Intel Corporation Ice Lake MSM
+ |           \-03.1  Intel Corporation Ice Lake PMON MSM
+ +-[0000:60]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Xeon Root Event Collector
+ |           \-01.0-[61]----00.0  NVIDIA Corporation GA100 [A100 PCIe 80GB]
+ +-[0000:49]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Xeon Root Event Collector
+ |           \-01.0-[4a]----00.0  NVIDIA Corporation GA100 [A100 PCIe 80GB]
+ +-[0000:36]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           \-00.4  Intel Corporation Xeon Root Event Collector
+ +-[0000:21]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           \-00.4  Intel Corporation Xeon Root Event Collector
+ +-[0000:0c]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Xeon Root Event Collector
+ |           \-01.0-[0d]----00.0  Mellanox Technologies MT28908 Family [ConnectX-6]
+ \-[0000:00]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+             +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+             +-00.2  Intel Corporation Ice Lake RAS
+             +-00.4  Intel Corporation Xeon Root Event Collector
+             +-0c.0-[01]--+-00.0  Broadcom Inc. and subsidiaries NetXtreme BCM5720 Gigabit Ethernet PCIe
+             |            \-00.1  Broadcom Inc. and subsidiaries NetXtreme BCM5720 Gigabit Ethernet PCIe
+             +-0e.0-[02-03]----00.0-[03]----00.0  Matrox Electronics Systems Ltd. Integrated Matrox G200eW3 Graphics Controller
+             +-14.0  Intel Corporation C740 Series (Emmitsburg) Chipsets USB 3.2 Gen 1 xHCI Controller
+             +-14.2  Intel Corporation Device 1bce
+             +-14.4  Intel Corporation Device 1bfe
+             +-15.0  Intel Corporation Device 1bff
+             +-16.0  Intel Corporation Device 1be0
+             +-18.0  Intel Corporation Sapphire Rapids SATA AHCI Controller
+             +-19.0  Intel Corporation Sapphire Rapids SATA AHCI Controller
+             +-1f.0  Intel Corporation C740 Series (Emmitsburg) Chipsets eSPI Controller
+             +-1f.4  Intel Corporation C740 Series (Emmitsburg) Chipsets SMBus
+             \-1f.5  Intel Corporation Device 1bca

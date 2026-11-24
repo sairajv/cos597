@@ -1,0 +1,28 @@
+{
+ "label": "A=64MB alone",
+ "config": {
+  "A": {
+   "kind": "comm",
+   "pattern": "arrivals",
+   "src": 0,
+   "dst": 1,
+   "bytes": 67108864,
+   "exec_side": "src",
+   "period_s": 0.5,
+   "n": 40,
+   "jitter_s": 0.0,
+   "warm_s": 1.0,
+   "seed": 7
+  }
+ },
+ "duration_s": 22.0,
+ "wall_start": 1793494374.6534739,
+ "wall_end": 1793494402.5973287,
+ "rows": {
+  "A": 40
+ },
+ "exit_codes": [
+  0
+ ],
+ "env": null
+}

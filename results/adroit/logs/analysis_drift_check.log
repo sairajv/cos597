@@ -1,0 +1,31 @@
+         rq                   run  t_rel_min      bytes   n  median_ms  p99_ms  max_ms  gbps_median
+        rq2        A64MB_alone_r0      0.000   67108864  39      2.979   2.999   3.005       22.525
+        rq2       A256MB_alone_r0      5.833  268435456  39     11.852  11.911  11.927       22.648
+        rq2         A1GB_alone_r0     11.663 1073741824  39     47.407  47.506  47.514       22.650
+        rq3            A_alone_r0     17.494  268435456 842     11.847  11.912  12.572       22.659
+        rq7       A256MB_alone_r0     42.010  268435456  39     11.847  12.074  12.203       22.659
+        rq7         A1GB_alone_r0     43.307 1073741824  39     47.399  47.563  47.574       22.653
+        rq5 A256MB_alone_100ms_r0     50.000  268435456 149     11.847  11.906  11.921       22.659
+        rq5 A256MB_alone_100ms_r0     50.000  268435456 149     11.847  11.906  11.921       22.659
+        rq2        A64MB_alone_r1     52.435   67108864  39      2.973   2.982   2.983       22.573
+        rq2       A256MB_alone_r1     58.262  268435456  39     11.847  11.867  11.869       22.658
+        rq2         A1GB_alone_r1     64.086 1073741824  39     47.346  47.410  47.411       22.679
+        rq3            A_alone_r1     69.916  268435456 842     11.846  11.913  12.157       22.660
+      extra         A4GB_alone_r0     87.411 4294967296  19    189.448 189.647 189.655       22.671
+      extra        A16MB_alone_r0     89.387   16777216  99      0.754   0.763   0.805       22.238
+      extra   A256MBpull_alone_r0     90.363  268435456  39     11.873  11.897  11.900       22.609
+      extra A256MBhiprio_alone_r0     92.815  268435456  39     11.847  11.863  11.866       22.658
+phase2_nccl      p2p_A256MB_alone     96.519  268435456  29     13.376  13.450  13.457       20.068
+phase2_nccl        p2p_A1GB_alone     98.133 1073741824  29     53.341  53.748  53.749       20.130
+phase2_nccl      shm_A256MB_alone    100.760  268435456  29     12.186  12.435  12.437       22.028
+phase2_nccl        shm_A1GB_alone    102.379 1073741824  29     48.630  49.337  49.406       22.080
+phase2_nccl       ib_A256MB_alone    105.008  268435456  29     13.475  14.005  14.123       19.921
+phase2_nccl         ib_A1GB_alone    106.628 1073741824  29     51.489  52.299  52.308       20.854
+bytes=  64MB: 2 baselines over 52 min; median range 2.973–2.979 ms (0.21% spread); p99 max 2.999 ms
+bytes= 256MB: 12 baselines over 99 min; median range 11.846–13.475 ms (13.75% spread); p99 max 14.005 ms
+bytes=   1GB: 6 baselines over 95 min; median range 47.346–53.341 ms (12.66% spread); p99 max 53.748 ms
+
+GPU state before each run (min/max over the sweep):
+     gpu0_temp  gpu0_sm_mhz  gpu0_mem_mhz  gpu0_W  gpu1_temp  gpu1_sm_mhz  gpu1_mem_mhz  gpu1_W
+min       35.0        210.0        1512.0    52.0       34.0        210.0        1512.0    54.0
+max       49.0       1410.0        1512.0    79.0       41.0       1410.0        1512.0    78.0

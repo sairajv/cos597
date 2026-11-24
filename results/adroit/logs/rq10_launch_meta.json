@@ -1,0 +1,27 @@
+{
+  "time": "2026-10-31 22:16:20",
+  "host": "adroit-h11g1",
+  "backend": "nixl",
+  "gpu_mode": "base_gpu_id",
+  "model": "/scratch/network/sv4318/hf_cache/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775",
+  "lb_mode": "router",
+  "lb_url": "http://127.0.0.1:8000",
+  "prefill_url": "http://127.0.0.1:30000",
+  "decode_url": "http://127.0.0.1:30001",
+  "bootstrap_port": 8998,
+  "backend_env": "SGLANG_DISAGGREGATION_NIXL_BACKEND=UCX UCX_LOG_LEVEL=warn UCX_TLS=cuda_copy,cuda_ipc,sm,self",
+  "backend_args": "--disaggregation-transfer-backend nixl",
+  "extra_args": "--mem-fraction-static 0.55 --attention-backend triton --sampling-backend pytorch",
+  "prefill_extra": "",
+  "decode_extra": "",
+  "versions": {
+    "sglang": "0.5.23",
+    "torch": "2.14.1",
+    "sglang_router": "0.3.2",
+    "nixl": "1.5.2",
+    "nixl_cu13": "1.5.2",
+    "mooncake": "0.3.13.post1",
+    "flashinfer": "0.7.2",
+    "transformers": "5.19.0"
+  }
+}

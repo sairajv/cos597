@@ -1,0 +1,15 @@
+[  7%] Building CXX object CMakeFiles/nvbandwidth.dir/cuda_version_check.cpp.o
+[ 21%] Building CXX object CMakeFiles/nvbandwidth.dir/environment.cpp.o
+[ 28%] Building CXX object CMakeFiles/nvbandwidth.dir/testcase.cpp.o
+[ 50%] Building CXX object CMakeFiles/nvbandwidth.dir/memcpy.cpp.o
+[ 50%] Building CXX object CMakeFiles/nvbandwidth.dir/testcases.cpp.o
+[ 50%] Building CUDA object CMakeFiles/nvbandwidth.dir/kernels.cu.o
+[ 57%] Building CXX object CMakeFiles/nvbandwidth.dir/multinode_memcpy.cpp.o
+[ 57%] Building CXX object CMakeFiles/nvbandwidth.dir/nvbandwidth.cpp.o
+[ 64%] Building CXX object CMakeFiles/nvbandwidth.dir/multinode_testcases.cpp.o
+[ 71%] Building CXX object CMakeFiles/nvbandwidth.dir/output.cpp.o
+[ 78%] Building CXX object CMakeFiles/nvbandwidth.dir/json_output.cpp.o
+[ 85%] Building CXX object CMakeFiles/nvbandwidth.dir/perf_parser_output.cpp.o
+[ 92%] Building CXX object CMakeFiles/nvbandwidth.dir/json/jsoncpp.cpp.o
+[100%] Linking CXX executable nvbandwidth
+[100%] Built target nvbandwidth

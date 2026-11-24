@@ -1,0 +1,42 @@
+{
+ "label": "A=64MB random arrivals, B 8GB chunk=16MB, B yields to A",
+ "config": {
+  "A": {
+   "kind": "comm",
+   "pattern": "arrivals",
+   "src": 0,
+   "dst": 1,
+   "bytes": 67108864,
+   "exec_side": "src",
+   "period_s": 0.6,
+   "n": 40,
+   "jitter_s": 0.3,
+   "warm_s": 1.0,
+   "seed": 7
+  },
+  "B": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 8589934592,
+   "exec_side": "src",
+   "chunk": 16777216,
+   "streams": 1,
+   "start_offset_s": 0.0,
+   "yield_to": "A"
+  }
+ },
+ "duration_s": 26.3,
+ "wall_start": 1793492935.3881176,
+ "wall_end": 1793492969.4622903,
+ "rows": {
+  "A": 40,
+  "B": 34244
+ },
+ "exit_codes": [
+  0,
+  0
+ ],
+ "env": null
+}

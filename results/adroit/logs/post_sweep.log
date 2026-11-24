@@ -1,0 +1,108 @@
+=== extra (21:27:53) ===
+13 extra runs
+[1/13] 21:27:53 A4GB_alone: A=4GB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/extra/A4GB_alone_r0", "rows": {"A": 20}, "exit": [0]} (27.9s)
+[2/13] 21:28:21 A4GB_Bcont4GB: A=4GB, B continuous 4GB
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/extra/A4GB_Bcont4GB_r0", "rows": {"A": 20, "B": 97}, "exit": [0, 0]} (29.9s)
+[3/13] 21:28:50 A4GB_B8str: A=4GB, B 8 streams of 256MB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/extra/A4GB_B8str_r0", "rows": {"A": 20, "B": 1536}, "exit": [0, 0]} (29.8s)
+[4/13] 21:29:20 A4GB_B4proc4str: A=4GB, B 4 processes x 4 streams 1GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/extra/A4GB_B4proc4str_r0", "rows": {"A": 20, "B1": 100, "B3": 100, "B0": 100, "B2": 100}, "exit": [0, 0, 0, 0, 0]} (30.8s)
+[5/13] 21:29:51 A16MB_alone: A=16MB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/extra/A16MB_alone_r0", "rows": {"A": 100}, "exit": [0]} (18.5s)
+[6/13] 21:30:10 A16MB_Bcont4GB: A=16MB, B continuous 4GB
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/extra/A16MB_Bcont4GB_r0", "rows": {"A": 100, "B": 63}, "exit": [0, 0]} (19.7s)
+[7/13] 21:30:29 A16MB_B4proc4str: A=16MB, B 4 processes x 4 streams 1GB flows
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/extra/A16MB_B4proc4str_r0", "rows": {"A": 100, "B0": 64, "B3": 64, "B1": 64, "B2": 64}, "exit": [0, 0, 0, 0, 0]} (20.2s)
+[8/13] 21:30:50 A256MBpull_alone: A=256MB pull (dst CE) alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/extra/A256MBpull_alone_r0", "rows": {"A": 40}, "exit": [0]} (28.1s)
+[9/13] 21:31:18 A256MBpull_Bcont4GBpush: A=256MB pull (dst CE), B 4GB push (src CE)
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/extra/A256MBpull_Bcont4GBpush_r0", "rows": {"A": 40, "B": 114}, "exit": [0, 0]} (29.7s)
+[10/13] 21:31:48 A256MBpull_Bcont4GBpull: A=256MB pull, B 4GB pull (both dst CE)
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/extra/A256MBpull_Bcont4GBpull_r0", "rows": {"A": 40, "B": 114}, "exit": [0, 0]} (29.7s)
+[11/13] 21:32:17 A256MBpush_Bcont4GBpull: A=256MB push, B 4GB pull
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/extra/A256MBpush_Bcont4GBpull_r0", "rows": {"A": 40, "B": 114}, "exit": [0, 0]} (29.7s)
+[12/13] 21:32:47 A256MBhiprio_Bcont4GB: A=256MB on a high-priority CUDA stream, B 4GB normal priority
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/extra/A256MBhiprio_Bcont4GB_r0", "rows": {"A": 40, "B": 114}, "exit": [0, 0]} (29.7s)
+[13/13] 21:33:17 A256MBhiprio_alone: A=256MB high-priority stream alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/extra/A256MBhiprio_alone_r0", "rows": {"A": 40}, "exit": [0]} (28.1s)
+EXTRA DONE
+=== rq4b queue engine (21:33:45) ===
+alone: B 8GB 379.5 ms, A 64MB 2.98 ms
+bulk_fifo    chunk=bulk   A fct med=  303.97 max=  362.33 ms | B fct med=  382.4 ms (alone 379.5)
+two_streams  chunk=bulk   A fct med=  259.09 max=  347.61 ms | B fct med=  382.4 ms (alone 379.5)
+chunk_fifo   chunk=1GB    A fct med=   19.91 max=   49.52 ms | B fct med=  381.9 ms (alone 379.5)
+chunk_prio   chunk=1GB    A fct med=   25.47 max=   47.73 ms | B fct med=  381.9 ms (alone 379.5)
+chunk_fifo   chunk=256MB  A fct med=    8.58 max=   14.75 ms | B fct med=  382.2 ms (alone 379.5)
+chunk_prio   chunk=256MB  A fct med=    9.68 max=   13.18 ms | B fct med=  382.2 ms (alone 379.5)
+chunk_fifo   chunk=64MB   A fct med=    4.80 max=    5.93 ms | B fct med=  383.4 ms (alone 379.5)
+chunk_prio   chunk=64MB   A fct med=    4.28 max=    5.86 ms | B fct med=  383.4 ms (alone 379.5)
+chunk_fifo   chunk=16MB   A fct med=    3.41 max=    3.66 ms | B fct med=  387.9 ms (alone 379.5)
+chunk_prio   chunk=16MB   A fct med=    3.27 max=    3.71 ms | B fct med=  387.9 ms (alone 379.5)
+chunk_fifo   chunk=4MB    A fct med=    3.07 max=    3.16 ms | B fct med=  405.9 ms (alone 379.5)
+chunk_prio   chunk=4MB    A fct med=    3.04 max=    3.17 ms | B fct med=  405.9 ms (alone 379.5)
+alone: B 8GB 379.5 ms, A 256MB 11.85 ms
+bulk_fifo    chunk=bulk   A fct med=  312.84 max=  371.18 ms | B fct med=  391.3 ms (alone 379.5)
+two_streams  chunk=bulk   A fct med=  267.97 max=  356.48 ms | B fct med=  391.3 ms (alone 379.5)
+chunk_fifo   chunk=1GB    A fct med=   28.83 max=   58.41 ms | B fct med=  390.8 ms (alone 379.5)
+chunk_prio   chunk=1GB    A fct med=   34.34 max=   56.67 ms | B fct med=  390.8 ms (alone 379.5)
+chunk_fifo   chunk=256MB  A fct med=   17.45 max=   23.67 ms | B fct med=  391.1 ms (alone 379.5)
+chunk_prio   chunk=256MB  A fct med=   18.58 max=   22.06 ms | B fct med=  391.1 ms (alone 379.5)
+chunk_fifo   chunk=64MB   A fct med=   13.64 max=   14.69 ms | B fct med=  392.2 ms (alone 379.5)
+chunk_prio   chunk=64MB   A fct med=   13.16 max=   14.73 ms | B fct med=  392.2 ms (alone 379.5)
+chunk_fifo   chunk=16MB   A fct med=   12.29 max=   12.51 ms | B fct med=  396.8 ms (alone 379.5)
+chunk_prio   chunk=16MB   A fct med=   12.12 max=   12.57 ms | B fct med=  396.8 ms (alone 379.5)
+chunk_fifo   chunk=4MB    A fct med=   11.94 max=   12.05 ms | B fct med=  414.6 ms (alone 379.5)
+chunk_prio   chunk=4MB    A fct med=   11.95 max=   12.05 ms | B fct med=  414.6 ms (alone 379.5)
+=== phase2 nccl (21:36:59) ===
+24 runs
+[1/24] 21:36:59 p2p_A256MB_alone: NCCL/p2p: A=256MB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/phase2_nccl/p2p_A256MB_alone", "results": {"A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}}, "transports": ["P2P/CUMEM"], "exit": [0, 0]} (31s)
+[2/24] 21:37:30 p2p_A256MB_Bcont1GB: NCCL/p2p: A=256MB, B continuous 1GB
+    pd_comm_fairness/raw_results/phase2_nccl/p2p_A256MB_Bcont1GB", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 248, "integrity_ok": true}, "B:0": {"rows": 248, "integrity_ok": true}}, "transports": ["P2P/CUMEM"], "exit": [0, 0, 0, 0]} (33s)
+[3/24] 21:38:03 p2p_A256MB_Breverse1GB: NCCL/p2p: A=256MB, B continuous 1GB reverse (1->0)
+    comm_fairness/raw_results/phase2_nccl/p2p_A256MB_Breverse1GB", "results": {"A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}, "B:0": {"rows": 244, "integrity_ok": true}, "B:1": {"rows": 244, "integrity_ok": true}}, "transports": ["P2P/CUMEM"], "exit": [0, 0, 0, 0]} (33s)
+[4/24] 21:38:36 p2p_A1GB_alone: NCCL/p2p: A=1GB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/phase2_nccl/p2p_A1GB_alone", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}}, "transports": ["P2P/CUMEM"], "exit": [0, 0]} (31s)
+[5/24] 21:39:07 p2p_A1GB_Bcont1GB: NCCL/p2p: A=1GB, B continuous 1GB
+    8/pd_comm_fairness/raw_results/phase2_nccl/p2p_A1GB_Bcont1GB", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 181, "integrity_ok": true}, "B:0": {"rows": 181, "integrity_ok": true}}, "transports": ["P2P/CUMEM"], "exit": [0, 0, 0, 0]} (33s)
+[6/24] 21:39:40 p2p_A1GB_Breverse1GB: NCCL/p2p: A=1GB, B continuous 1GB reverse (1->0)
+    d_comm_fairness/raw_results/phase2_nccl/p2p_A1GB_Breverse1GB", "results": {"A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 169, "integrity_ok": true}, "B:0": {"rows": 169, "integrity_ok": true}}, "transports": ["P2P/CUMEM"], "exit": [0, 0, 0, 0]} (33s)
+[7/24] 21:40:13 p2p_B1GB_alone: NCCL/p2p: B continuous 1GB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/phase2_nccl/p2p_B1GB_alone", "results": {"B:0": {"rows": 187, "integrity_ok": true}, "B:1": {"rows": 187, "integrity_ok": true}}, "transports": ["P2P/CUMEM"], "exit": [0, 0]} (26s)
+[8/24] 21:40:39 p2p_A256MB_B4tenants: NCCL/p2p: A=256MB, B = 4 tenants (4 communicators) continuous 1GB
+    ity_ok": true}, "B0:1": {"rows": 6, "integrity_ok": true}, "B0:0": {"rows": 6, "integrity_ok": true}, "B2:0": {"rows": 6, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}}, "transports": ["P2P/CUMEM"], "exit": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]} (35s)
+[9/24] 21:41:14 shm_A256MB_alone: NCCL/shm: A=256MB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/phase2_nccl/shm_A256MB_alone", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0]} (31s)
+[10/24] 21:41:45 shm_A256MB_Bcont1GB: NCCL/shm: A=256MB, B continuous 1GB
+    fairness/raw_results/phase2_nccl/shm_A256MB_Bcont1GB", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 251, "integrity_ok": true}, "B:0": {"rows": 251, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0, 0, 0]} (33s)
+[11/24] 21:42:18 shm_A256MB_Breverse1GB: NCCL/shm: A=256MB, B continuous 1GB reverse (1->0)
+    rness/raw_results/phase2_nccl/shm_A256MB_Breverse1GB", "results": {"A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}, "B:0": {"rows": 200, "integrity_ok": true}, "B:1": {"rows": 200, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0, 0, 0]} (33s)
+[12/24] 21:42:51 shm_A1GB_alone: NCCL/shm: A=1GB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/phase2_nccl/shm_A1GB_alone", "results": {"A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0]} (31s)
+[13/24] 21:43:22 shm_A1GB_Bcont1GB: NCCL/shm: A=1GB, B continuous 1GB
+    m_fairness/raw_results/phase2_nccl/shm_A1GB_Bcont1GB", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 179, "integrity_ok": true}, "B:0": {"rows": 179, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0, 0, 0]} (33s)
+[14/24] 21:43:55 shm_A1GB_Breverse1GB: NCCL/shm: A=1GB, B continuous 1GB reverse (1->0)
+    airness/raw_results/phase2_nccl/shm_A1GB_Breverse1GB", "results": {"A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 169, "integrity_ok": true}, "B:0": {"rows": 169, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0, 0, 0]} (33s)
+[15/24] 21:44:28 shm_B1GB_alone: NCCL/shm: B continuous 1GB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/phase2_nccl/shm_B1GB_alone", "results": {"B:1": {"rows": 206, "integrity_ok": true}, "B:0": {"rows": 206, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0]} (26s)
+[16/24] 21:44:54 shm_A256MB_B4tenants: NCCL/shm: A=256MB, B = 4 tenants (4 communicators) continuous 1GB
+    rue}, "B2:0": {"rows": 4, "integrity_ok": true}, "B0:1": {"rows": 10, "integrity_ok": true}, "B0:0": {"rows": 10, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]} (35s)
+[17/24] 21:45:28 ib_A256MB_alone: NCCL/ib: A=256MB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/phase2_nccl/ib_A256MB_alone", "results": {"A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}}, "transports": [], "exit": [0, 0]} (31s)
+[18/24] 21:46:00 ib_A256MB_Bcont1GB: NCCL/ib: A=256MB, B continuous 1GB
+    work/sv4318/pd_comm_fairness/raw_results/phase2_nccl/ib_A256MB_Bcont1GB", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 250, "integrity_ok": true}, "B:0": {"rows": 250, "integrity_ok": true}}, "transports": [], "exit": [0, 0, 0, 0]} (33s)
+[19/24] 21:46:33 ib_A256MB_Breverse1GB: NCCL/ib: A=256MB, B continuous 1GB reverse (1->0)
+    k/sv4318/pd_comm_fairness/raw_results/phase2_nccl/ib_A256MB_Breverse1GB", "results": {"A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 246, "integrity_ok": true}, "B:0": {"rows": 246, "integrity_ok": true}}, "transports": [], "exit": [0, 0, 0, 0]} (33s)
+[20/24] 21:47:06 ib_A1GB_alone: NCCL/ib: A=1GB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/phase2_nccl/ib_A1GB_alone", "results": {"A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}}, "transports": [], "exit": [0, 0]} (31s)
+[21/24] 21:47:37 ib_A1GB_Bcont1GB: NCCL/ib: A=1GB, B continuous 1GB
+    etwork/sv4318/pd_comm_fairness/raw_results/phase2_nccl/ib_A1GB_Bcont1GB", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 185, "integrity_ok": true}, "B:0": {"rows": 185, "integrity_ok": true}}, "transports": [], "exit": [0, 0, 0, 0]} (33s)
+[22/24] 21:48:10 ib_A1GB_Breverse1GB: NCCL/ib: A=1GB, B continuous 1GB reverse (1->0)
+    ork/sv4318/pd_comm_fairness/raw_results/phase2_nccl/ib_A1GB_Breverse1GB", "results": {"A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 154, "integrity_ok": true}, "B:0": {"rows": 154, "integrity_ok": true}}, "transports": [], "exit": [0, 0, 0, 0]} (33s)
+[23/24] 21:48:42 ib_B1GB_alone: NCCL/ib: B continuous 1GB alone
+    {"out": "/scratch/network/sv4318/pd_comm_fairness/raw_results/phase2_nccl/ib_B1GB_alone", "results": {"B:1": {"rows": 194, "integrity_ok": true}, "B:0": {"rows": 194, "integrity_ok": true}}, "transports": [], "exit": [0, 0]} (26s)
+[24/24] 21:49:08 ib_A256MB_B4tenants: NCCL/ib: A=256MB, B = 4 tenants (4 communicators) continuous 1GB
+    integrity_ok": true}, "B1:1": {"rows": 11, "integrity_ok": true}, "B3:1": {"rows": 17, "integrity_ok": true}, "B2:1": {"rows": 14, "integrity_ok": true}, "B2:0": {"rows": 14, "integrity_ok": true}, "B0:0": {"rows": 12, "integrity_ok": true}}, "transports": [], "exit": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]} (34s)
+PHASE2 DONE
+POST-SWEEP DONE 21:49:42

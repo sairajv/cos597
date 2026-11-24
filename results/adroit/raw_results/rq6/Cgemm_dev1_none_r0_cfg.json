@@ -1,0 +1,13 @@
+{
+ "_duration_s": 8.0,
+ "_label": "compute gemm on GPU1, background none",
+ "C": {
+  "kind": "compute",
+  "pattern": "arrivals",
+  "dev": 1,
+  "kernel": "gemm",
+  "period_s": 0.05,
+  "n": 120,
+  "warm_s": 1.0
+ }
+}

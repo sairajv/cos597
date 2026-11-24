@@ -1,0 +1,37 @@
+{
+ "label": "NCCL/shm: A=256MB alone",
+ "config": {
+  "A": {
+   "pattern": "arrivals",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "period_s": 0.5,
+   "n": 30,
+   "warm_s": 1.0
+  }
+ },
+ "env": {
+  "NCCL_P2P_DISABLE": "1"
+ },
+ "duration_s": 17.0,
+ "wall_start": 1793497274.1030183,
+ "wall_end": 1793497305.3528855,
+ "results": {
+  "A:1": {
+   "rows": 30,
+   "integrity_ok": true
+  },
+  "A:0": {
+   "rows": 30,
+   "integrity_ok": true
+  }
+ },
+ "exit_codes": [
+  0,
+  0
+ ],
+ "nccl_transports_seen": [
+  "SHM/direct/direct"
+ ]
+}
