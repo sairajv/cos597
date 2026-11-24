@@ -169,7 +169,8 @@ Most ingredients of this exist and are **not** the contribution. The rule that d
 add up is stated in Delta Fair Sharing, so a communication term is an application of that rule. Chunking,
 pacing, priority classes and deadline-ordered transfers exist in Justitia, PDQ, pFabric, D3 and TENT (which
 also carries deadline tags and an unenforced tenant-keyed contract); slack-aware scheduling of prefill-to-decode
-transfers for TTFT SLOs is the subject of Nuska (arXiv 2603.17456, so far read only as an abstract). What no source we read provides is the
+transfers for TTFT SLOs is the subject of Nuska (arXiv 2603.17456, read in full on 2026-11-24: stage-aware,
+least-laxity-first scheduling against an absolute SLO, with no tenant or isolation baseline). What no source we read provides is the
 measurement and the missing pieces specific to communication: whether a well-behaved tenant's token latency
 stays within delta of its isolated fair-share latency when other tenants load the transfer path, what a fair
 share of that path is when hardware arbitrates among contexts, queue positions and queue pairs rather than

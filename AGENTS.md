@@ -15,8 +15,7 @@ Read, in this order:
 4. [reports/ADROIT_REPORT.md](reports/ADROIT_REPORT.md) and [reports/LIMITATIONS.md](reports/LIMITATIONS.md) —
    every result with its code, data and caveats.
 5. [related_work/POSITIONING.md](related_work/POSITIONING.md) — what already exists and must not be claimed.
-   Then read, in full, the one paper there marked *abstract only* (Nuska, arXiv 2603.17456): it is the closest
-   prior work found and nobody on this project has read it yet.
+   (Nuska, arXiv 2603.17456, was read in full on 2026-11-24; see its note for what it does and does not cover.)
 
 Then run `scripts/check_repo.sh`. It must end with `CHECK PASSED` before you change anything.
 

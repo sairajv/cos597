@@ -130,7 +130,8 @@ Which of these were read in full and which in part is listed in the note's "Veri
 
 | Item | URL | Status |
 |---|---|---|
-| Nuska: Stage-Aware Communication Scheduling for Disaggregated LLM Serving (arXiv:2603.17456v2) | https://export.arxiv.org/api/query?id_list=2603.17456 | metadata and abstract only; **full text not read** |
+| Nuska: Stage-Aware Communication Scheduling for Disaggregated LLM Serving (arXiv:2603.17456v2) | https://export.arxiv.org/api/query?id_list=2603.17456 | metadata and abstract (2026-11-24, first session) |
+| Nuska, full text, v2 PDF | https://arxiv.org/pdf/2603.17456v2 | **read in full on 2026-11-24 (Della session)**; text extracted with pypdf, figures not readable; note rewritten |
 | arXiv identifier check for 2601.20030, 2401.00588, 2604.00368, 2604.16682, 2609.18112 | https://export.arxiv.org/api/query?id_list=<id> | titles match the notes |
 | GitHub public profile lookup for the commit identity | https://api.github.com/users/sairajv | not a literature source |
 | Princeton Research Computing, Della pages | https://researchcomputing.princeton.edu/systems/della and two knowledge-base pages | **HTTP 403 to automated fetch; not read** |

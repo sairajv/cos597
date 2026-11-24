@@ -24,15 +24,21 @@ figure references and mark what is UNVERIFIED. Check a note before citing anythi
 | **D3** (SIGCOMM 2011) | deadline-driven rate allocation in datacenter networks | flow | flow deadline | generic transport | [d3.md](papers/d3.md) — chosen reading of "D3" |
 | **PDQ** (SIGCOMM 2012) | preemptive flow scheduling (earliest deadline / shortest job) | flow | flow completion time, deadlines | generic transport | [pdq.md](papers/pdq.md) |
 | **pFabric** (SIGCOMM 2013) | priority by remaining flow size | flow | flow completion time | generic transport | [pfabric.md](papers/pfabric.md) |
-| **Nuska** (arXiv 2603.17456) — *abstract only* | slack-aware scheduling of a request's communication stages for TTFT SLO attainment | request (UNVERIFIED) | absolute TTFT SLO | yes: includes prefill-to-decode transfer | [nuska_stage_aware_scheduling.md](papers/nuska_stage_aware_scheduling.md) |
+| **Nuska** (arXiv 2603.17456v2, full text read 2026-11-24) | stage-aware scheduling of KV-reuse, collective and prefill-to-decode flows to maximise TTFT SLO attainment (Defer-and-Promote, reverse multi-level queue, MLU/RLI/RED) | flow, request, batch; no tenant | absolute TTFT SLO (3x low-load TTFT); gains measured against "w/o contention" | yes: P2D transfer is its explicit-deadline stage; multi-server testbed and simulation | [nuska_stage_aware_scheduling.md](papers/nuska_stage_aware_scheduling.md) |
 | **SGLang KV transfer** (docs, code, PRs) | the transfer path of a production P/D stack | request; foreground/background class with TENT | none | yes | [sglang_kv_transfer.md](papers/sglang_kv_transfer.md) |
 
-**Closest prior work, read only as an abstract:** Nuska, "Stage-Aware Communication Scheduling for Disaggregated
-LLM Serving" (arXiv 2603.17456, [note](papers/nuska_stage_aware_scheduling.md)). Its abstract states that
-prefill-to-decode transfers contend on shared links across requests, that this causes TTFT SLO violations, and
-that a least-laxity-first approximation raises TTFT SLO attainment 1.2–2.4x on an 8-server, 32-GPU testbed.
-It was not on the project's reading list and surfaced through the TENT note (a Mooncake RFC cites it as "MFS").
-**Read it in full before designing or claiming anything about transfer scheduling.**
+**Closest prior work on scheduling the transfer path:** Nuska, "Stage-Aware Communication Scheduling for
+Disaggregated LLM Serving" (arXiv 2603.17456v2, [note](papers/nuska_stage_aware_scheduling.md); **full text read
+2026-11-24**). It shows on an 8-server testbed that KV-reuse, collective and prefill-to-decode flows contend on
+shared links (TTFT +50 %, all-to-all completion 1.8x) and schedules them with a least-laxity-first approximation:
+flow deadlines derived from the request's TTFT SLO, promotion at layer granularity through a reverse multi-level
+queue, urgency measured as the minimal link utilisation needed to meet the deadline, robust inter-request ordering
+and overload pruning; enforced by intercepting NCCL/Mooncake work requests in a host daemon and by DSCP switch
+priorities. Its objective is aggregate attainment of an *absolute* SLO (3x the unloaded TTFT); it has **no tenant,
+no isolated or fair-share baseline, no per-token bound, and no composition with a GPU-side scheduler**, and it
+deliberately defers slack-rich transfers and prunes requests under overload, which a tenant-relative guarantee would
+forbid. Deadline- and slack-aware KV transfer scheduling is therefore taken (Nuska; TENT's EDF admission and slack
+promotion), and so is stage awareness; what is not taken is the isolation objective and its measurement.
 
 ## 2. What already exists — do not claim as novel
 
@@ -53,8 +59,11 @@ It was not on the project's reading list and surfaced through the TENT note (a M
 6. **Deadline-tagged transfers, earliest-deadline-first admission, slack-based promotion, feasibility prediction
    and dropping infeasible transfers.** TENT documentation (opt-in). Flow-level deadline and size-based
    scheduling in general: D3, PDQ, pFabric.
-6b. **Slack-aware (least-laxity-first) scheduling of KV-transfer flows for TTFT SLO attainment in disaggregated
-   serving, evaluated on a multi-server testbed.** Nuska (abstract only; the full text may cover more).
+6b. **Slack-aware (least-laxity-first) and stage-aware scheduling of KV-transfer flows for TTFT SLO attainment in
+   disaggregated serving, with deadline propagation from the request SLO to per-layer flows, layer-granular
+   promotion, robust inter-request ordering, overload pruning and a multi-server evaluation.** Nuska (full text).
+   Together with TENT's deadline tags, EDF admission and slack promotion, this closes "deadline-aware or slack-aware
+   KV scheduling" as a contribution: Phase E may use these policies only as diagnostic baselines.
 7. **Measuring a latency-sensitive transfer against a solo run under a co-located bulk flow**, and a benchmark
    metric for throughput loss relative to an isolated per-class run. TENT.
 8. **The observation that a busy NIC inflates KV transfer time in a real SGLang deployment**, and that a NIC
@@ -73,7 +82,8 @@ Stated conservatively; each item needs the cross-node evidence of [../RESEARCH_P
 1. **Whether token-latency fairness in FairInference's sense holds across a disaggregated deployment.** No source
    measures a well-behaved tenant's per-token latency against an isolated fair-share baseline while other tenants
    load the transfer path. TENT's contention experiments are class against class at the engine level; its
-   end-to-end experiment uses identical clients. FairInference is single-GPU.
+   end-to-end experiment uses identical clients. Nuska's testbed has one trace per serving instance and measures
+   aggregate SLO attainment against an uncontended run. FairInference is single-GPU.
 2. **What a tenant's fair share of a transfer path is, and what is arbitrated instead.** The units that hardware
    and software actually arbitrate among (CUDA context, engine queue position, GPU time slice, queue pair,
    priority class) are not tenants. TENT's classes do not separate two tenants in the same class: SGLang tags
@@ -81,7 +91,12 @@ Stated conservatively; each item needs the cross-node evidence of [../RESEARCH_P
    exists in code but is not enforced (as of the commit read).
 3. **Composition of a GPU-side delta-fair scheduler with a transfer scheduler.** Nothing connects transfer
    priorities or deadlines to per-token, isolation-relative deadlines, or divides a delta budget between compute
-   and communication. Deadlines proposed for TENT are derived from absolute TTFT SLOs.
+   and communication. Deadlines proposed for TENT and used by Nuska are derived from absolute TTFT SLOs; Nuska
+   treats compute as a profiled constant and schedules communication around it.
+3b. **Whether SLO-maximising transfer schedulers are compatible with isolation.** Nuska defers slack-rich transfers
+   and prunes requests under overload to raise aggregate attainment; a tenant with loose SLOs or heavy demand is
+   slowed by design. Whether such a policy, or TENT's priority classes, bounds a well-behaved tenant's delay
+   relative to its fair share is unmeasured (Phase E must report this, not assume it).
 4. **Whether the assumptions behind the guarantee carry over.** FairInference relies on pooled execution being
    no slower than isolated execution (batching headroom). A transfer path conserved throughput under sharing in
    our runs, so sharing gives no headroom; the feasibility conditions for a communication term may be stricter.
@@ -117,8 +132,9 @@ composes with a GPU-side delta-fair scheduler.
 
 Collected from the notes (each note has the full list):
 
-* **Nuska (arXiv 2603.17456) has been read only as an abstract.** Whether it has any tenant-relative guarantee
-  decides how much of §3 survives.
+* Nuska (arXiv 2603.17456v2) was read in full on 2026-11-24: it has no tenant-relative guarantee (see the note's
+  "Explicit answers" table), so §3 stands. Its figure-only values and whether its testbed network is RoCE remain
+  UNVERIFIED.
 * Whether "KAIROS" (arXiv 2604.16682) is the paper FairInference intends; its description there matches neither
   version of that paper.
 * Whether an AWS item named "Amazon Bedrock workload management" exists; four searches found none. All

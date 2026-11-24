@@ -1,0 +1,155 @@
+"""xnode_tenants.py — multi-tenant GPU-to-GPU transfers BETWEEN TWO NODES, one NCCL communicator per flow.
+
+Generalises benchmarks/nccl/nccl_tenants.py (single node, file-store rendezvous) to two nodes.  It is launched once
+per node by Slurm (`srun --nodes=2 --ntasks=2 --ntasks-per-node=1 xnode_tenants.py --config ... --out ... --t0 <epoch>`);
+the task on node A (SLURM_PROCID 0) spawns the SENDER process of every flow, the task on node B spawns the RECEIVERS.
+Each flow is a 2-rank NCCL process group rendezvoused through a TCP store on node A (port = --base_port + flow index),
+so every flow owns its own NCCL connection and queue pairs.  A tenant may consist of several flows (`flows: k`):
+that is the cross-node analogue of "k processes" in RQ3, i.e. one logical tenant with k connections.
+
+Methodology kept from tenants.py: tenants are separate OS processes with separate CUDA contexts; a common start
+time t0 (wall clock, given by the launcher so both nodes agree); scheduled arrivals with the first arrival and late
+arrivals excluded by the analysis; one CSV row per transfer; configuration and environment saved beside the data.
+
+Tenant configuration (JSON object per tenant; keys starting with "_" are run-level):
+  pattern      arrivals   : one transfer of `bytes` at t0 + warm_s + i*period_s (+ uniform jitter), i < n
+               continuous : back-to-back transfers of `bytes` until the end of the run
+               burst      : continuous during windows of burst_s seconds separated by idle_s seconds (bursty offered load)
+  bytes        transfer size per flow
+  chunk        0 = one NCCL send per transfer; else each transfer is issued as ceil(bytes/chunk) sends of `chunk` bytes
+  flows        number of (sender, receiver) process pairs for this tenant [1]
+  direction    "ab" (node A -> node B, the default) or "ba"
+  src_gpu, dst_gpu   local CUDA device index on the sending and receiving node [0]
+  pace_gbps    > 0: software pacing of this tenant's transfers to the given rate (GB/s, 1e9 B/s); used for the
+               measured fair-share baseline (B in RESEARCH_PLAN terms): the tenant alone, limited to 1/N of the path
+  env          extra environment variables for this tenant's processes, e.g. {"NCCL_IB_QPS_PER_CONNECTION": "4"}
+  period_s, n, jitter_s, warm_s, seed, start_offset_s, burst_s, idle_s   schedule parameters
+Run-level: _duration_s, _label, _env (environment for every process; NCCL_* transport selection).
+
+Output (prefix --out): <out>_<tenant>[_f<i>].csv (sender rows), <out>_<tenant>[_f<i>]_rank1.csv (receiver rows),
+<out>_meta.<node>.json per node (config, env, NIC counters before/after, NCCL transports seen, row counts, exit codes),
+<out>_nccl.<host>.<pid>.log NCCL debug logs.
+"""
+import sys, os, csv, json, time, random, argparse, math, socket, glob, re
+import multiprocessing as mp
+
+def sleep_until_wall(t):
+    while True:
+        d = t - time.time()
+        if d <= 0: return
+        if d > 0.002: time.sleep(d - 0.0015)
+
+def arrival_schedule(cfg, t0):
+    rng = random.Random(cfg.get("seed", 7)); warm = cfg.get("warm_s", 1.0); period = cfg["period_s"]; jit = cfg.get("jitter_s", 0.0)
+    return [t0 + warm + i * period + (rng.uniform(0, jit) if jit else 0.0) for i in range(cfg["n"])]
+
+def nic_counters():
+    out = {}
+    for p in glob.glob("/sys/class/infiniband/*/ports/*"):
+        dev = p.split("/")[4] + ":" + p.split("/")[6]
+        d = {}
+        for c in ("port_xmit_data", "port_rcv_data", "port_xmit_packets", "port_rcv_packets", "port_xmit_wait", "port_rcv_errors", "port_xmit_discards"):
+            f = os.path.join(p, "counters", c)
+            if os.path.exists(f):
+                try: d[c] = int(open(f).read().strip())
+                except Exception: pass
+        out[dev] = d
+    return out
+
+def run_flow(tenant, fidx, cfg, is_sender, master, port, t0, stop_at, out_path, q):
+    for k, v in cfg.get("env", {}).items(): os.environ[k] = str(v)
+    import torch, torch.distributed as dist
+    dev = int(cfg.get("src_gpu", 0)) if is_sender else int(cfg.get("dst_gpu", 0))
+    torch.cuda.set_device(dev)
+    rank = 0 if is_sender else 1
+    dist.init_process_group("nccl", rank=rank, world_size=2, init_method=f"tcp://{master}:{port}", timeout=__import__("datetime").timedelta(seconds=300))
+    nbytes = int(cfg["bytes"]); pace = float(cfg.get("pace_gbps", 0.0)) * 1e9
+    chunk = int(cfg.get("chunk", 0)) or (min(nbytes, 4 << 20) if pace > 0 else nbytes)   # pacing needs chunks: 4 MB unless given
+    nch = math.ceil(nbytes / chunk)
+    buf = torch.full((nbytes,), 0xA5 if is_sender else 0, dtype=torch.uint8, device=f"cuda:{dev}")
+    torch.cuda.synchronize(dev)
+    def one_send(off, n):
+        v = buf[off:off + n]
+        return dist.isend(v, 1) if is_sender else dist.irecv(v, 0)
+    def transfer():
+        """issue the whole transfer (chunked, optionally paced); returns (t_issue, t_done) host seconds"""
+        t_issue = time.perf_counter(); sent = 0
+        for j in range(nch):
+            off = j * chunk; n = min(chunk, nbytes - off)
+            if pace > 0 and is_sender and j > 0:
+                # token bucket: the next chunk may not start before sent/pace seconds after the first issue
+                tgt = t_issue + sent / pace
+                while time.perf_counter() < tgt: pass
+            w = one_send(off, n); w.wait(); sent += n
+        torch.cuda.synchronize(dev)
+        return t_issue, time.perf_counter()
+    for _ in range(3):
+        w = one_send(0, min(nbytes, 64 << 20)); w.wait(); torch.cuda.synchronize(dev)
+    dist.barrier(); torch.cuda.synchronize(dev)
+    rows = []; name = f"{tenant}_f{fidx}" if cfg.get("flows", 1) > 1 else tenant
+    pat = cfg["pattern"]
+    if pat == "arrivals":
+        for i, ta in enumerate(arrival_schedule(cfg, t0)):
+            sleep_until_wall(ta - (0.020 if not is_sender else 0.0))   # receiver posts 20 ms early
+            tw = time.time(); ti, td = transfer()
+            rows.append({"tenant": name, "rank": rank, "i": i, "t_sched": ta - t0, "t_issue": tw - t0, "t_done": tw - t0 + (td - ti), "late_ms": (tw - ta) * 1e3 if is_sender else 0.0, "bytes": nbytes, "host_ms": (td - ti) * 1e3, "chunk": chunk})
+    else:
+        win_start = t0 + cfg.get("start_offset_s", 0.0); sleep_until_wall(win_start); k = 0
+        burst = float(cfg.get("burst_s", 0)); idle = float(cfg.get("idle_s", 0))
+        while time.time() < stop_at:
+            if pat == "burst":   # window phase from the common t0 so that sender and receiver agree
+                el = (time.time() - win_start) % (burst + idle)
+                if el >= burst:   # idle window: both sides sleep the same wall-clock schedule
+                    sleep_until_wall(time.time() + (burst + idle - el)); continue
+            tw = time.time(); ti, td = transfer()
+            rows.append({"tenant": name, "rank": rank, "i": k, "t_sched": 0.0, "t_issue": tw - t0, "t_done": tw - t0 + (td - ti), "late_ms": 0.0, "bytes": nbytes, "host_ms": (td - ti) * 1e3, "chunk": chunk}); k += 1
+    ok = True
+    if not is_sender: ok = bool((buf[:min(nbytes, 1 << 20)] == 0xA5).all().item())
+    dist.barrier(); dist.destroy_process_group()
+    p = out_path if is_sender else out_path.replace(".csv", "_rank1.csv")
+    with open(p, "w", newline="") as f:
+        wr = csv.DictWriter(f, fieldnames=["tenant", "rank", "i", "t_sched", "t_issue", "t_done", "late_ms", "bytes", "host_ms", "chunk"]); wr.writeheader()
+        for r in rows: wr.writerow({kk: (round(v, 5) if isinstance(v, float) else v) for kk, v in r.items()})
+    q.put((name, rank, len(rows), ok))
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--config", required=True); ap.add_argument("--out", required=True)
+    ap.add_argument("--t0", type=float, required=True, help="common start time, Unix epoch seconds (both nodes must agree)")
+    ap.add_argument("--master", default=None, help="hostname of node A (default: first host of SLURM_JOB_NODELIST)")
+    ap.add_argument("--base_port", type=int, default=31000)
+    ap.add_argument("--role", default=None, help="A or B; default from SLURM_PROCID (0 = A)")
+    args = ap.parse_args()
+    cfg = json.load(open(args.config)) if os.path.exists(args.config) else json.loads(args.config)
+    duration = cfg.pop("_duration_s"); label = cfg.pop("_label", ""); env = cfg.pop("_env", {})
+    for k, v in env.items(): os.environ[k] = str(v)
+    os.environ.setdefault("NCCL_DEBUG", "INFO"); os.environ["NCCL_DEBUG_FILE"] = args.out + "_nccl.%h.%p.log"
+    role = args.role or ("A" if int(os.environ.get("SLURM_PROCID", "0")) == 0 else "B")
+    master = args.master or os.popen("scontrol show hostnames $SLURM_JOB_NODELIST").read().split()[0]
+    names = [k for k in cfg if not k.startswith("_")]
+    host = socket.gethostname(); t0 = args.t0; stop_at = t0 + duration
+    ctx = mp.get_context("spawn"); q = ctx.Queue(); procs = []; fi = 0
+    cnt0 = nic_counters(); wall0 = time.time()
+    for n in names:
+        c = cfg[n]; direction = c.get("direction", "ab")
+        sender_here = (role == "A") == (direction == "ab")
+        for f in range(int(c.get("flows", 1))):
+            port = args.base_port + fi; fi += 1
+            procs.append(ctx.Process(target=run_flow, args=(n, f, c, sender_here, master, port, t0, stop_at, f"{args.out}_{n}{'_f%d' % f if c.get('flows', 1) > 1 else ''}.csv", q)))
+    for p in procs: p.start()
+    for p in procs: p.join()
+    res = {}
+    while not q.empty():
+        n, r, c_, ok = q.get(); res[f"{n}:{r}"] = {"rows": c_, "integrity_ok": ok}
+    transports = set()
+    for lf in glob.glob(args.out + "_nccl.*.log"):
+        for line in open(lf, errors="ignore"):
+            m = re.search(r"-> \d+\[\d+\] via (\S+)", line)
+            if m: transports.add(m.group(1))
+    meta = {"label": label, "role": role, "host": host, "master": master, "config": cfg, "env": env, "t0": t0, "duration_s": duration, "wall_start": wall0, "wall_end": time.time(),
+            "results": res, "exit_codes": [p.exitcode for p in procs], "nccl_transports_seen": sorted(transports), "nic_counters_before": cnt0, "nic_counters_after": nic_counters(),
+            "slurm_job": os.environ.get("SLURM_JOB_ID"), "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES")}
+    json.dump(meta, open(f"{args.out}_meta.{role}.json", "w"), indent=1)
+    print(json.dumps({"out": args.out, "role": role, "host": host, "results": res, "transports": sorted(transports), "exit": [p.exitcode for p in procs]}), flush=True)
+
+if __name__ == "__main__":
+    main()

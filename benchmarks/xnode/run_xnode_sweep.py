@@ -1,0 +1,126 @@
+"""run_xnode_sweep.py — serialized, resumable queue of cross-node contention runs (Phase B of RESEARCH_PLAN.md).
+
+Runs on the batch host of a two-node allocation; each run is one `srun --nodes=2 --ntasks=2 --ntasks-per-node=1`
+step of benchmarks/xnode/xnode_tenants.py with a common start time computed here.  Skips runs whose meta file for
+node A exists.  Appends a manifest row per run with NIC counter deltas (bytes on the wire per node).
+
+Blocks (prefix --only to select):
+  b1    one measured transfer (A) vs one competing continuous tenant (B), several A sizes, B sizes; + A alone; + A paced to 1/2 (measured fair-share baseline)
+  b2    queue-pair multiplicity: B as k flows (k connections) and B with NCCL_IB_QPS_PER_CONNECTION=k; A alone paced to 1/(k+1)
+  b3    small transfers (1-64 MB) during continuous 1-8 GB transfers
+  b4    bursty vs continuous competitor at equal average offered load
+  b5    chunk size of the competitor (software chunking of each 8 GB transfer), with the victim issuing arrivals
+  b6    direction: competitor same direction, reverse, both
+GPU placement: A uses GPU g_A on both nodes, B uses GPU g_B (defaults 0 and 1: separate GPUs sharing one NIC).
+Set DNF_XNODE_A_GPU / DNF_XNODE_B_GPU to change (e.g. both 0 to deliberately share the GPU as well).
+"""
+import os, sys, json, subprocess, time, csv, argparse
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
+import paths
+ROOT = paths.results_root(); PY = paths.PYTHON
+XT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "xnode_tenants.py")
+MB, GB = 1 << 20, 1 << 30
+GA = int(os.environ.get("DNF_XNODE_A_GPU", "0")); GB_ = int(os.environ.get("DNF_XNODE_B_GPU", "1"))
+BASE_ENV = {"NCCL_NET_GDR_LEVEL": os.environ.get("DNF_NCCL_GDR_LEVEL", "SYS"), "NCCL_P2P_DISABLE": "1", "NCCL_SHM_DISABLE": "1"}
+if os.environ.get("DNF_IB_HCA"): BASE_ENV["NCCL_IB_HCA"] = os.environ["DNF_IB_HCA"]
+
+def A_arr(nbytes, period, n, jitter=0.0, warm=1.0, pace=0.0, gpu=None, direction="ab"):
+    d = {"pattern": "arrivals", "bytes": nbytes, "period_s": period, "n": n, "jitter_s": jitter, "warm_s": warm, "seed": 7, "src_gpu": GA if gpu is None else gpu, "dst_gpu": GA if gpu is None else gpu, "direction": direction}
+    if pace: d["pace_gbps"] = pace
+    return d
+def B_cont(nbytes, chunk=0, flows=1, direction="ab", env=None, gpu=None, start_offset=0.0):
+    d = {"pattern": "continuous", "bytes": nbytes, "chunk": chunk, "flows": flows, "direction": direction, "src_gpu": GB_ if gpu is None else gpu, "dst_gpu": GB_ if gpu is None else gpu, "start_offset_s": start_offset}
+    if env: d["env"] = env
+    return d
+def B_burst(nbytes, burst_s, idle_s, **kw):
+    d = B_cont(nbytes, **kw); d.update({"pattern": "burst", "burst_s": burst_s, "idle_s": idle_s}); return d
+def dur(a, extra=1.5): return a["warm_s"] + a["n"] * a["period_s"] + a.get("jitter_s", 0) + extra
+
+def build(rep, link_gbps):
+    """link_gbps: measured uncontended cross-node GB/s (1e9 B/s) used to set paced fair-share rates"""
+    runs = []
+    def add(block, name, duration, label, **tenants):
+        cfg = {"_duration_s": duration, "_label": label, "_env": BASE_ENV}; cfg.update(tenants); runs.append((block, f"{name}_r{rep}", cfg))
+    half = link_gbps / 2.0
+    # ---- b1: one competitor
+    for an, ab in [("64MB", 64 * MB), ("256MB", 256 * MB), ("1GB", GB)]:
+        A = A_arr(ab, 0.5, 30)
+        add("b1", f"A{an}_alone", dur(A), f"A={an} alone (uncontended, config A)", A=A)
+        add("b1", f"A{an}_paced_half", dur(A), f"A={an} alone, paced to 1/2 of link = {half:.1f} GB/s (fair-share baseline, config B)", A=A_arr(ab, 0.5, 30, pace=half))
+        for bn, bb in [("1GB", GB), ("8GB", 8 * GB)]:
+            add("b1", f"A{an}_Bcont{bn}", dur(A), f"A={an} vs B continuous {bn} (config C)", A=A, B=B_cont(bb))
+    add("b1", "B1GB_alone", 12, "B continuous 1GB alone (throughput reference)", B=B_cont(GB))
+    # ---- b2: multiplicity of connections / queue pairs of ONE competing tenant
+    A = A_arr(256 * MB, 0.5, 30)
+    for k in (2, 4, 8):
+        add("b2", f"A256MB_B{k}flows", dur(A), f"A=256MB vs B as {k} flows (connections) of 1GB", A=A, B=B_cont(GB, flows=k))
+        add("b2", f"A256MB_Bqp{k}", dur(A), f"A=256MB vs B 1 flow with NCCL_IB_QPS_PER_CONNECTION={k}", A=A, B=B_cont(GB, env={"NCCL_IB_QPS_PER_CONNECTION": str(k)}))
+        add("b2", f"A256MB_paced_1of{k+1}", dur(A), f"A=256MB alone paced to 1/{k+1} of link (fair share vs a {k}-flow tenant counted as one)", A=A_arr(256 * MB, 0.5, 30, pace=link_gbps / (k + 1)))
+    add("b2", "A256MB_B4flows_alone", 12, "B as 4 flows alone", B=B_cont(GB, flows=4))
+    # ---- b3: small transfers under large competing transfers
+    for an, ab in [("1MB", MB), ("4MB", 4 * MB), ("16MB", 16 * MB)]:
+        A = A_arr(ab, 0.2, 60)
+        add("b3", f"A{an}_alone", dur(A), f"A={an} alone", A=A)
+        add("b3", f"A{an}_Bcont8GB", dur(A), f"A={an} vs B continuous 8GB", A=A, B=B_cont(8 * GB))
+        add("b3", f"A{an}_Bcont1GB", dur(A), f"A={an} vs B continuous 1GB", A=A, B=B_cont(GB))
+    # ---- b4: bursty vs continuous at equal average offered load (B sends 1GB transfers; 50% duty = 0.25 s on / 0.25 s off)
+    A = A_arr(256 * MB, 0.3, 40, jitter=0.2)
+    add("b4", "A256MB_Bcont1GB", dur(A), "A=256MB random arrivals vs B continuous 1GB (100% duty)", A=A, B=B_cont(GB))
+    add("b4", "A256MB_Bburst50_250ms", dur(A), "A=256MB vs B bursts 250 ms on / 250 ms off (50% duty)", A=A, B=B_burst(GB, 0.25, 0.25))
+    add("b4", "A256MB_Bburst50_1s", dur(A), "A=256MB vs B bursts 1 s on / 1 s off (50% duty)", A=A, B=B_burst(GB, 1.0, 1.0))
+    add("b4", "A256MB_Bcont1GB_paced_half", dur(A), "A=256MB vs B continuous paced to 1/2 link (50% average load, smooth)", A=A, B=dict(B_cont(GB), pace_gbps=half))
+    # ---- b5: chunk size of the competitor's 8 GB transfers
+    A = A_arr(256 * MB, 0.6, 30, jitter=0.3)
+    for cn, cb in [("bulk", 0), ("256MB", 256 * MB), ("64MB", 64 * MB), ("16MB", 16 * MB), ("4MB", 4 * MB)]:
+        add("b5", f"A256MB_B8GB_chunk{cn}", dur(A), f"A=256MB random arrivals vs B 8GB in {cn} chunks", A=A, B=B_cont(8 * GB, chunk=cb))
+    # ---- b6: direction
+    A = A_arr(256 * MB, 0.5, 30)
+    add("b6", "A256MB_Bsame", dur(A), "A A->B vs B continuous 4GB A->B", A=A, B=B_cont(4 * GB))
+    add("b6", "A256MB_Breverse", dur(A), "A A->B vs B continuous 4GB B->A", A=A, B=B_cont(4 * GB, direction="ba"))
+    add("b6", "A256MB_Bboth", dur(A), "A A->B vs B 4GB both directions", A=A, B=B_cont(4 * GB), B2=B_cont(4 * GB, direction="ba", gpu=GB_ + 1 if os.environ.get("DNF_XNODE_GPUS_PER_NODE", "2") != "2" else GB_))
+    return runs
+
+def nic_delta(meta_a, meta_b):
+    out = {}
+    for role, m in (("A", meta_a), ("B", meta_b)):
+        if not m: continue
+        for dev, c in m.get("nic_counters_after", {}).items():
+            b = m.get("nic_counters_before", {}).get(dev, {})
+            out[f"{role}:{dev}:xmit_MB"] = round((c.get("port_xmit_data", 0) - b.get("port_xmit_data", 0)) * 4 / 1e6, 1)   # port_*_data counts 4-byte words (octets/4)
+            out[f"{role}:{dev}:rcv_MB"] = round((c.get("port_rcv_data", 0) - b.get("port_rcv_data", 0)) * 4 / 1e6, 1)
+    return out
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--reps", type=int, default=1); ap.add_argument("--only", default=None)
+    ap.add_argument("--link_gbps", type=float, default=float(os.environ.get("DNF_XNODE_LINK_GBPS", "12.0")), help="measured uncontended cross-node GB/s for the paced baselines")
+    ap.add_argument("--lead_s", type=float, default=20.0, help="seconds between srun launch and the common t0 (process start + NCCL init)")
+    args = ap.parse_args()
+    paths.results_root(write=True)
+    runs = []
+    for rep in range(args.reps): runs += build(rep, args.link_gbps)
+    if args.only: runs = [r for r in runs if r[0] in args.only.split(",")]
+    man_path = f"{ROOT}/processed_results/xnode_manifest.csv"; new_man = not os.path.exists(man_path)
+    print(f"{len(runs)} runs planned (link_gbps={args.link_gbps}, A gpu {GA}, B gpu {GB_})", flush=True)
+    for idx, (block, name, cfg) in enumerate(runs):
+        outdir = f"{ROOT}/raw_results/xnode_{block}"; os.makedirs(outdir, exist_ok=True); out = f"{outdir}/{name}"
+        if os.path.exists(out + "_meta.A.json"): continue
+        cfg_path = out + "_cfg.json"; json.dump(cfg, open(cfg_path, "w"), indent=1)
+        t0 = time.time() + args.lead_s; w0 = time.time()
+        print(f"[{idx+1}/{len(runs)}] {time.strftime('%H:%M:%S')} {block}/{name}: {cfg['_label']}", flush=True)
+        cmd = ["srun", "--nodes=2", "--ntasks=2", "--ntasks-per-node=1", "--export=ALL", "--kill-on-bad-exit=1", PY, XT, "--config", cfg_path, "--out", out, "--t0", str(t0)]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=cfg["_duration_s"] + args.lead_s + 240)
+        w1 = time.time()
+        ma = json.load(open(out + "_meta.A.json")) if os.path.exists(out + "_meta.A.json") else None
+        mb = json.load(open(out + "_meta.B.json")) if os.path.exists(out + "_meta.B.json") else None
+        if r.returncode != 0 or ma is None or mb is None:
+            print("   FAILED rc=", r.returncode, (r.stderr or "")[-1500:], flush=True); open(out + "_FAILED.log", "w").write(r.stdout + "\n" + r.stderr)
+        else:
+            print("   ", (r.stdout.strip().splitlines() or [""])[-1][-220:], f"({w1-w0:.0f}s) transports={ma.get('nccl_transports_seen')} nic={nic_delta(ma, mb)}", flush=True)
+        with open(man_path, "a", newline="") as f:
+            w = csv.writer(f)
+            if new_man: w.writerow(["idx", "block", "name", "label", "wall_start", "wall_end", "elapsed_s", "rc", "transports", "nic_delta"]); new_man = False
+            w.writerow([idx, block, name, cfg["_label"], w0, w1, round(w1 - w0, 1), r.returncode, ";".join((ma or {}).get("nccl_transports_seen", [])), json.dumps(nic_delta(ma, mb))])
+    print("XNODE SWEEP DONE", time.strftime("%H:%M:%S"), flush=True)
+
+if __name__ == "__main__":
+    main()

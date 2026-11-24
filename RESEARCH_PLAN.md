@@ -295,10 +295,13 @@ separate queue-pair pools, deadline tags, earliest-deadline-first admission and 
 and is available in SGLang since 13 Nov 2026; its classes are not tenants and its deadlines are not
 isolation-relative. Therefore: (1) every Phase E comparison must include TENT's own QoS configurations as
 baselines, not only the classic engine; (2) what Phase E can add is the tenant key, deadlines derived from
-per-token fair-share deadlines, and composition with the GPU-side scheduler; (3) read Nuska, "Stage-Aware Communication Scheduling for Disaggregated LLM Serving" (arXiv 2603.17456) in
-full first: its abstract describes least-laxity-first scheduling of prefill-to-decode flows for TTFT SLO
-attainment on a multi-server testbed, which overlaps the least-slack-first option of E1–E2
-([note](related_work/papers/nuska_stage_aware_scheduling.md), abstract only). See
+per-token fair-share deadlines, and composition with the GPU-side scheduler; (3) Nuska, "Stage-Aware Communication
+Scheduling for Disaggregated LLM Serving" (arXiv 2603.17456v2, read in full 2026-11-24,
+[note](related_work/papers/nuska_stage_aware_scheduling.md)) already provides least-laxity-first scheduling of
+prefill-to-decode flows with deadline propagation, layer-granular promotion and overload pruning against an
+absolute TTFT SLO; the least-slack-first and earliest-deadline-first options of E1–E2 are therefore **diagnostic
+baselines, not contributions**, and Phase E must report whether such SLO-maximising policies (which defer
+slack-rich tenants by design) bound a well-behaved tenant's delay relative to its fair share. See
 [related_work/POSITIONING.md](related_work/POSITIONING.md) before claiming anything.
 
 ---
