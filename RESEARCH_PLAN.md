@@ -108,6 +108,18 @@ Each experiment below states: **Hypothesis · Hardware · Baseline · Metrics ·
 
 ## Phase B — Cross-node communication isolation
 
+**Adjustments made on Della (2026-11-24, after Phase A; user guidance).** (1) Two transports are kept as experimental
+baselines throughout: NCCL's default on these nodes (host-staged, `GDR 0`, 5.5 GB/s) and GPUDirect forced
+(`NCCL_NET_GDR_LEVEL=SYS`, `GDRDMA`, 10.7 GB/s), to ask whether the *mechanism* changes isolation independently of
+bandwidth (sweep blocks `b1h`, `b4h` mirror `b1`, `b4`). (2) Every block has a measured **paced fair-share** reference
+(victim alone, software-paced to 1/N of the calibrated rate of the same transport) and an uncontended reference;
+results are reported against both. (3) Sustained and bursty competitors are compared at equal average offered load
+(50 % duty at 50 ms, 250 ms and 1 s periods, plus a smooth paced 50 % competitor), because equal average bandwidth
+does not imply bounded latency interference. (4) For every experiment the GPU-to-NIC topology, GPUDirect
+configuration, transport log line and NIC port counters (bytes on the wire) are recorded, so that the path is verified
+independently of the throughput achieved (also for Mooncake in Phase D). (5) Negative results are kept and reported.
+
+
 All Phase B experiments need a **cross-node tenant harness** (status B1): sender and receiver process pairs on
 two nodes, with the arrival schedule, logging format and analysis of `benchmarks/common/tenants.py`. The existing
 harness is single-node. Build it first, and validate it by reproducing A3/A4 numbers with one tenant.

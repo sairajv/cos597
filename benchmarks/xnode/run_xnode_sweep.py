@@ -11,6 +11,8 @@ Blocks (prefix --only to select):
   b4    bursty vs continuous competitor at equal average offered load
   b5    chunk size of the competitor (software chunking of each 8 GB transfer), with the victim issuing arrivals
   b6    direction: competitor same direction, reverse, both
+  b1h, b4h  the one-competitor and bursty blocks over the HOST-STAGED transport (NCCL_NET_GDR_LEVEL=LOC), with their own
+        uncontended and paced references: does the mechanism change interference independently of bandwidth?
 GPU placement: A uses GPU g_A on both nodes, B uses GPU g_B (defaults 0 and 1: separate GPUs sharing one NIC).
 Set DNF_XNODE_A_GPU / DNF_XNODE_B_GPU to change (e.g. both 0 to deliberately share the GPU as well).
 """
@@ -36,11 +38,14 @@ def B_burst(nbytes, burst_s, idle_s, **kw):
     d = B_cont(nbytes, **kw); d.update({"pattern": "burst", "burst_s": burst_s, "idle_s": idle_s}); return d
 def dur(a, extra=1.5): return a["warm_s"] + a["n"] * a["period_s"] + a.get("jitter_s", 0) + extra
 
-def build(rep, link_gbps):
-    """link_gbps: measured uncontended cross-node GB/s (1e9 B/s) used to set paced fair-share rates"""
+HOST_ENV = dict(BASE_ENV, NCCL_NET_GDR_LEVEL="LOC", NCCL_NET_GDR_READ="0")   # host-staged transport (NCCL default on these nodes)
+
+def build(rep, link_gbps, link_gbps_host=None):
+    """link_gbps: measured uncontended cross-node GB/s (1e9 B/s) with GPUDirect, used to set paced fair-share rates;
+    link_gbps_host: the same for the host-staged transport (blocks *h)."""
     runs = []
-    def add(block, name, duration, label, **tenants):
-        cfg = {"_duration_s": duration, "_label": label, "_env": BASE_ENV}; cfg.update(tenants); runs.append((block, f"{name}_r{rep}", cfg))
+    def add(block, name, duration, label, env=None, **tenants):
+        cfg = {"_duration_s": duration, "_label": label, "_env": env or BASE_ENV}; cfg.update(tenants); runs.append((block, f"{name}_r{rep}", cfg))
     half = link_gbps / 2.0
     # ---- b1: one competitor
     for an, ab in [("64MB", 64 * MB), ("256MB", 256 * MB), ("1GB", GB)]:
@@ -61,13 +66,17 @@ def build(rep, link_gbps):
     for an, ab in [("1MB", MB), ("4MB", 4 * MB), ("16MB", 16 * MB)]:
         A = A_arr(ab, 0.2, 60)
         add("b3", f"A{an}_alone", dur(A), f"A={an} alone", A=A)
+        add("b3", f"A{an}_paced_half", dur(A), f"A={an} alone paced to 1/2 link (fair-share baseline)", A=A_arr(ab, 0.2, 60, pace=half))
         add("b3", f"A{an}_Bcont8GB", dur(A), f"A={an} vs B continuous 8GB", A=A, B=B_cont(8 * GB))
         add("b3", f"A{an}_Bcont1GB", dur(A), f"A={an} vs B continuous 1GB", A=A, B=B_cont(GB))
     # ---- b4: bursty vs continuous at equal average offered load (B sends 1GB transfers; 50% duty = 0.25 s on / 0.25 s off)
     A = A_arr(256 * MB, 0.3, 40, jitter=0.2)
+    add("b4", "A256MB_alone", dur(A), "A=256MB random arrivals alone", A=A)
+    add("b4", "A256MB_paced_half", dur(A), "A=256MB random arrivals alone, paced to 1/2 link (fair-share baseline)", A=A_arr(256 * MB, 0.3, 40, jitter=0.2, pace=half))
     add("b4", "A256MB_Bcont1GB", dur(A), "A=256MB random arrivals vs B continuous 1GB (100% duty)", A=A, B=B_cont(GB))
     add("b4", "A256MB_Bburst50_250ms", dur(A), "A=256MB vs B bursts 250 ms on / 250 ms off (50% duty)", A=A, B=B_burst(GB, 0.25, 0.25))
     add("b4", "A256MB_Bburst50_1s", dur(A), "A=256MB vs B bursts 1 s on / 1 s off (50% duty)", A=A, B=B_burst(GB, 1.0, 1.0))
+    add("b4", "A256MB_Bburst50_50ms", dur(A), "A=256MB vs B bursts 50 ms on / 50 ms off (50% duty)", A=A, B=B_burst(GB, 0.05, 0.05))
     add("b4", "A256MB_Bcont1GB_paced_half", dur(A), "A=256MB vs B continuous paced to 1/2 link (50% average load, smooth)", A=A, B=dict(B_cont(GB), pace_gbps=half))
     # ---- b5: chunk size of the competitor's 8 GB transfers
     A = A_arr(256 * MB, 0.6, 30, jitter=0.3)
@@ -78,6 +87,23 @@ def build(rep, link_gbps):
     add("b6", "A256MB_Bsame", dur(A), "A A->B vs B continuous 4GB A->B", A=A, B=B_cont(4 * GB))
     add("b6", "A256MB_Breverse", dur(A), "A A->B vs B continuous 4GB B->A", A=A, B=B_cont(4 * GB, direction="ba"))
     add("b6", "A256MB_Bboth", dur(A), "A A->B vs B 4GB both directions", A=A, B=B_cont(4 * GB), B2=B_cont(4 * GB, direction="ba", gpu=GB_ + 1 if os.environ.get("DNF_XNODE_GPUS_PER_NODE", "2") != "2" else GB_))
+    add("b6", "A256MB_alone", dur(A), "A=256MB alone (period 0.5)", A=A)
+    # ---- host-staged transport (NCCL_NET_GDR_LEVEL=LOC): the same one-competitor and bursty comparisons, with their own references.
+    # Asks whether the mechanism (GPU memory read by the NIC vs. a copy through host memory) changes interference at the same offered load.
+    hh = (link_gbps_host or link_gbps * 0.52) / 2.0
+    for an, ab in [("64MB", 64 * MB), ("256MB", 256 * MB), ("1GB", GB)]:
+        A = A_arr(ab, 0.5, 30)
+        add("b1h", f"A{an}_alone", dur(A), f"[host-staged] A={an} alone", env=HOST_ENV, A=A)
+        add("b1h", f"A{an}_paced_half", dur(A), f"[host-staged] A={an} alone paced to 1/2 of the host-staged rate = {hh:.1f} GB/s", env=HOST_ENV, A=A_arr(ab, 0.5, 30, pace=hh))
+        add("b1h", f"A{an}_Bcont1GB", dur(A), f"[host-staged] A={an} vs B continuous 1GB", env=HOST_ENV, A=A, B=B_cont(GB))
+    add("b1h", "A256MB_B4flows", dur(A_arr(256 * MB, 0.5, 30)), "[host-staged] A=256MB vs B as 4 flows of 1GB", env=HOST_ENV, A=A_arr(256 * MB, 0.5, 30), B=B_cont(GB, flows=4))
+    add("b1h", "B1GB_alone", 12, "[host-staged] B continuous 1GB alone", env=HOST_ENV, B=B_cont(GB))
+    A = A_arr(256 * MB, 0.3, 40, jitter=0.2)
+    add("b4h", "A256MB_alone", dur(A), "[host-staged] A=256MB random arrivals alone", env=HOST_ENV, A=A)
+    add("b4h", "A256MB_paced_half", dur(A), "[host-staged] A=256MB random arrivals alone paced to 1/2 host-staged rate", env=HOST_ENV, A=A_arr(256 * MB, 0.3, 40, jitter=0.2, pace=hh))
+    add("b4h", "A256MB_Bcont1GB", dur(A), "[host-staged] A=256MB vs B continuous 1GB", env=HOST_ENV, A=A, B=B_cont(GB))
+    add("b4h", "A256MB_Bburst50_250ms", dur(A), "[host-staged] A=256MB vs B bursts 250 ms on/off", env=HOST_ENV, A=A, B=B_burst(GB, 0.25, 0.25))
+    add("b4h", "A256MB_Bburst50_50ms", dur(A), "[host-staged] A=256MB vs B bursts 50 ms on/off", env=HOST_ENV, A=A, B=B_burst(GB, 0.05, 0.05))
     return runs
 
 def nic_delta(meta_a, meta_b):
@@ -96,18 +122,22 @@ def main():
     ap.add_argument("--lead_s", type=float, default=20.0, help="seconds between srun launch and the common t0 (process start + NCCL init)")
     args = ap.parse_args()
     paths.results_root(write=True)
+    link_host = None
     if args.link_gbps <= 0:
-        cdir = f"{ROOT}/raw_results/xnode_calib"; os.makedirs(cdir, exist_ok=True); cout = f"{cdir}/calib_1GB_cont"
-        if not os.path.exists(cout + "_meta.A.json"):
-            cfg = {"_duration_s": 10, "_label": "calibration: A continuous 1GB alone", "_env": BASE_ENV, "A": dict(B_cont(GB), src_gpu=GA, dst_gpu=GA)}
-            json.dump(cfg, open(cout + "_cfg.json", "w"), indent=1)
-            subprocess.run(["srun", "--nodes=2", "--ntasks=2", "--ntasks-per-node=1", "--export=ALL", "--kill-on-bad-exit=1", PY, XT, "--config", cout + "_cfg.json", "--out", cout, "--t0", str(time.time() + args.lead_s)], timeout=300)
         import pandas as pd
-        d = pd.read_csv(cout + "_A.csv"); d = d[d["i"] > 0]
-        args.link_gbps = float(d["bytes"].sum() / (d["t_done"].max() - d["t_issue"].min()) / 1e9)
-        print(f"calibrated uncontended link rate: {args.link_gbps:.2f} GB/s over {len(d)} transfers (transports {json.load(open(cout + '_meta.A.json')).get('nccl_transports_seen')})", flush=True)
+        rates = {}
+        for tag, env in (("gdr", BASE_ENV), ("host", HOST_ENV)):
+            cdir = f"{ROOT}/raw_results/xnode_calib"; os.makedirs(cdir, exist_ok=True); cout = f"{cdir}/calib_1GB_cont_{tag}"
+            if not os.path.exists(cout + "_meta.A.json"):
+                cfg = {"_duration_s": 10, "_label": f"calibration ({tag}): A continuous 1GB alone", "_env": env, "A": dict(B_cont(GB), src_gpu=GA, dst_gpu=GA)}
+                json.dump(cfg, open(cout + "_cfg.json", "w"), indent=1)
+                subprocess.run(["srun", "--nodes=2", "--ntasks=2", "--ntasks-per-node=1", "--export=ALL", "--kill-on-bad-exit=1", PY, XT, "--config", cout + "_cfg.json", "--out", cout, "--t0", str(time.time() + args.lead_s)], timeout=300)
+            d = pd.read_csv(cout + "_A.csv"); d = d[d["i"] > 0]
+            rates[tag] = float(d["bytes"].sum() / (d["t_done"].max() - d["t_issue"].min()) / 1e9)
+            print(f"calibrated uncontended link rate [{tag}]: {rates[tag]:.2f} GB/s over {len(d)} transfers (transports {json.load(open(cout + '_meta.A.json')).get('nccl_transports_seen')})", flush=True)
+        args.link_gbps = rates["gdr"]; link_host = rates["host"]
     runs = []
-    for rep in range(args.reps): runs += build(rep, args.link_gbps)
+    for rep in range(args.reps): runs += build(rep, args.link_gbps, link_host)
     if args.only: runs = [r for r in runs if r[0] in args.only.split(",")]
     man_path = f"{ROOT}/processed_results/xnode_manifest.csv"; new_man = not os.path.exists(man_path)
     print(f"{len(runs)} runs planned (link_gbps={args.link_gbps}, A gpu {GA}, B gpu {GB_})", flush=True)

@@ -39,6 +39,17 @@ Newest first. Record every change of substance: new experiments, changed code, c
   row), sources, README, RESEARCH_PLAN, AGENTS updated. Conclusion: deadline-/slack-aware and stage-aware KV transfer
   scheduling is taken; the isolation objective, its measurement and composition are not.
 
+**Phase A results (jobs 18306577, 18312279, 18307356)** — see `reports/DELLA_REPORT.md` §1–2: A100-SXM4 NV4 pair 94 GB/s;
+HDR100 NIC on the other socket; host RDMA 11.6 GB/s; NCCL host-staged by default (5.5 GB/s), 10.7 GB/s with GDR
+forced; SGLang two-node P/D works over RDMA with Mooncake (GPU memory registered) and NIXL (sender host-staged);
+uncached 96 MB KV transfer 9.1 GB/s. Fixes after the first GPU runs: `ucx_perf.sh` `set -u` bug, cross-node NCCL
+transport regex, `ucx_perftest` tag tests for GPU memory, unique prompts in the trace client (prefix-cache artefact),
+prefill-side compute/transfer split in `pd_fairness.py`.
+
+**Phase B/D adjustments (user guidance, evening)**: host-staged transport blocks `b1h`/`b4h` with their own references;
+paced fair-share references for every block; 50 ms bursts added; in-job calibration of both transports; NIC counters
+and a path record around every SGLang condition; cross-block reference resolution in `xnode_analysis.py`.
+
 **Jobs submitted** (see `slurm_manifest.csv` and `EXPERIMENT_STATUS.md` for outcomes): 18306577 Phase A validation;
 18307355 same-node A6 and 18307356 SGLang two-node check, both chained after it.
 

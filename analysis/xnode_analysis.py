@@ -23,22 +23,19 @@ def load(block, run, tenant="A"):
 
 rows, trials = [], []
 blocks = sorted(os.path.basename(d) for d in glob.glob(f"{RAW}/xnode_*") if os.path.isdir(d))
+ALL = {}   # (block, run) -> meta
 for block in blocks:
-    metas = sorted(glob.glob(f"{RAW}/{block}/*_meta.A.json"))
-    runs = {}
-    for m in metas:
-        run = os.path.basename(m)[:-len("_meta.A.json")]
-        runs[run] = json.load(open(m))
-    # reference lookup: alone and paced runs keyed by (A bytes, rep)
-    ref_alone, ref_paced = {}, {}
-    for run, meta in runs.items():
-        cfg = meta["config"]; A = cfg.get("A")
-        if A is None or A.get("pattern") != "arrivals": continue
-        others = [k for k in cfg if k != "A"]
-        rep = run.rsplit("_r", 1)[-1]
-        if not others:
-            key = (int(A["bytes"]), rep, A.get("period_s"))
-            (ref_paced if A.get("pace_gbps") else ref_alone).setdefault(key, []).append(run)
+    for m in sorted(glob.glob(f"{RAW}/{block}/*_meta.A.json")):
+        ALL[(block, os.path.basename(m)[:-len("_meta.A.json")])] = json.load(open(m))
+def refkey(A, run, env):
+    return (int(A["bytes"]), run.rsplit("_r", 1)[-1], A.get("period_s"), A.get("jitter_s", 0.0), env.get("NCCL_NET_GDR_LEVEL", "SYS"))
+ref_alone, ref_paced = {}, {}   # references are shared across blocks: same victim schedule and transport
+for (block, run), meta in ALL.items():
+    cfg = meta["config"]; A = cfg.get("A")
+    if A is None or A.get("pattern") != "arrivals" or [k for k in cfg if k != "A"]: continue
+    (ref_paced if A.get("pace_gbps") else ref_alone).setdefault(refkey(A, run, meta.get("env", {})), []).append((block, run))
+for block in blocks:
+    runs = {r: m for (b, r), m in ALL.items() if b == block}
     for run, meta in runs.items():
         cfg = meta["config"]; A = cfg.get("A")
         if A is None or A.get("pattern") != "arrivals": continue
@@ -46,19 +43,19 @@ for block in blocks:
         if df is None: continue
         d, ndrop = clean_arrivals(df)
         s = summ(d["host_ms"])
-        rep = run.rsplit("_r", 1)[-1]; key = (int(A["bytes"]), rep, A.get("period_s"))
+        env = meta.get("env", {}); key = refkey(A, run, env); transport = "host-staged" if env.get("NCCL_NET_GDR_LEVEL") == "LOC" else "gdr"
         competitors = [k for k in cfg if k != "A"]; N = 1 + len(competitors)
         alone_runs = ref_alone.get(key, []); al = None
         if alone_runs:
-            ad = pd.concat([clean_arrivals(load(block, r))[0] for r in alone_runs]); al = summ(ad["host_ms"])
+            ad = pd.concat([clean_arrivals(load(b, r))[0] for b, r in alone_runs]); al = summ(ad["host_ms"])
         paced = None
         if A.get("pace_gbps"):
             paced = s
         else:
             # a measured fair-share run matching this N: pace = link/N; the run names encode it (paced_half, paced_1ofN)
-            cands = [r for r in ref_paced.get(key, []) if (N == 2 and "half" in r) or (f"1of{N}" in r)]
+            cands = [(b, r) for b, r in ref_paced.get(key, []) if (N == 2 and "half" in r) or (f"1of{N}" in r)]
             if cands:
-                pdd = pd.concat([clean_arrivals(load(block, r))[0] for r in cands]); paced = summ(pdd["host_ms"])
+                pdd = pd.concat([clean_arrivals(load(b, r))[0] for b, r in cands]); paced = summ(pdd["host_ms"])
         # competitor throughput: bytes completed per second over the A measurement window
         b_gbps = np.nan; b_rows = 0
         if competitors and len(d):
@@ -77,7 +74,7 @@ for block in blocks:
                     b0 = mm.get("nic_counters_before", {}).get(dev, {})
                     nic[f"nic_{role}_{dev}_xmit_MB"] = (c.get("port_xmit_data", 0) - b0.get("port_xmit_data", 0)) * 4 / 1e6
         ci = boot_ci_median(d["host_ms"]) if len(d) > 1 else (np.nan, np.nan)
-        r = {"block": block, "run": run, "label": meta.get("label", ""), "A_bytes": int(A["bytes"]), "A_size": human_bytes(int(A["bytes"])), "A_pace_gbps": A.get("pace_gbps", 0),
+        r = {"block": block, "run": run, "label": meta.get("label", ""), "transport": transport, "A_bytes": int(A["bytes"]), "A_size": human_bytes(int(A["bytes"])), "A_pace_gbps": A.get("pace_gbps", 0),
              "N_tenants": N, "competitors": ";".join(f"{c}:{cfg[c].get('pattern')}x{cfg[c].get('flows', 1)}/{human_bytes(int(cfg[c]['bytes']))}" + (f"/chunk{human_bytes(int(cfg[c]['chunk']))}" if cfg[c].get("chunk") else "") + (f"/{cfg[c]['env']}" if cfg[c].get("env") else "") for c in competitors),
              "n": s.get("n", 0), "n_dropped": ndrop, "median_ms": s.get("median"), "ci_lo": ci[0], "ci_hi": ci[1], "p90_ms": s.get("p90"), "p99_ms": s.get("p99"), "max_ms": s.get("max"),
              "alone_median_ms": al["median"] if al else np.nan, "alone_p99_ms": al["p99"] if al else np.nan,
@@ -93,7 +90,7 @@ S = pd.DataFrame(rows); S.to_csv(f"{PROC}/xnode_summary.csv", index=False)
 pd.DataFrame(trials).to_csv(f"{PROC}/xnode_trials.csv", index=False)
 print(f"{len(S)} runs summarised -> {PROC}/xnode_summary.csv")
 if len(S):
-    cols = ["block", "run", "A_size", "N_tenants", "n", "median_ms", "p99_ms", "alone_median_ms", "slowdown_vs_uncontended_med", "slowdown_vs_uncontended_p99", "fairshare_measured_median_ms", "ratio_vs_fairshare_measured", "ratio_vs_fairshare_model", "B_gbps", "transports"]
+    cols = ["block", "run", "transport", "A_size", "N_tenants", "n", "median_ms", "p99_ms", "alone_median_ms", "slowdown_vs_uncontended_med", "slowdown_vs_uncontended_p99", "fairshare_measured_median_ms", "ratio_vs_fairshare_measured", "ratio_vs_fairshare_model", "B_gbps", "transports"]
     with pd.option_context("display.width", 250, "display.max_columns", 30, "display.float_format", "{:.3g}".format):
         print(S[cols].to_string(index=False))
     # figure: per block, median and p99 slowdown vs uncontended and ratio vs measured fair share
