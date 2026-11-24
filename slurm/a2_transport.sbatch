@@ -5,7 +5,8 @@
 #SBATCH --nodes=2
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=8
-#SBATCH --gres=gpu:2
+# one GPU per node is enough for the transport checks and schedules sooner on the busy queue (2026-11-24 evening)
+#SBATCH --gres=gpu:1
 #SBATCH --mem=64G
 #SBATCH --time=00:40:00
 #SBATCH --output=/scratch/gpfs/MPMILANO/sv4318/dnf_runs/slurm-%x-%j.out
@@ -29,10 +30,11 @@ for gdr in on; do
   banner "NCCL cross-node gdr=$gdr (GPU 0 of the allocation)"; t0=$(date +%F' '%T)
   srun --nodes=2 --ntasks=2 --ntasks-per-node=1 --export=ALL,MASTER_ADDR=$N0,MASTER_PORT=29519,CUDA_VISIBLE_DEVICES=0 "$DNF_PYTHON" benchmarks/xnode/nccl_xnode_check.py --out "$ROOT/raw_results/a5_nccl_xnode/xnode_gdr_${gdr}_${JOB}" --rounds 10 --gdr $gdr
   manifest nccl_xnode_$gdr "$N0,$N1" "$t0" $? "nccl_xnode_check.py --gdr $gdr"
-  # 2nd GPU of the allocation, in case its NUMA placement relative to the NIC differs
-  banner "NCCL cross-node gdr=$gdr (GPU 1 of the allocation)"; t0=$(date +%F' '%T)
-  srun --nodes=2 --ntasks=2 --ntasks-per-node=1 --export=ALL,MASTER_ADDR=$N0,MASTER_PORT=29521,CUDA_VISIBLE_DEVICES=1 "$DNF_PYTHON" benchmarks/xnode/nccl_xnode_check.py --out "$ROOT/raw_results/a5_nccl_xnode/xnode_gdr_${gdr}_gpu1_${JOB}" --rounds 10 --gdr $gdr
-  manifest nccl_xnode_${gdr}_gpu1 "$N0,$N1" "$t0" $? "nccl_xnode_check.py --gdr $gdr (GPU1)"
+  if [ "${SLURM_GPUS_ON_NODE:-1}" -ge 2 ]; then   # 2nd GPU of the allocation, in case its NUMA placement relative to the NIC differs
+    banner "NCCL cross-node gdr=$gdr (GPU 1 of the allocation)"; t0=$(date +%F' '%T)
+    srun --nodes=2 --ntasks=2 --ntasks-per-node=1 --export=ALL,MASTER_ADDR=$N0,MASTER_PORT=29521,CUDA_VISIBLE_DEVICES=1 "$DNF_PYTHON" benchmarks/xnode/nccl_xnode_check.py --out "$ROOT/raw_results/a5_nccl_xnode/xnode_gdr_${gdr}_gpu1_${JOB}" --rounds 10 --gdr $gdr
+    manifest nccl_xnode_${gdr}_gpu1 "$N0,$N1" "$t0" $? "nccl_xnode_check.py --gdr $gdr (GPU1)"
+  fi
 done
 grep -h '"nccl_transports_seen"\|Connected all rings' "$ROOT"/raw_results/a5_nccl_xnode/*_${JOB}_meta.rank0.json | head
 log "a2_transport done"
