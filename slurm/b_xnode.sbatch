@@ -19,7 +19,7 @@ export DNF_PYTHON
 for n in "${NODES[@]}"; do [ -d "environment/della/$n" ] || step topology "$n" bash scripts/discover_topology.sh "environment/della/$n"; done
 HCA=$(grep -h -oE 'mlx5_[0-9]+' "environment/della/$N0/rdma-link.txt" 2>/dev/null | sort | uniq -c | sort -rn | awk 'NR==1{print $2}')
 export DNF_IB_HCA=${DNF_IB_HCA_OVERRIDE:-${HCA:-$DNF_IB_HCA}}
-export DNF_XNODE_LINK_GBPS=${DNF_XNODE_LINK_GBPS:-12.0}
+export DNF_XNODE_LINK_GBPS=${DNF_XNODE_LINK_GBPS:-0}   # 0 = calibrate in-job
 export DNF_XNODE_A_GPU=${DNF_XNODE_A_GPU:-0} DNF_XNODE_B_GPU=${DNF_XNODE_B_GPU:-1}
 log "HCA=$DNF_IB_HCA link_gbps=$DNF_XNODE_LINK_GBPS blocks=${DNF_XNODE_ONLY:-all} A_gpu=$DNF_XNODE_A_GPU B_gpu=$DNF_XNODE_B_GPU"
 t0=$(date +%F' '%T)

@@ -1,0 +1,31 @@
+== mooncake/transport lines (prefill)
+      1 W1124 17:38:13.536499 698840 transfer_engine_py.cpp:301] Using 64KB-aligned malloc/free for protocol: rdma
+      1 I1124 17:38:50.355002 698742 rdma_transport.cpp:1099] RdmaTransport: registered 58 buffers on 58 threads in 471ms
+      1 I1124 17:38:13.552517 698840 transfer_engine_impl.cpp:480] Using RDMA transport (RoCE/iWARP)
+      1 I1124 17:38:13.552333 698840 rdma_context.cpp:407] RDMA device: mlx5_0, LID: 225, GID: (GID_Index 0) fe:80:00:00:00:00:00:00:b8:ce:f6:03:00:55:52:72
+      1 I1124 17:38:13.550000 698840 rdma_context.cpp:1684] Find best gid index: 0 on mlx5_0/1 (network state: without network device)
+      1 I1124 17:38:13.545773 698840 rdma_context.cpp:311] Using SIEVE endpoint store
+      1 I1124 17:38:13.545760 698840 rdma_transport.cpp:1611] Increasing RDMA CQ count for mlx5_0 to match workers_per_ctx=2 for worker-owned endpoint polling
+      1 I1124 17:38:13.545682 698840 rdma_transport.cpp:267] [RDMA] Relaxed ordering is supported on this host; IBV_ACCESS_RELAXED_ORDERING will be requested for registered memory regions.
+      1 I1124 17:38:13.543715 698840 topology.cpp:134] Device mlx5_0 port 1 is available
+== (decode)
+      1 W1124 17:38:13.055603 2468945 transfer_engine_py.cpp:301] Using 64KB-aligned malloc/free for protocol: rdma
+      1 I1124 17:39:40.478099 2468949 rdma_endpoint.cpp:1051] Received RDMA ready ACK.
+      1 I1124 17:39:13.087293 2464749 rdma_transport.cpp:1099] RdmaTransport: registered 58 buffers on 58 threads in 5848ms
+      1 I1124 17:38:13.068116 2468945 transfer_engine_impl.cpp:480] Using RDMA transport (RoCE/iWARP)
+      1 I1124 17:38:13.067907 2468945 rdma_context.cpp:407] RDMA device: mlx5_0, LID: 223, GID: (GID_Index 0) fe:80:00:00:00:00:00:00:b8:ce:f6:03:00:55:53:02
+      1 I1124 17:38:13.065718 2468945 rdma_context.cpp:1684] Find best gid index: 0 on mlx5_0/1 (network state: without network device)
+      1 I1124 17:38:13.062414 2468945 rdma_context.cpp:311] Using SIEVE endpoint store
+      1 I1124 17:38:13.062402 2468945 rdma_transport.cpp:1611] Increasing RDMA CQ count for mlx5_0 to match workers_per_ctx=2 for worker-owned endpoint polling
+      1 I1124 17:38:13.062340 2468945 rdma_transport.cpp:267] [RDMA] Relaxed ordering is supported on this host; IBV_ACCESS_RELAXED_ORDERING will be requested for registered memory regions.
+      1 I1124 17:38:13.060644 2468945 topology.cpp:134] Device mlx5_0 port 1 is available
+== UCX protocol tables (prefill, if nixl)
+== ReqTimeStats lines (decode: transfer_duration)
+[2026-11-24 17:39:43] ReqTimeStats(rid=19e7dfd60eb84e6fb75503b13780dadc, bootstrap_room=7249658226673331734, input_len=8192, cached_input_len=2042, output_len=32, attempts=0, type=decode): bootstrap_duration=0.05ms, alloc_wait_duration=0.26ms, transfer_duration=100.03ms, queue_duration=0.07ms, forward_duration=85.16ms, entry_time=1795559983.037
+[2026-11-24 17:39:43] ReqTimeStats(rid=2640df314047492ea6d097201c02d94a, bootstrap_room=3166467886145622447, input_len=8192, cached_input_len=8191, output_len=32, attempts=0, type=decode): bootstrap_duration=0.05ms, alloc_wait_duration=0.25ms, transfer_duration=22.75ms, queue_duration=0.07ms, forward_duration=84.91ms, entry_time=1795559983.238
+[2026-11-24 17:39:43] ReqTimeStats(rid=c53ae02e95894a398518d120470934c6, bootstrap_room=1843181618947123803, input_len=8192, cached_input_len=8191, output_len=32, attempts=0, type=decode): bootstrap_duration=0.05ms, alloc_wait_duration=0.25ms, transfer_duration=22.41ms, queue_duration=0.07ms, forward_duration=85.03ms, entry_time=1795559983.361
+[2026-11-24 17:39:43] ReqTimeStats(rid=e69da94716f64b9d86664910680a07bd, bootstrap_room=3695505514214246906, input_len=8192, cached_input_len=8191, output_len=32, attempts=0, type=decode): bootstrap_duration=0.05ms, alloc_wait_duration=0.29ms, transfer_duration=22.63ms, queue_duration=0.07ms, forward_duration=85.17ms, entry_time=1795559983.484
+[2026-11-24 17:39:43] ReqTimeStats(rid=1a07e50cfabd4320b1f8216a6da924ee, bootstrap_room=4719271257711973163, input_len=8192, cached_input_len=8191, output_len=32, attempts=0, type=decode): bootstrap_duration=0.05ms, alloc_wait_duration=0.26ms, transfer_duration=22.56ms, queue_duration=0.07ms, forward_duration=85.20ms, entry_time=1795559983.608
+[2026-11-24 17:39:43] ReqTimeStats(rid=0a6561d73c2b4982ac1f4a3e9b441851, bootstrap_room=1843181618947123803, input_len=8192, cached_input_len=8191, output_len=1, attempts=0, type=prefill): bootstrap_duration=1.22ms, queue_duration=0.17ms, forward_duration=22.06ms, entry_time=1795559983.361, transfer_speed=76.42 GB/s, transfer_total=96.00 MB
+[2026-11-24 17:39:43] ReqTimeStats(rid=ecdfd68afe164cdca5df3e8f1546a051, bootstrap_room=3695505514214246906, input_len=8192, cached_input_len=8191, output_len=1, attempts=0, type=prefill): bootstrap_duration=0.98ms, queue_duration=0.17ms, forward_duration=22.28ms, entry_time=1795559983.484, transfer_speed=76.33 GB/s, transfer_total=96.00 MB
+[2026-11-24 17:39:43] ReqTimeStats(rid=0a6929fd14ba479eb78fdc85cda0233e, bootstrap_room=4719271257711973163, input_len=8192, cached_input_len=8191, output_len=1, attempts=0, type=prefill): bootstrap_duration=1.59ms, queue_duration=0.18ms, forward_duration=22.15ms, entry_time=1795559983.607, transfer_speed=73.43 GB/s, transfer_total=96.00 MB

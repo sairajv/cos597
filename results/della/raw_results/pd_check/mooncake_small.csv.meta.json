@@ -1,0 +1,54 @@
+{
+  "args": {
+    "url": "http://della-l09g5:8000",
+    "api": "chat",
+    "model": null,
+    "tokenizer": "/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775",
+    "lengths": "512,2048,8192",
+    "n": 4,
+    "warmup": 1,
+    "max_tokens": 32,
+    "margin": 16,
+    "concurrency": 1,
+    "order": "by_length",
+    "timeout": 600,
+    "tag": "mooncake_small",
+    "backend": "",
+    "out": "/home/sv4318/cos597/results/della/raw_results/pd_check/mooncake_small.csv",
+    "metrics_urls": "http://della-l09g5:30000,http://della-l09g6:30001",
+    "no_metrics": false,
+    "dry_run": false
+  },
+  "model": "pd-7ae557604adf67be50417f59c2c2f1",
+  "max_position_embeddings": 32768,
+  "chat_template_overhead": 29,
+  "prompts": {
+    "512": {
+      "target": 512,
+      "local_prompt_tokens": 512
+    },
+    "2048": {
+      "target": 2048,
+      "local_prompt_tokens": 2047
+    },
+    "8192": {
+      "target": 8192,
+      "local_prompt_tokens": 8192
+    }
+  },
+  "n_jobs": 15,
+  "host": "della-l09g5",
+  "start_wall": 1795559977.2207677,
+  "start": "2026-11-24 17:39:37",
+  "versions": {
+    "sglang": "0.5.23",
+    "sglang-router": "0.3.2",
+    "nixl-cu13": "1.5.2",
+    "mooncake-transfer-engine": "0.3.14",
+    "transformers": "5.19.0",
+    "requests": "2.34.2"
+  },
+  "v1_models": "{\"object\":\"list\",\"data\":[{\"id\":\"pd-7ae557604adf67be50417f59c2c2f1\",\"object\":\"model\",\"owned_by\":\"local\"}]}",
+  "end": "2026-11-24 17:39:43",
+  "elapsed_s": 6.488
+}

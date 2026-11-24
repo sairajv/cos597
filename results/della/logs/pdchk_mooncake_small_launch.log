@@ -14,3 +14,9 @@ PD two-node configuration (pdchk_mooncake_small)
 [pdchk_mooncake_small 17:38:56] prefill healthy: http://172.28.6.5:30000/health
 [pdchk_mooncake_small 17:39:22] decode healthy: http://172.28.6.6:30001/health
 + nohup env HF_HOME=/scratch/gpfs/MPMILANO/sv4318/hf_cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 SGLANG_CACHE_DIR=/scratch/gpfs/MPMILANO/sv4318/dnf_cache/sglang FLASHINFER_WORKSPACE_BASE=/scratch/gpfs/MPMILANO/sv4318/dnf_cache/sglang TRITON_CACHE_DIR=/scratch/gpfs/MPMILANO/sv4318/dnf_cache/sglang/triton TORCHINDUCTOR_CACHE_DIR=/scratch/gpfs/MPMILANO/sv4318/dnf_cache/sglang/inductor CUDA_CACHE_PATH=/scratch/gpfs/MPMILANO/sv4318/dnf_cache/sglang/nv XDG_CACHE_HOME=/scratch/gpfs/MPMILANO/sv4318/dnf_cache/xdg TOKENIZERS_PARALLELISM=false PATH=/scratch/gpfs/MPMILANO/sv4318/venvs/sglang/bin:/home/sv4318/.vscode-server/cli/servers/Stable-8a14f0cc1b08d531eb83255ea3764ae22aa932b5/server/bin/remote-cli:/home/sv4318/.local/bin:/home/sv4318/bin:/usr/share/Modules/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/puppetlabs/bin:/opt/dell/srvadmin/sbin:/opt/dell/srvadmin/sbin:/opt/dell/srvadmin/sbin /scratch/gpfs/MPMILANO/sv4318/venvs/sglang/bin/python -m sglang_router.launch_router --pd-disaggregation --prefill http://172.28.6.5:30000 8998 --decode http://172.28.6.6:30001 --host 0.0.0.0 --port 8000 --policy round_robin --worker-startup-timeout-secs 900 --worker-startup-check-interval 5 --log-level info > /home/sv4318/cos597/results/della/logs/pdchk_mooncake_small_lb.log
+[pdchk_mooncake_small 17:39:32] lb healthy: http://della-l09g5:8000/health
+{"object":"list","data":[{"id":"pd-7ae557604adf67be50417f59c2c2f1","object":"model","owned_by":"local"}]}[pdchk_mooncake_small 17:39:32] stack up: LB http://della-l09g5:8000  prefill http://172.28.6.5:30000  decode http://172.28.6.6:30001
++ kill -TERM 698586 (prefill)
++ kill -TERM 698593 (decode)
++ kill -TERM 699241 (lb)
+[pdchk_mooncake_small 17:39:53] stop done
