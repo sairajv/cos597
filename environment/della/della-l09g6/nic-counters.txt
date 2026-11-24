@@ -1,0 +1,10 @@
+$ for p in /sys/class/infiniband/*/ports/*; do echo "== $p"; for c in port_xmit_data port_rcv_data port_xmit_packets port_rcv_packets port_xmit_wait port_rcv_errors; do [ -r $p/counters/$c ] && echo "$c $(cat $p/counters/$c)"; done; ls $p/hw_counters 2>/dev/null | tr "\n" " "; echo; done
+== /sys/class/infiniband/mlx5_0/ports/1
+port_xmit_data 2340828942647
+port_rcv_data 27777943132389
+port_xmit_packets 5175771784
+port_rcv_packets 28178739612
+port_xmit_wait 639365408
+port_rcv_errors 0
+duplicate_request implied_nak_seq_err lifespan local_ack_timeout_err out_of_buffer out_of_sequence packet_seq_err req_cqe_error req_cqe_flush_error req_remote_access_errors req_remote_invalid_request req_rnr_retries_exceeded req_transport_retries_exceeded resp_cqe_error resp_cqe_flush_error resp_local_length_error resp_remote_access_errors rnr_nak_retry_err roce_adp_retrans roce_adp_retrans_to roce_slow_restart roce_slow_restart_cnps roce_slow_restart_trans rx_atomic_requests rx_dct_connect rx_icrc_encapsulated rx_read_requests rx_write_requests 
+[exit 0]

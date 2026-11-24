@@ -92,10 +92,20 @@ def nic_delta(meta_a, meta_b):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--reps", type=int, default=1); ap.add_argument("--only", default=None)
-    ap.add_argument("--link_gbps", type=float, default=float(os.environ.get("DNF_XNODE_LINK_GBPS", "12.0")), help="measured uncontended cross-node GB/s for the paced baselines")
+    ap.add_argument("--link_gbps", type=float, default=float(os.environ.get("DNF_XNODE_LINK_GBPS", "0")), help="uncontended cross-node GB/s for the paced baselines; 0 = calibrate in-job with a 10 s continuous 1 GB run on the victim's GPU")
     ap.add_argument("--lead_s", type=float, default=20.0, help="seconds between srun launch and the common t0 (process start + NCCL init)")
     args = ap.parse_args()
     paths.results_root(write=True)
+    if args.link_gbps <= 0:
+        cdir = f"{ROOT}/raw_results/xnode_calib"; os.makedirs(cdir, exist_ok=True); cout = f"{cdir}/calib_1GB_cont"
+        if not os.path.exists(cout + "_meta.A.json"):
+            cfg = {"_duration_s": 10, "_label": "calibration: A continuous 1GB alone", "_env": BASE_ENV, "A": dict(B_cont(GB), src_gpu=GA, dst_gpu=GA)}
+            json.dump(cfg, open(cout + "_cfg.json", "w"), indent=1)
+            subprocess.run(["srun", "--nodes=2", "--ntasks=2", "--ntasks-per-node=1", "--export=ALL", "--kill-on-bad-exit=1", PY, XT, "--config", cout + "_cfg.json", "--out", cout, "--t0", str(time.time() + args.lead_s)], timeout=300)
+        import pandas as pd
+        d = pd.read_csv(cout + "_A.csv"); d = d[d["i"] > 0]
+        args.link_gbps = float(d["bytes"].sum() / (d["t_done"].max() - d["t_issue"].min()) / 1e9)
+        print(f"calibrated uncontended link rate: {args.link_gbps:.2f} GB/s over {len(d)} transfers (transports {json.load(open(cout + '_meta.A.json')).get('nccl_transports_seen')})", flush=True)
     runs = []
     for rep in range(args.reps): runs += build(rep, args.link_gbps)
     if args.only: runs = [r for r in runs if r[0] in args.only.split(",")]

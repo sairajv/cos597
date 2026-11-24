@@ -1,0 +1,35 @@
+$ for t in nvcc nsys nvbandwidth ucx_perftest ib_write_bw ib_read_bw ib_send_lat ibstat ibdev2netdev perfquery numactl; do printf "%s: " $t; which $t 2>/dev/null || echo MISSING; done; ls /usr/lib64/libibverbs* /usr/lib64/libmlx5* 2>&1 | head; ls -d /usr/local/cuda* 2>&1
+nvcc: MISSING
+nsys: /usr/local/bin/nsys
+nvbandwidth: MISSING
+ucx_perftest: /usr/bin/ucx_perftest
+ib_write_bw: MISSING
+ib_read_bw: MISSING
+ib_send_lat: MISSING
+ibstat: /usr/sbin/ibstat
+ibdev2netdev: /usr/sbin/ibdev2netdev
+perfquery: /usr/sbin/perfquery
+numactl: /usr/bin/numactl
+/usr/lib64/libibverbs.a
+/usr/lib64/libibverbs.so
+/usr/lib64/libibverbs.so.1
+/usr/lib64/libibverbs.so.1.16.63.0
+/usr/lib64/libmlx5.a
+/usr/lib64/libmlx5.so
+/usr/lib64/libmlx5.so.1
+/usr/lib64/libmlx5.so.1.27.63.0
+
+/usr/lib64/libibverbs:
+/usr/local/cuda
+/usr/local/cuda-11
+/usr/local/cuda-11.8
+/usr/local/cuda-12
+/usr/local/cuda-12.6
+/usr/local/cuda-12.8
+/usr/local/cuda-12.9
+/usr/local/cuda-13
+/usr/local/cuda-13.0
+/usr/local/cuda-13.1
+/usr/local/cuda-13.2
+/usr/local/cuda-13.3
+[exit 0]

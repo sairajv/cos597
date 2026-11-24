@@ -1,0 +1,62 @@
+$ module avail 2>&1 | grep -iE "cuda|nccl|anaconda|nsight|nvhpc|openmpi|ucx" | head -60
+cudatoolkit/11.8                                      
+cudatoolkit/12.6                                      
+cudatoolkit/12.8                                      
+cudatoolkit/12.9                                      
+cudatoolkit/13.0                                      
+cudatoolkit/13.1                                      
+cudatoolkit/13.2                                      
+cudatoolkit/13.3                                      
+fftw/aocc-5.0.0/openmpi-4.1.6/3.3.10                  
+fftw/gcc/openmpi-4.1.6/2.1.5                          
+fftw/gcc/openmpi-4.1.6/3.3.10                         
+fftw/nvhpc-25.5/2.1.5                                 
+fftw/nvhpc-25.5/3.3.10                                
+fftw/nvhpc-25.5/openmpi-4.1.8/2.1.5                   
+fftw/nvhpc-25.5/openmpi-4.1.8/3.3.10                  
+fftw/oneapi-2024.2/openmpi-4.1.6/2.1.5                
+fftw/oneapi-2024.2/openmpi-4.1.6/3.3.10               
+hdf5/aocc-5.0.0/openmpi-4.1.6/1.14.4                  
+hdf5/gcc/openmpi-4.1.6/1.14.4                         
+hdf5/oneapi-2024.2/openmpi-4.1.6/1.14.4               
+netcdf/aocc-5.0.0/hdf5-1.14.4/openmpi-4.1.6/4.9.2     
+netcdf/gcc/hdf5-1.14.4/openmpi-4.1.6/4.9.2            
+netcdf/oneapi-2024.2/hdf5-1.14.4/openmpi-4.1.6/4.9.2  
+openmpi/aocc-5.0.0/4.1.6                              
+openmpi/cuda-12.6/gcc/4.1.6                           
+openmpi/cuda-12.6/nvhpc-24.11/4.1.6                   
+openmpi/cuda-12.9/nvhpc-25.5/4.1.8                    
+openmpi/cuda-13.0/gcc/4.1.8                           
+openmpi/gcc/4.1.6                                     
+openmpi/gcc/4.1.8                                     
+openmpi/intel-classic-2023.2.3/4.1.6                  
+openmpi/nvhpc-24.11/4.1.6                             
+openmpi/nvhpc-25.5/4.1.8                              
+openmpi/oneapi-2024.2/4.1.6                           
+scotch/openmpi-4.1.6/7.0.6                            
+intel-dpct/2024.2                nvhpc-hpcx-2.20-cuda12/25.5  
+intel-dpl/2022.2.0               nvhpc-hpcx-cuda12/24.11      
+intel-dpl/2022.6                 nvhpc-hpcx-cuda12/25.5       
+intel-inspector/oneapi           nvhpc-hpcx/24.11             
+intel-ipp/2021.12                nvhpc-hpcx/25.5              
+intel-llvm/2024.2                nvhpc-nocompiler/24.11       
+intel-mkl/2023.2.0               nvhpc-nocompiler/25.5        
+intel-mkl/2024.2                 nvhpc/24.11                  
+intel-mpi/gcc/2021.13            nvhpc/25.5                   
+anaconda3/2018.12        IDL/9.1              matlab/R2018a             
+anaconda3/2019.3         julia/1.2.0          matlab/R2018b             
+anaconda3/2019.10        julia/1.3.0          matlab/R2019a             
+anaconda3/2020.2         julia/1.4.1          matlab/R2019b             
+anaconda3/2020.7         julia/1.5.0          matlab/R2020a             
+anaconda3/2020.11        julia/1.6.1          matlab/R2020b             
+anaconda3/2021.5         julia/1.6.7          matlab/R2021a             
+anaconda3/2021.11        julia/1.7.1          matlab/R2021b             
+anaconda3/2022.5         julia/1.7.3          matlab/R2022a             
+anaconda3/2022.10        julia/1.8.2          matlab/R2022b             
+anaconda3/2023.3         julia/1.9.1          matlab/R2023a             
+anaconda3/2023.9         julia/1.10.2         matlab/R2023b             
+anaconda3/2024.2         julia/1.10.5         matlab/R2024a             
+anaconda3/2024.6         julia/1.11.1         matlab/R2024b             
+anaconda3/2024.10        julia/1.11.3         matlab/R2025a             
+anaconda3/2025.6         julia/1.12.1         paraview/5.9.1            
+[exit 0]

@@ -1,0 +1,9 @@
+job_id,job_name,step,node,start,end,rc,note
+18306577,dnf-a-validate,topology,della-l09g5,2026-11-24 17:35:35,2026-11-24 17:35:45,0,"bash scripts/discover_topology.sh environment/della/della-l09g5"
+18306577,dnf-a-validate,topology,della-l09g6,2026-11-24 17:35:45,2026-11-24 17:35:54,0,"bash scripts/discover_topology.sh environment/della/della-l09g6"
+18306577,dnf-a-validate,ucx_host,della-l09g5,della-l09g6,2026-11-24 17:35:54,2026-11-24 17:35:54,1,"benchmarks/rdma/ucx_perf.sh host"
+18306577,dnf-a-validate,ucx_cuda,della-l09g5,della-l09g6,2026-11-24 17:35:54,2026-11-24 17:35:54,1,"benchmarks/rdma/ucx_perf.sh cuda"
+18306577,dnf-a-validate,nccl_xnode_auto,della-l09g5,della-l09g6,2026-11-24 17:35:54,2026-11-24 17:36:02,0,"benchmarks/xnode/nccl_xnode_check.py --gdr auto"
+18306577,dnf-a-validate,nccl_xnode_off,della-l09g5,della-l09g6,2026-11-24 17:36:02,2026-11-24 17:36:08,0,"benchmarks/xnode/nccl_xnode_check.py --gdr off"
+18306577,dnf-a-validate,smoke,della-l09g5,2026-11-24 17:36:09,2026-11-24 17:36:23,0,"/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python benchmarks/common/tenants.py --config configs/smoke_cfg.json --out /home/sv4318/cos597/results/della/raw_results/smoke"
+18306577,dnf-a-validate,rq1_baseline,della-l09g5,2026-11-24 17:36:23,2026-11-24 17:36:54,0,"bash -c /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python benchmarks/cuda_p2p/rq1_baseline.py --rounds 40 2>&1 | tee /home/sv4318/cos597/results/della/logs/rq1_baseline.log | tail -45"

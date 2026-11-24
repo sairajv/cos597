@@ -17,7 +17,8 @@ CSV=${OUT}_${MEM}.csv
 export UCX_PROTO_INFO=y UCX_PROTO_ENABLE=y UCX_LOG_LEVEL=${UCX_LOG_LEVEL:-warn}
 [ -n "${DNF_UCX_TLS:-}" ] && export UCX_TLS=$DNF_UCX_TLS
 run_pair() {  # run_pair <test> <size> <iters> <tag>
-  local test=$1 size=$2 iters=$3 tag=$4 log=${OUT}_${tag}_${MEM}.log
+  local test=$1 size=$2 iters=$3 tag=$4
+  local log=${OUT}_${tag}_${MEM}.log
   local common=(-t "$test" -s "$size" -n "$iters" -w 5 -m "$MEM,$MEM" -p "$PORT")
   echo "### $(date +%H:%M:%S) $test size=$size iters=$iters mem=$MEM server=$SERVER client=$CLIENT port=$PORT" | tee -a "$log"
   srun --overlap -N1 -n1 -w "$SERVER" --export=ALL ucx_perftest "${common[@]}" >> "$log" 2>&1 &

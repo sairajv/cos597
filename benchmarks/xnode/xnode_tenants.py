@@ -143,7 +143,7 @@ def main():
     transports = set()
     for lf in glob.glob(args.out + "_nccl.*.log"):
         for line in open(lf, errors="ignore"):
-            m = re.search(r"-> \d+\[\d+\] via (\S+)", line)
+            m = re.search(r"-> \d+\[\d+\] (?:\[\w+\] )?via (\S+)", line)
             if m: transports.add(m.group(1))
     meta = {"label": label, "role": role, "host": host, "master": master, "config": cfg, "env": env, "t0": t0, "duration_s": duration, "wall_start": wall0, "wall_end": time.time(),
             "results": res, "exit_codes": [p.exitcode for p in procs], "nccl_transports_seen": sorted(transports), "nic_counters_before": cnt0, "nic_counters_after": nic_counters(),

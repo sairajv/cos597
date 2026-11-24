@@ -1,0 +1,63 @@
+{
+ "rank": 1,
+ "host": "della-l09g6",
+ "world": 2,
+ "master": "della-l09g5",
+ "gdr_arg": "auto",
+ "env": {
+  "CUDA_VISIBLE_DEVICES": "0,1",
+  "SLURM_JOB_ID": "18306577",
+  "SLURM_JOB_NODELIST": "della-l09g[5-6]",
+  "NCCL_DEBUG": "INFO",
+  "NCCL_DEBUG_FILE": "/home/sv4318/cos597/results/della/raw_results/a5_nccl_xnode/xnode_gdr_auto_nccl.%h.%p.log",
+  "NCCL_IB_HCA": "mlx5_0"
+ },
+ "torch": "2.8.0+cu128",
+ "nccl": "2.27.3",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "integrity_ok": true,
+ "nccl_transports_seen": [],
+ "net_lines": [
+  "della-l09g5:698099:698121 [0] NCCL INFO NET/IB : Using [0]mlx5_0:1/IB [RO]; OOB ib0:172.28.6.5<0>",
+  "della-l09g6:2423779:2424572 [0] NCCL INFO NET/IB : Using [0]mlx5_0:1/IB [RO]; OOB ib0:172.28.6.6<0>"
+ ],
+ "summary": {
+  "64KB": {
+   "median_ms": 0.0879,
+   "min_ms": 0.0853,
+   "max_ms": 0.2853,
+   "gbps_med": 0.7455745164960181
+  },
+  "1MB": {
+   "median_ms": 0.28585,
+   "min_ms": 0.2616,
+   "max_ms": 0.3496,
+   "gbps_med": 3.6682735700542244
+  },
+  "16MB": {
+   "median_ms": 3.1092500000000003,
+   "min_ms": 2.9585,
+   "max_ms": 3.4139,
+   "gbps_med": 5.395904478572002
+  },
+  "64MB": {
+   "median_ms": 12.15005,
+   "min_ms": 12.0343,
+   "max_ms": 12.5208,
+   "gbps_med": 5.523340562384517
+  },
+  "256MB": {
+   "median_ms": 48.76745,
+   "min_ms": 48.1358,
+   "max_ms": 60.5369,
+   "gbps_med": 5.504398035985068
+  },
+  "1GB": {
+   "median_ms": 194.01925,
+   "min_ms": 192.4475,
+   "max_ms": 198.9643,
+   "gbps_med": 5.53420252887278
+  }
+ },
+ "time": "2026-11-24 17:36:01"
+}

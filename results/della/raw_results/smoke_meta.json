@@ -1,0 +1,36 @@
+{
+ "label": "smoke",
+ "config": {
+  "A": {
+   "kind": "comm",
+   "pattern": "arrivals",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "period_s": 0.1,
+   "n": 40,
+   "warm_s": 0.5
+  },
+  "B": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 4294967296,
+   "chunk": 0,
+   "streams": 1
+  }
+ },
+ "duration_s": 6,
+ "wall_start": 1795559769.129352,
+ "wall_end": 1795559782.9903896,
+ "rows": {
+  "A": 40,
+  "B": 129
+ },
+ "exit_codes": [
+  0,
+  0
+ ],
+ "env": null
+}

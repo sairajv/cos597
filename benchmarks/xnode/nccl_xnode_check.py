@@ -55,9 +55,9 @@ time.sleep(1)
 transports, netlines = set(), set()
 for lf in glob.glob(f"{args.out}_nccl.*.log"):
     for line in open(lf, errors="ignore"):
-        m = re.search(r"-> \d+\[\d+\] via (\S+)", line)
+        m = re.search(r"-> \d+\[\d+\] (?:\[\w+\] )?via (\S+)", line)
         if m: transports.add(m.group(1))
-        if "NET/IB" in line and ("Using" in line or "GDR" in line.upper()): netlines.add(line.strip()[-160:])
+        if ("NET/IB" in line and ("Using" in line or "GDR" in line.upper())) or "Connected all rings" in line: netlines.add(line.strip()[-160:])
 import collections, statistics
 g = collections.defaultdict(list)
 for r_ in rows: g[r_["size_name"]].append(r_["host_ms"])
