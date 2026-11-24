@@ -63,7 +63,10 @@ if "alone" not in frames:
 alone = frames["alone"].set_index(["tenant", "idx"])
 viol, req_rows, md = [], [], []
 for cond, df in frames.items():
-    N = int(df["n_competitors"].iloc[0]) + 1 if "n_competitors" in df else (1 if cond == "alone" else 2)
+    # N = 1 + number of competing TENANTS on the path: the synthetic competitor (nic1/nic4, one tenant with 1 or 4 flows)
+    # and tenant B each count once; alone/alone2 have N = 1.  Override with DNF_PD_N_JSON='{"cond": N, ...}'.
+    NMAP = json.loads(os.environ.get("DNF_PD_N_JSON", "{}"))
+    N = int(NMAP.get(cond, 1 if cond.startswith("alone") else 2))
     for _, r in df.iterrows():
         key = (r["tenant"], r["idx"])
         if key not in alone.index: continue

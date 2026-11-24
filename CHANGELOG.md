@@ -2,6 +2,46 @@
 
 Newest first. Record every change of substance: new experiments, changed code, corrected claims.
 
+## 2026-11-24 — Della phase started (branch `della`; login node della9)
+
+**Environment and access** (details: `configs/sites/della.env`, `slurm/README.md`)
+* Slurm: account `mpmilano`; QOS gpu-test/gpu-short/gpu-medium/gpu-long; public A100-80GB nodes `della-l0[1-5]g*`
+  (4 GPUs, Icelake, feature `gpu80`), A100-40GB `della-i14g*` (2 GPUs). An explicit `--partition=gpu` is rejected by
+  the cluster; the gres request routes the job. PLI/AI-Lab partitions not used.
+* Storage: no personal scratch; group fileset `/scratch/gpfs/MPMILANO` (1 TiB, 4.3 GiB used), writable. Venvs,
+  caches, models and job output under `/scratch/gpfs/MPMILANO/sv4318/`.
+* Environments built on the login node: `dnf-analysis` (numpy/pandas/matplotlib, as Adroit), `dnf-bench`
+  (torch 2.8.0+cu128, NCCL 2.27.3, as Adroit), `sglang` (sglang 0.5.23 — still the latest release —, torch 2.14.1+cu130,
+  sglang-router 0.3.2, nixl 1.5.2, mooncake-transfer-engine 0.3.14, ninja; Python 3.12 from anaconda3/2024.6).
+  Models: Qwen2.5-0.5B-Instruct (revision as on Adroit) and Qwen3-8B (144 KiB of KV per token, fp16).
+* `scripts/check_repo.sh` on Della: CHECK PASSED (64 Python / 21 shell files, 239 configs, 24 tables and 12 figures
+  byte-identical, 1,390 result files, 0 broken links).
+* Login-node facts: one ConnectX-6 `mlx5_0` (HDR100, InfiniBand), UCX 1.21 with cuda/gdrcopy/mlx5 support, gdrcopy
+  kernel module package installed; `ib_write_bw`/perftest and `pyverbs` absent; `ucx_perftest` and `nsys` present.
+* `git push` to GitHub fails from Della (HTTPS clone, no stored credentials, no registered SSH key): commits are local.
+
+**Added**
+* `slurm/`: `common.sh` (site env, node list, per-step manifest `results/della/processed_results/slurm_manifest.csv`),
+  `a_validate.sbatch` (Phase A on two nodes), `a6_samenode.sbatch` (same-node reproduction), `b_xnode.sbatch`
+  (cross-node sweep), `d_sglang_check.sbatch` (two-node SGLang transport check), `d_fairness.sbatch` (per-token
+  fairness conditions).
+* `benchmarks/xnode/`: `nccl_xnode_check.py` (cross-node NCCL transport line and bandwidth), `xnode_tenants.py`
+  (two-node multi-tenant harness: one NCCL communicator per flow, k flows per tenant, arrivals/continuous/burst,
+  chunking, software pacing for a *measured* fair-share baseline, NIC counters), `run_xnode_sweep.py` (blocks b1–b6).
+* `benchmarks/rdma/ucx_perf.sh`: host- and GPU-memory RDMA bandwidth/latency between nodes with `ucx_perftest`.
+* `serving/sglang/pd_launch_xnode.sh` (prefill and decode on different nodes; mooncake / mooncake_tcp / nixl;
+  `--enable-request-time-stats-logging` for the per-request prefill / KV-transfer / decode split),
+  `serving/sglang/tenant_trace_client.py` (deterministic multi-tenant request traces with per-token timestamps and
+  the server rid for joining).
+* `analysis/xnode_analysis.py` (three-baseline comparison: uncontended, measured paced fair share, model N×alone),
+  `analysis/pd_fairness.py` (FairInference-style per-token violation rates for several delta), `analysis/della_phase_a.py`.
+* Related work: Nuska (arXiv 2603.17456v2) read in full; note rewritten; POSITIONING, ledger (+4 rows, −1 abstract-only
+  row), sources, README, RESEARCH_PLAN, AGENTS updated. Conclusion: deadline-/slack-aware and stage-aware KV transfer
+  scheduling is taken; the isolation objective, its measurement and composition are not.
+
+**Jobs submitted** (see `slurm_manifest.csv` and `EXPERIMENT_STATUS.md` for outcomes): 18306577 Phase A validation;
+18307355 same-node A6 and 18307356 SGLang two-node check, both chained after it.
+
 ## 2026-11-24 — Repository organised for handoff (no new GPU experiments)
 
 **Added**
