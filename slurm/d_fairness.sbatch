@@ -26,7 +26,7 @@ HCA=$(grep -h -oE 'mlx5_[0-9]+' "environment/della/$N0/rdma-link.txt" 2>/dev/nul
 export DNF_IB_HCA=${DNF_IB_HCA_OVERRIDE:-${HCA:-$DNF_IB_HCA}}
 MODEL=$RQ10_MODEL; [ "${DNF_PD_MODEL:-small}" = 8b ] && MODEL=$RQ10_MODEL_8B
 OUT=$ROOT/raw_results/pd_fair${DNF_PD_SUFFIX:-}; mkdir -p "$OUT"
-export PD_PREFILL_NODE=$N0 PD_DECODE_NODE=$N1 PD_PREFILL_GPU=0 PD_DECODE_GPU=0 PD_IB_DEVICE=$DNF_IB_HCA PD_BACKEND=${DNF_PD_BACKEND:-mooncake} PD_TAG=pdfair PD_MODEL=$MODEL
+export PD_PREFILL_NODE=$N0 PD_DECODE_NODE=$N1 PD_PREFILL_GPU=0 PD_DECODE_GPU=0 PD_IB_DEVICE=$DNF_IB_HCA PD_BACKEND=${DNF_PD_BACKEND:-mooncake} PD_TAG=pdfair_${DNF_PD_BACKEND:-mooncake}${DNF_PD_SUFFIX:-} PD_MODEL=$MODEL
 export PD_EXTRA_ARGS=${PD_EXTRA_ARGS:---mem-fraction-static 0.7 --attention-backend triton --sampling-backend pytorch}
 SG=serving/sglang; SPY=$DNF_SGLANG_PYTHON
 # --- traces. A: well-behaved, Poisson 1 req/s, prompts 512/2048/8192 tokens cycled, 48 output tokens, 90 s.
@@ -41,11 +41,11 @@ manifest pd_launch "$N0,$N1" "$t0" 0 "backend=$PD_BACKEND model=$MODEL"
 { echo "backend=$PD_BACKEND ib_device=$PD_IB_DEVICE model=$MODEL"; echo "prefill $N0 GPU $PD_PREFILL_GPU; decode $N1 GPU $PD_DECODE_GPU"; for n in "${NODES[@]}"; do echo "== $n topo"; on_node "$n" nvidia-smi topo -m | head -5; on_node "$n" bash -c 'echo nvidia_peermem=$(lsmod | grep -c nvidia_peermem); grep -h -oE "mlx5_[0-9]+ .*" /dev/null; for d in /sys/bus/pci/devices/*; do v=$(cat $d/vendor); [ "$v" = 0x10de -o "$v" = 0x15b3 ] && echo "$(basename $d) vendor=$v numa=$(cat $d/numa_node)"; done'; done; env | grep -E '^(MC_|MOONCAKE|UCX_|NCCL_|SGLANG_|PD_)' | sort; } > "$OUT/path_record.txt" 2>&1
 # warm-up: every prompt length once
 "$SPY" $SG/tenant_trace_client.py --url "$LB_URL" --tokenizer "$MODEL" --tag warm --tenants '[{"name":"A","period_s":2,"duration_s":9,"prompt_tokens":[512,2048,8192,16384],"max_tokens":8,"seed":1}]' --out "$OUT/warm.csv" 2>&1 | tail -3
-mark_logs() { for s in prefill decode; do wc -l < "$ROOT/logs/pdfair_$s.log" > "$OUT/.mark_$s"; done; }
+mark_logs() { for s in prefill decode; do wc -l < "$ROOT/logs/${PD_TAG}_$s.log" > "$OUT/.mark_$s"; done; }
 nic_counters() {  # nic_counters <name> <before|after>: port counters of both nodes (bytes on the wire = 4 x port_*_data)
   for n in "${NODES[@]}"; do on_node "$n" bash -c 'for p in /sys/class/infiniband/*/ports/*; do echo "'"$n"' $(basename $(dirname $(dirname $p))) xmit_data=$(cat $p/counters/port_xmit_data) rcv_data=$(cat $p/counters/port_rcv_data) xmit_pkts=$(cat $p/counters/port_xmit_packets) rcv_pkts=$(cat $p/counters/port_rcv_packets) xmit_wait=$(cat $p/counters/port_xmit_wait 2>/dev/null)"; done'; done > "$OUT/nic_$1_$2.txt"
 }
-save_logs() { for s in prefill decode; do tail -n +$(( $(cat "$OUT/.mark_$s") + 1 )) "$ROOT/logs/pdfair_$s.log" > "$OUT/$1_$s.log"; done; }
+save_logs() { for s in prefill decode; do tail -n +$(( $(cat "$OUT/.mark_$s") + 1 )) "$ROOT/logs/${PD_TAG}_$s.log" > "$OUT/$1_$s.log"; done; }
 run_cond() {  # run_cond <name> <tenants_json> [bg_cfg_json]
   local name=$1 spec=$2 bg=${3:-}; local bpid=""
   banner "condition $name"; mark_logs; nic_counters "$name" before
@@ -72,5 +72,5 @@ run_cond nic4    "[$A_SPEC]" "$BG4"
 run_cond tenantB "[$A_SPEC,$B_SPEC]"
 run_cond alone2  "[$A_SPEC]"
 bash $SG/pd_launch_xnode.sh stop 2>&1 | tail -3
-cp "$ROOT/logs/pdfair_launch_meta.json" "$OUT/" 2>/dev/null
+cp "$ROOT/logs/${PD_TAG}_launch_meta.json" "$OUT/" 2>/dev/null
 log "d_fairness done"
