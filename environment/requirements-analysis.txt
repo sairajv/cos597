@@ -1,0 +1,4 @@
+# Analysis only (no GPU, no PyTorch): enough for scripts/check_repo.sh and analysis/make_all.sh
+numpy==2.0.2
+pandas==2.3.3
+matplotlib==3.9.4

@@ -1,0 +1,36 @@
+experiment,victim_transfer,competitor,tenants_N,alone_median_ms,measured_median_ms,measured_p99_ms,slowdown_vs_uncontended,fair_share_fct_ms,excess_over_fair_share_ms,ratio_to_fair_share,p99_ratio_to_fair_share,source_table
+RQ2,64MB,"1 process, 1 stream, continuous 4 GB flows",2,2.978,5.595,6.104,1.88,5.956,-0.361,0.94,1.02,rq2_summary.csv
+RQ2,256MB,"1 process, 1 stream, continuous 4 GB flows",2,11.851,23.952,24.511,2.02,23.701,0.25,1.01,1.03,rq2_summary.csv
+RQ2,1GB,"1 process, 1 stream, continuous 4 GB flows",2,47.405,94.32,94.933,1.99,94.809,-0.49,0.99,1.0,rq2_summary.csv
+RQ3,256MB (continuous flows),1 tenant exposing 1 processes x 1 stream,2,11.846,23.673,23.745,2.0,23.693,-0.02,1.0,1.0,rq3_summary.csv
+RQ3,256MB (continuous flows),1 tenant exposing 2 processes x 1 stream,2,11.846,35.525,35.614,3.0,23.693,11.832,1.5,1.5,rq3_summary.csv
+RQ3,256MB (continuous flows),1 tenant exposing 4 processes x 1 stream,2,11.846,59.232,59.291,5.0,23.693,35.539,2.5,2.5,rq3_summary.csv
+RQ3,256MB (continuous flows),1 tenant exposing 8 processes x 1 stream,2,11.846,106.615,106.674,9.0,23.693,82.922,4.5,4.5,rq3_summary.csv
+RQ3,256MB (continuous flows),1 tenant exposing 1 CUDA streams in 1 process,2,11.846,23.672,23.734,2.0,23.693,-0.021,1.0,1.0,rq3_summary.csv
+RQ3,256MB (continuous flows),1 tenant exposing 2 CUDA streams in 1 process,2,11.846,23.943,24.562,2.02,23.693,0.25,1.01,1.04,rq3_summary.csv
+RQ3,256MB (continuous flows),1 tenant exposing 4 CUDA streams in 1 process,2,11.846,24.515,24.564,2.07,23.693,0.822,1.03,1.04,rq3_summary.csv
+RQ3,256MB (continuous flows),1 tenant exposing 8 CUDA streams in 1 process,2,11.846,24.516,24.567,2.07,23.693,0.823,1.03,1.04,rq3_summary.csv
+falsification A,256MB,"1 tenant = 4 processes x 4 streams, 1 GB flows",2,11.851,60.664,62.556,5.12,23.701,36.963,2.56,2.64,rq9_exceedance.csv
+falsification A,1GB,"1 tenant = 4 processes x 4 streams, 1 GB flows",2,47.405,234.995,237.381,4.96,94.809,140.186,2.48,2.5,rq9_exceedance.csv
+extra,4GB,"1 process, continuous 4 GB flows",2,189.448,378.624,379.34,2.0,378.895,-0.271,1.0,1.0,extra_summary.csv
+extra,4GB,"1 process, 8 streams",2,189.448,378.481,379.107,2.0,378.895,-0.414,1.0,1.0,extra_summary.csv
+extra,4GB,1 tenant = 4 processes x 4 streams,2,189.448,945.657,946.504,4.99,378.895,566.761,2.5,2.5,extra_summary.csv
+RQ4b,256MB,"same engine, same stream, 8 GB bulk",2,11.85,312.842,371.184,26.4,23.701,289.141,13.2,15.66,rq4b_queue_summary.csv (p99 column = max of 20)
+RQ4b,256MB,"same engine, 8 GB in 1GB chunks, priority at chunk boundary",2,11.85,34.337,56.675,2.9,23.701,10.636,1.45,2.39,rq4b_queue_summary.csv (p99 column = max of 20)
+RQ4b,256MB,"same engine, 8 GB in 64MB chunks, priority at chunk boundary",2,11.85,13.164,14.73,1.11,23.701,-10.537,0.56,0.62,rq4b_queue_summary.csv (p99 column = max of 20)
+RQ4b,256MB,"same engine, 8 GB in 16MB chunks, priority at chunk boundary",2,11.85,12.119,12.567,1.02,23.701,-11.581,0.51,0.53,rq4b_queue_summary.csv (p99 column = max of 20)
+RQ4b,256MB,"same engine, second stream, 8 GB bulk",2,11.85,267.968,356.477,22.61,23.701,244.267,11.31,15.04,rq4b_queue_summary.csv (p99 column = max of 20)
+RQ4b,64MB,"same engine, same stream, 8 GB bulk",2,2.976,303.972,362.333,102.15,5.952,298.02,51.07,60.88,rq4b_queue_summary.csv (p99 column = max of 20)
+RQ4b,64MB,"same engine, 8 GB in 1GB chunks, priority at chunk boundary",2,2.976,25.469,47.727,8.56,5.952,19.517,4.28,8.02,rq4b_queue_summary.csv (p99 column = max of 20)
+RQ4b,64MB,"same engine, 8 GB in 64MB chunks, priority at chunk boundary",2,2.976,4.282,5.858,1.44,5.952,-1.67,0.72,0.98,rq4b_queue_summary.csv (p99 column = max of 20)
+RQ4b,64MB,"same engine, 8 GB in 16MB chunks, priority at chunk boundary",2,2.976,3.272,3.713,1.1,5.952,-2.68,0.55,0.62,rq4b_queue_summary.csv (p99 column = max of 20)
+RQ4b,64MB,"same engine, second stream, 8 GB bulk",2,2.976,259.092,347.611,87.07,5.952,253.141,43.53,58.41,rq4b_queue_summary.csv (p99 column = max of 20)
+phase 2 NCCL p2p,256MB,1 competing NCCL tenant,2,13.376,127.799,345.195,9.55,26.752,101.047,4.78,12.9,phase2_nccl_summary.csv
+phase 2 NCCL p2p,256MB,4 competing NCCL tenants,5,13.376,45.139,1450.45,3.37,66.881,-21.742,0.67,21.69,phase2_nccl_summary.csv
+phase 2 NCCL p2p,1GB,1 competing NCCL tenant,2,53.341,241.65,650.284,4.53,106.681,134.968,2.27,6.1,phase2_nccl_summary.csv
+phase 2 NCCL shm,256MB,1 competing NCCL tenant,2,12.186,159.409,296.764,13.08,24.372,135.037,6.54,12.18,phase2_nccl_summary.csv
+phase 2 NCCL shm,256MB,4 competing NCCL tenants,5,12.186,12.635,1450.649,1.04,60.931,-48.295,0.21,23.81,phase2_nccl_summary.csv
+phase 2 NCCL shm,1GB,1 competing NCCL tenant,2,48.63,290.262,1147.159,5.97,97.26,193.002,2.98,11.79,phase2_nccl_summary.csv
+phase 2 NCCL ib,256MB,1 competing NCCL tenant,2,13.475,141.463,287.021,10.5,26.95,114.513,5.25,10.65,phase2_nccl_summary.csv
+phase 2 NCCL ib,256MB,4 competing NCCL tenants,5,13.475,638.888,1061.068,47.41,67.375,571.513,9.48,15.75,phase2_nccl_summary.csv
+phase 2 NCCL ib,1GB,1 competing NCCL tenant,2,51.489,241.863,781.985,4.7,102.979,138.884,2.35,7.59,phase2_nccl_summary.csv

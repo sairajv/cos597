@@ -1,0 +1,7 @@
+# Benchmark + analysis environment as used on Adroit (Python 3.9.25).  Full freeze: adroit/pip_freeze_latagg.txt
+# PyTorch must match the node's CUDA driver; the Adroit build was the cu128 wheel:
+#   pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+torch==2.8.0
+numpy==2.0.2
+pandas==2.3.3
+matplotlib==3.9.4

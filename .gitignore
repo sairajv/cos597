@@ -1,0 +1,39 @@
+# Python / build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+# virtual environments and package caches (document versions in environment/, never commit the env itself)
+venv/
+.venv/
+venvs/
+pip_cache/
+.cache/
+# model weights and Hugging Face caches
+hf_cache/
+*.safetensors
+*.bin
+*.gguf
+*.pt
+*.pth
+# third-party sources and builds (recorded by commit in environment/adroit/README.md)
+third_party/
+# downloaded papers (related_work/ holds notes and links only)
+related_work/**/*.pdf
+# editor / OS noise
+.vscode/
+.idea/
+*.swp
+.DS_Store
+# temporary outputs of scripts/check_repo.sh and ad-hoc analysis
+dnf_check.*/
+tmp/
+scratch/
+# node-local or secret material that must never be committed
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+.env
+.netrc
