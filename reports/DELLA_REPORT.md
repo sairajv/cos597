@@ -55,10 +55,26 @@ does not allow GPUDirect when GPU (NUMA 1) and NIC (NUMA 0) are on different soc
 (`NCCL_NET_GDR_LEVEL=SYS`, job 18311948) and the UCX host/GPU-memory measurements (the first attempt failed on a
 script bug, fixed).
 
-### 2.4 SGLang prefill and decode on separate nodes over Mooncake RDMA (job 18307356, *in progress*)
-The stack (prefill della-l09g5 GPU0 → decode della-l09g6 GPU0, sglang-router on the batch host, Mooncake with
-`--disaggregation-ib-device mlx5_0`) came up; the decode log shows `rdma_endpoint.cpp: Received RDMA ready ACK` and
-the first 512-token request transferred 6.00 MB of KV. Transport evidence and the NIXL run: pending.
+### 2.4 SGLang prefill and decode on separate nodes: both engines use the HCA (measured, job 18307356)
+Stack: prefill della-l09g5 GPU0 → decode della-l09g6 GPU0, sglang-router on the batch host, Qwen2.5-0.5B-Instruct,
+`--enable-request-time-stats-logging`; probe of 4 requests at 512/2048/8192 prompt tokens, `max_tokens=32`
+([raw](../results/della/raw_results/pd_check/)).
+
+| Backend | Evidence of the path | TTFT 512 / 2048 / 8192 tokens | ITL p50 |
+|---|---|---|---|
+| Mooncake (`--disaggregation-ib-device mlx5_0`) | `Using RDMA transport`, `RDMA device: mlx5_0`, `registered 58 buffers` (GPU memory registered directly), decode `Received RDMA ready ACK` | 24.4 / 27.1 / 38.7 ms | 1.6–2.7 ms |
+| NIXL (UCX, `UCX_NET_DEVICES=mlx5_0:1`) | UCX protocol tables: `rc_mlx5/mlx5_0:1`, "remote memory write by ucp_put* **from host memory** to cuda/dev" and "to host" — the sender side is host-staged | 25.0 / 25.7 / 37.1 ms | 1.7–2.7 ms |
+
+Both run over real InfiniBand queue pairs (no TCP fallback, unlike Adroit). *Caveats found by this probe and fixed
+before the fairness runs*: (1) the probe prompts were identical per length, so the prefill's radix cache served them
+(`cached_input_len = input_len − 1`) and prefill compute was ~0 — the 21–22 ms the server reports from forward
+entry to completion for 8192 tokens (96 MB of KV) is therefore essentially the transfer: **about 4.5 GB/s** on both
+engines, a third of the 12.5 GB/s link; (2) the engines' own `transfer_speed` metric is not comparable between them
+(76 GB/s Mooncake vs 4.6 GB/s NIXL for the same 96 MB) and is not used; the per-request split is taken from the
+prefill server's `forward_entry_time` / `prefill_finished_time` / `request_finished_ts` instead. *Proposed
+explanation* for the 4.5 GB/s: the GPU-to-NIC path crosses the socket interconnect (GPU NUMA 1, NIC NUMA 0) and the
+KV is written as many page-sized descriptors (page size 1). *Pending*: forced-GDR NCCL and UCX GPU-memory
+bandwidth (job 18311948) to separate the two.
 
 ## 3. Cross-node contention (Phase B) — *pending* (job 18311970)
 ## 4. Same-node reproduction (Phase A6) — *pending* (job 18307355)

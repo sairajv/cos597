@@ -37,12 +37,28 @@ def parse_server_log(path):
         rows.append(r)
     return pd.DataFrame(rows)
 
+FIN = re.compile(r"Finish: obj=GenerateReqInput\(rid='(?P<rid>[^']+)'.*?'forward_entry_time': (?P<fe>[0-9.]+).*?'prefill_finished_time': (?P<pf>[0-9.]+).*?'request_finished_ts': (?P<rf>[0-9.]+)")
+def parse_prefill_finish(path):
+    """prefill server 'Finish' lines: per rid, compute = prefill_finished - forward_entry, transfer = request_finished - prefill_finished
+    (the prefill request finishes when the KV transfer has completed, prefill.py)."""
+    rows = []
+    for line in open(path, errors="ignore"):
+        m = FIN.search(line)
+        if m: rows.append(dict(rid=m["rid"], p_compute_ms=(float(m["pf"]) - float(m["fe"])) * 1e3, p_transfer_ms=(float(m["rf"]) - float(m["pf"])) * 1e3))
+    return pd.DataFrame(rows)
+
 def load_condition(cond):
     c = f"{D}/{cond}.csv"
     if not os.path.exists(c): return None
     df = pd.read_csv(c); df["cond"] = cond
     df = df[df["http_status"] == 200].copy()
     df["tokens"] = df["token_times_ms_json"].apply(lambda s: json.loads(s) if isinstance(s, str) else [])
+    lg = f"{D}/{cond}_prefill.log"
+    if os.path.exists(lg):
+        F = parse_prefill_finish(lg)
+        if len(F):
+            F = F.drop_duplicates("rid", keep="last").set_index("rid")
+            df["p_compute_ms"] = df["rid"].map(F["p_compute_ms"]); df["p_transfer_ms"] = df["rid"].map(F["p_transfer_ms"])
     for side in ("prefill", "decode"):
         lg = f"{D}/{cond}_{side}.log"
         if os.path.exists(lg):
@@ -73,13 +89,14 @@ for cond, df in frames.items():
         a = alone.loc[key]
         ta = a["tokens"]; tm = r["tokens"]
         if not ta or not tm: continue
-        transfer_alone = a.get("d_transfer_duration", np.nan)
+        transfer_alone = a.get("p_transfer_ms", np.nan)
+        if pd.isna(transfer_alone): transfer_alone = a.get("d_transfer_duration", np.nan)   # fallback: decode-side window (includes prefill compute)
         extra = (N - 1) * transfer_alone if pd.notna(transfer_alone) else np.nan
         n = min(len(ta), len(tm))
         iso = np.array(ta[:n]) + (extra if pd.notna(extra) else 0.0)
         mt = np.array(tm[:n]); d = mt - iso
         req_rows.append({"cond": cond, "tenant": r["tenant"], "idx": r["idx"], "prompt_tokens": r["prompt_tokens"], "N": N, "ttft_ms": r["ttft_ms"], "ttft_alone_ms": a["ttft_ms"], "ttft_slowdown": r["ttft_ms"] / a["ttft_ms"] if a["ttft_ms"] else np.nan,
-                         "transfer_ms": r.get("d_transfer_duration", np.nan), "transfer_alone_ms": transfer_alone, "p_forward_ms": r.get("p_forward_duration", np.nan), "p_queue_ms": r.get("p_queue_duration", np.nan), "d_queue_ms": r.get("d_queue_duration", np.nan), "d_forward_ms": r.get("d_forward_duration", np.nan),
+                         "transfer_ms": r.get("p_transfer_ms", r.get("d_transfer_duration", np.nan)), "transfer_alone_ms": transfer_alone, "p_compute_ms": r.get("p_compute_ms", np.nan), "d_transfer_window_ms": r.get("d_transfer_duration", np.nan), "p_forward_ms": r.get("p_forward_duration", np.nan), "p_queue_ms": r.get("p_queue_duration", np.nan), "d_queue_ms": r.get("d_queue_duration", np.nan), "d_forward_ms": r.get("d_forward_duration", np.nan),
                          "extra_fairshare_ms": extra, "delta0_first_ms": d[0], "delta_later_max_ms": d[1:].max() if n > 1 else np.nan, "delta_later_med_ms": float(np.median(d[1:])) if n > 1 else np.nan, "n_tokens": n, "late_ms": r["late_ms"]})
         for delta in DELTAS:
             viol.append({"cond": cond, "tenant": r["tenant"], "prompt_tokens": r["prompt_tokens"], "delta_ms": delta, "first_violated": int(d[0] > delta), "later_violated": int((d[1:] > delta).sum()), "later_n": n - 1, "first_violated_vs_alone": int((mt[0] - ta[0]) > delta)})
@@ -91,7 +108,7 @@ if len(V):
     md.append("# Per-token delta-fairness (FairInference-style) in the two-node SGLang deployment\n")
     md.append("Baseline T^ISO_k = T^alone_k + (N-1) x transfer_alone (analytical fair share of the transfer path; GPU stages at uncontended values). 'vs uncontended' uses T^alone_k directly.\n")
     md.append(G.to_string(index=False)); md.append("")
-    T = R.groupby(["cond", "tenant", "prompt_tokens"]).agg(n=("ttft_ms", "size"), ttft_med=("ttft_ms", "median"), ttft_p99=("ttft_ms", lambda s: q(s, 99)), ttft_alone_med=("ttft_alone_ms", "median"), slowdown_med=("ttft_slowdown", "median"), transfer_med=("transfer_ms", "median"), transfer_alone_med=("transfer_alone_ms", "median"), p_forward_med=("p_forward_ms", "median"), d_queue_med=("d_queue_ms", "median"), extra_fair_med=("extra_fairshare_ms", "median"), delta0_med=("delta0_first_ms", "median"), delta0_p99=("delta0_first_ms", lambda s: q(s, 99)), later_max_med=("delta_later_max_ms", "median")).reset_index()
+    T = R.groupby(["cond", "tenant", "prompt_tokens"]).agg(n=("ttft_ms", "size"), ttft_med=("ttft_ms", "median"), ttft_p99=("ttft_ms", lambda s: q(s, 99)), ttft_alone_med=("ttft_alone_ms", "median"), slowdown_med=("ttft_slowdown", "median"), transfer_med=("transfer_ms", "median"), transfer_alone_med=("transfer_alone_ms", "median"), p_compute_med=("p_compute_ms", "median"), p_forward_med=("p_forward_ms", "median"), d_queue_med=("d_queue_ms", "median"), extra_fair_med=("extra_fairshare_ms", "median"), delta0_med=("delta0_first_ms", "median"), delta0_p99=("delta0_first_ms", lambda s: q(s, 99)), later_max_med=("delta_later_max_ms", "median")).reset_index()
     md.append("## TTFT and its server-side split per condition / tenant / prompt length (ms)\n"); md.append(T.to_string(index=False, float_format=lambda x: f"{x:.1f}")); md.append("")
     T.to_csv(f"{PROC}/pd_fair_ttft_split.csv", index=False)
     open(f"{PROC}/pd_fair_summary.md", "w").write("\n".join(md)); print("\n".join(md))

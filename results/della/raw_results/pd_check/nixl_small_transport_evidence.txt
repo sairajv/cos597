@@ -1,0 +1,86 @@
+== mooncake/transport lines (prefill)
+      1 [1795560051.380128] [della-l09g5:699727:3]   | 1..inf | zero-copy   | rc_mlx5/mlx5_0:1                              |
+      1 [1795560051.380128] [della-l09g5:699727:3]   |      0 | short       | rc_mlx5/mlx5_0:1                              |
+      1 [1795560050.882173] [della-l09g5:699727:2]   |  8239..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1                     |
+      1 [1795560050.882173] [della-l09g5:699727:2]   | 2031..8238 | copy-in            | rc_mlx5/mlx5_0:1                     |
+      1 [1795560050.882173] [della-l09g5:699727:2]   |    0..2030 | short              | rc_mlx5/mlx5_0:1                     |
+      1 [1795560050.881916] [della-l09g5:699727:2]   |  8239..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1                               |
+      1 [1795560050.881916] [della-l09g5:699727:2]   | 2031..8238 | copy-in            | rc_mlx5/mlx5_0:1                               |
+      1 [1795560050.881916] [della-l09g5:699727:2]   |    0..2030 | short              | rc_mlx5/mlx5_0:1                               |
+      1 [1795560050.881678] [della-l09g5:699727:2]   |  8239..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1              |
+      1 [1795560050.881678] [della-l09g5:699727:2]   | 2031..8238 | copy-in            | rc_mlx5/mlx5_0:1              |
+      1 [1795560050.881678] [della-l09g5:699727:2]   |    0..2030 | short              | rc_mlx5/mlx5_0:1              |
+      1 [1795560050.881440] [della-l09g5:699727:2]   |  8247..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1     |
+      1 [1795560050.881440] [della-l09g5:699727:2]   | 2039..8246 | copy-in            | rc_mlx5/mlx5_0:1     |
+      1 [1795560050.881440] [della-l09g5:699727:2]   |    0..2038 | short              | rc_mlx5/mlx5_0:1     |
+      1 [1795560050.880757] [della-l09g5:699727:2]   |  8247..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1               |
+      1 [1795560050.880757] [della-l09g5:699727:2]   | 2039..8246 | copy-in            | rc_mlx5/mlx5_0:1               |
+      1 [1795560050.880757] [della-l09g5:699727:2]   |    0..2038 | short              | rc_mlx5/mlx5_0:1               |
+      1 [1795560050.880519] [della-l09g5:699727:2]   |  8247..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1 |
+      1 [1795560050.880519] [della-l09g5:699727:2]   | 2039..8246 | copy-in            | rc_mlx5/mlx5_0:1 |
+      1 [1795560050.880519] [della-l09g5:699727:2]   |    0..2038 | short              | rc_mlx5/mlx5_0:1 |
+      1 [1795560050.879657] [della-l09g5:699727:2]   | 2049..inf | copy-in     | rc_mlx5/mlx5_0:1                             |
+      1 [1795560050.879657] [della-l09g5:699727:2]   |     0..2K | short       | rc_mlx5/mlx5_0:1                             |
+      1 [1795560050.879562] [della-l09g5:699727:2]   | 2049..inf | copy-in     | rc_mlx5/mlx5_0:1                                       |
+      1 [1795560050.879562] [della-l09g5:699727:2]   |     0..2K | short       | rc_mlx5/mlx5_0:1                                       |
+      1 [1795560050.879479] [della-l09g5:699727:2]   | 2049..inf | copy-in     | rc_mlx5/mlx5_0:1                      |
+sort: write failed: 'standard output': Broken pipe
+sort: write error
+== (decode)
+      1 [1795560050.851446] [della-l09g6:2506012:2]   |  8239..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1                     |
+      1 [1795560050.851446] [della-l09g6:2506012:2]   | 2031..8238 | copy-in            | rc_mlx5/mlx5_0:1                     |
+      1 [1795560050.851446] [della-l09g6:2506012:2]   |    0..2030 | short              | rc_mlx5/mlx5_0:1                     |
+      1 [1795560050.851196] [della-l09g6:2506012:2]   |  8239..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1                               |
+      1 [1795560050.851196] [della-l09g6:2506012:2]   | 2031..8238 | copy-in            | rc_mlx5/mlx5_0:1                               |
+      1 [1795560050.851196] [della-l09g6:2506012:2]   |    0..2030 | short              | rc_mlx5/mlx5_0:1                               |
+      1 [1795560050.850963] [della-l09g6:2506012:2]   |  8239..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1              |
+      1 [1795560050.850963] [della-l09g6:2506012:2]   | 2031..8238 | copy-in            | rc_mlx5/mlx5_0:1              |
+      1 [1795560050.850963] [della-l09g6:2506012:2]   |    0..2030 | short              | rc_mlx5/mlx5_0:1              |
+      1 [1795560050.850734] [della-l09g6:2506012:2]   |  8247..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1     |
+      1 [1795560050.850734] [della-l09g6:2506012:2]   | 2039..8246 | copy-in            | rc_mlx5/mlx5_0:1     |
+      1 [1795560050.850734] [della-l09g6:2506012:2]   |    0..2038 | short              | rc_mlx5/mlx5_0:1     |
+      1 [1795560050.850064] [della-l09g6:2506012:2]   |  8247..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1               |
+      1 [1795560050.850064] [della-l09g6:2506012:2]   | 2039..8246 | copy-in            | rc_mlx5/mlx5_0:1               |
+      1 [1795560050.850064] [della-l09g6:2506012:2]   |    0..2038 | short              | rc_mlx5/mlx5_0:1               |
+      1 [1795560050.849824] [della-l09g6:2506012:2]   |  8247..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1 |
+      1 [1795560050.849824] [della-l09g6:2506012:2]   | 2039..8246 | copy-in            | rc_mlx5/mlx5_0:1 |
+      1 [1795560050.849824] [della-l09g6:2506012:2]   |    0..2038 | short              | rc_mlx5/mlx5_0:1 |
+      1 [1795560050.848967] [della-l09g6:2506012:2]   | 2049..182516 | copy-in     | rc_mlx5/mlx5_0:1                          |
+      1 [1795560050.848967] [della-l09g6:2506012:2]   |  182517..inf | zero-copy   | rc_mlx5/mlx5_0:1                          |
+      1 [1795560050.848967] [della-l09g6:2506012:2]   |        0..2K | short       | rc_mlx5/mlx5_0:1                          |
+      1 [1795560050.848896] [della-l09g6:2506012:2]   |  2478148..inf | zero-copy   | rc_mlx5/mlx5_0:1                                   |
+      1 [1795560050.848896] [della-l09g6:2506012:2]   | 2049..2478147 | copy-in     | rc_mlx5/mlx5_0:1                                   |
+      1 [1795560050.848896] [della-l09g6:2506012:2]   |         0..2K | short       | rc_mlx5/mlx5_0:1                                   |
+      1 [1795560050.848830] [della-l09g6:2506012:2]   |  2228595..inf | zero-copy   | rc_mlx5/mlx5_0:1                  |
+== UCX protocol tables (prefill, if nixl)
+      1 [1795560051.380128] [della-l09g5:699727:3]   | 1..inf | zero-copy   | rc_mlx5/mlx5_0:1                              |
+      1 [1795560051.380128] [della-l09g5:699727:3]   |      0 | short       | rc_mlx5/mlx5_0:1                              |
+      1 [1795560050.882173] [della-l09g5:699727:2]   |  8239..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1                     |
+      1 [1795560050.882173] [della-l09g5:699727:2]   | 2031..8238 | copy-in            | rc_mlx5/mlx5_0:1                     |
+      1 [1795560050.882173] [della-l09g5:699727:2]   |    0..2030 | short              | rc_mlx5/mlx5_0:1                     |
+      1 [1795560050.881916] [della-l09g5:699727:2]   |  8239..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1                               |
+      1 [1795560050.881916] [della-l09g5:699727:2]   | 2031..8238 | copy-in            | rc_mlx5/mlx5_0:1                               |
+      1 [1795560050.881916] [della-l09g5:699727:2]   |    0..2030 | short              | rc_mlx5/mlx5_0:1                               |
+      1 [1795560050.881678] [della-l09g5:699727:2]   |  8239..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1              |
+      1 [1795560050.881678] [della-l09g5:699727:2]   | 2031..8238 | copy-in            | rc_mlx5/mlx5_0:1              |
+      1 [1795560050.881678] [della-l09g5:699727:2]   |    0..2030 | short              | rc_mlx5/mlx5_0:1              |
+      1 [1795560050.881440] [della-l09g5:699727:2]   |  8247..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1     |
+      1 [1795560050.881440] [della-l09g5:699727:2]   | 2039..8246 | copy-in            | rc_mlx5/mlx5_0:1     |
+      1 [1795560050.881440] [della-l09g5:699727:2]   |    0..2038 | short              | rc_mlx5/mlx5_0:1     |
+      1 [1795560050.880757] [della-l09g5:699727:2]   |  8247..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1               |
+      1 [1795560050.880757] [della-l09g5:699727:2]   | 2039..8246 | copy-in            | rc_mlx5/mlx5_0:1               |
+      1 [1795560050.880757] [della-l09g5:699727:2]   |    0..2038 | short              | rc_mlx5/mlx5_0:1               |
+      1 [1795560050.880519] [della-l09g5:699727:2]   |  8247..inf | multi-frag copy-in | rc_mlx5/mlx5_0:1 |
+      1 [1795560050.880519] [della-l09g5:699727:2]   | 2039..8246 | copy-in            | rc_mlx5/mlx5_0:1 |
+      1 [1795560050.880519] [della-l09g5:699727:2]   |    0..2038 | short              | rc_mlx5/mlx5_0:1 |
+sort: write failed: 'standard output': Broken pipe
+sort: write error
+== ReqTimeStats lines (decode: transfer_duration)
+[2026-11-24 17:40:53] ReqTimeStats(rid=6354713023ac44f096351825f93411cb, bootstrap_room=9096827820565682795, input_len=8192, cached_input_len=2042, output_len=32, attempts=0, type=decode): bootstrap_duration=0.08ms, alloc_wait_duration=0.50ms, transfer_duration=97.69ms, queue_duration=0.11ms, forward_duration=85.72ms, entry_time=1795560052.916
+[2026-11-24 17:40:53] ReqTimeStats(rid=f9d6c0b08ff7417391ff83248f3d0e77, bootstrap_room=4897292502202878814, input_len=8192, cached_input_len=8191, output_len=32, attempts=0, type=decode): bootstrap_duration=0.06ms, alloc_wait_duration=0.34ms, transfer_duration=22.45ms, queue_duration=0.08ms, forward_duration=84.93ms, entry_time=1795560053.116
+[2026-11-24 17:40:53] ReqTimeStats(rid=7f7e20bebdb74c6986bb0c05990eb2a5, bootstrap_room=7109317619044672699, input_len=8192, cached_input_len=8191, output_len=32, attempts=0, type=decode): bootstrap_duration=0.06ms, alloc_wait_duration=0.28ms, transfer_duration=21.60ms, queue_duration=0.08ms, forward_duration=85.05ms, entry_time=1795560053.239
+[2026-11-24 17:40:53] ReqTimeStats(rid=b33275a33f6244e79999daeb8011c581, bootstrap_room=7412258404535545122, input_len=8192, cached_input_len=8191, output_len=32, attempts=0, type=decode): bootstrap_duration=0.06ms, alloc_wait_duration=0.29ms, transfer_duration=21.57ms, queue_duration=0.07ms, forward_duration=85.13ms, entry_time=1795560053.360
+[2026-11-24 17:40:53] ReqTimeStats(rid=a144baff64124a149720923848f0f2f7, bootstrap_room=7607101887817043548, input_len=8192, cached_input_len=8191, output_len=32, attempts=0, type=decode): bootstrap_duration=0.05ms, alloc_wait_duration=0.29ms, transfer_duration=21.47ms, queue_duration=0.07ms, forward_duration=85.18ms, entry_time=1795560053.482
+[2026-11-24 17:40:53] ReqTimeStats(rid=92a89ae025a14e83a7745ab6ec6e3d29, bootstrap_room=7109317619044672699, input_len=8192, cached_input_len=8191, output_len=1, attempts=0, type=prefill): bootstrap_duration=0.75ms, queue_duration=0.19ms, forward_duration=20.98ms, entry_time=1795560053.239, transfer_speed=4.68 GB/s, transfer_total=96.00 MB
+[2026-11-24 17:40:53] ReqTimeStats(rid=49e4c7b28ae74075bdd916ed9a366822, bootstrap_room=7412258404535545122, input_len=8192, cached_input_len=8191, output_len=1, attempts=0, type=prefill): bootstrap_duration=0.35ms, queue_duration=0.17ms, forward_duration=21.07ms, entry_time=1795560053.360, transfer_speed=4.66 GB/s, transfer_total=96.00 MB
+[2026-11-24 17:40:53] ReqTimeStats(rid=36aca8de26084bdcbb787662a7868ba4, bootstrap_room=7607101887817043548, input_len=8192, cached_input_len=8191, output_len=1, attempts=0, type=prefill): bootstrap_duration=0.74ms, queue_duration=0.17ms, forward_duration=21.08ms, entry_time=1795560053.482, transfer_speed=4.65 GB/s, transfer_total=96.00 MB

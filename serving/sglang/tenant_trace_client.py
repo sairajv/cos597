@@ -40,7 +40,12 @@ def build_trace(t, pb):
     cache = {}
     for r in out:
         if r["target"] not in cache: cache[r["target"]] = pb.build(r["target"])
-        r["text"], r["local_tokens"], r["target"] = cache[r["target"]]
+        text, ntok, tgt = cache[r["target"]]
+        # Every request gets a unique leading clause so that the prefill's radix (prefix) cache cannot serve it: the
+        # 2026-11-24 probe with identical prompts hit the cache (cached_input_len = input_len - 1) and measured no prefill
+        # compute at all.  Real tenants do not share prompts.  The unique words shift the shared text by ~8 tokens.
+        uid = f"Ticket {t['name']}-{r['idx']:04d} opened at {int(1000 * r['t_sched'])} ms. "
+        r["text"], r["local_tokens"], r["target"] = uid + text, ntok + len(pb.tok(uid, add_special_tokens=False)["input_ids"]), tgt
     return out
 
 def run_one(args, tenant, job, t0):
