@@ -1,0 +1,81 @@
+{
+ "rank": 0,
+ "host": "della-l07g6",
+ "world": 2,
+ "master": "della-l07g6",
+ "gdr_arg": "on",
+ "env": {
+  "CUDA_VISIBLE_DEVICES": "0",
+  "SLURM_JOB_ID": "18312279",
+  "SLURM_JOB_NODELIST": "della-l07g6,della-l09g7",
+  "NCCL_DEBUG": "INFO",
+  "NCCL_DEBUG_FILE": "/home/sv4318/cos597/results/della/raw_results/a5_nccl_xnode/xnode_gdr_on_18312279_nccl.%h.%p.log",
+  "NCCL_NET_GDR_LEVEL": "SYS",
+  "NCCL_IB_HCA": "mlx5_0"
+ },
+ "torch": "2.8.0+cu128",
+ "nccl": "2.27.3",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "integrity_ok": true,
+ "nccl_transports_seen": [
+  "NET/IB/0/GDRDMA",
+  "NET/IB/0/GDRDMA/Shared"
+ ],
+ "net_lines": [
+  "della-l07g6:3086467:3086576 [0] NCCL INFO NET/IB : Using [0]mlx5_0:1/IB [RO]; OOB ib0:172.28.6.70<0>",
+  "della-l07g6:3086467:3086588 [0] NCCL INFO Channel 00/1 : 0[0] -> 1[0] [send] via NET/IB/0/GDRDMA/Shared",
+  "della-l07g6:3086467:3086588 [0] NCCL INFO Channel 01/1 : 0[0] -> 1[0] [send] via NET/IB/0/GDRDMA/Shared",
+  "della-l07g6:3086467:3086599 [0] NCCL INFO Channel 00/0 : 0[0] -> 1[0] [send] via NET/IB/0/GDRDMA",
+  "della-l07g6:3086467:3086599 [0] NCCL INFO Channel 00/0 : 1[0] -> 0[0] [receive] via NET/IB/0/GDRDMA",
+  "della-l07g6:3086467:3086599 [0] NCCL INFO Channel 01/0 : 0[0] -> 1[0] [send] via NET/IB/0/GDRDMA",
+  "della-l07g6:3086467:3086599 [0] NCCL INFO Channel 01/0 : 1[0] -> 0[0] [receive] via NET/IB/0/GDRDMA",
+  "della-l07g6:3086467:3086599 [0] NCCL INFO Connected all rings, use ring PXN 0 GDR 1",
+  "della-l09g7:1162541:1162561 [0] NCCL INFO NET/IB : Using [0]mlx5_0:1/IB [RO]; OOB ib0:172.28.6.7<0>",
+  "della-l09g7:1162541:1162574 [0] NCCL INFO Channel 00/1 : 0[0] -> 1[0] [receive] via NET/IB/0/GDRDMA/Shared",
+  "della-l09g7:1162541:1162574 [0] NCCL INFO Channel 01/1 : 0[0] -> 1[0] [receive] via NET/IB/0/GDRDMA/Shared",
+  "della-l09g7:1162541:1162579 [0] NCCL INFO Channel 00/0 : 0[0] -> 1[0] [receive] via NET/IB/0/GDRDMA",
+  "della-l09g7:1162541:1162579 [0] NCCL INFO Channel 00/0 : 1[0] -> 0[0] [send] via NET/IB/0/GDRDMA",
+  "della-l09g7:1162541:1162579 [0] NCCL INFO Channel 01/0 : 0[0] -> 1[0] [receive] via NET/IB/0/GDRDMA",
+  "della-l09g7:1162541:1162579 [0] NCCL INFO Channel 01/0 : 1[0] -> 0[0] [send] via NET/IB/0/GDRDMA",
+  "della-l09g7:1162541:1162579 [0] NCCL INFO Connected all rings, use ring PXN 0 GDR 1"
+ ],
+ "summary": {
+  "64KB": {
+   "median_ms": 0.0911,
+   "min_ms": 0.0842,
+   "max_ms": 0.2627,
+   "gbps_med": 0.7193852908891327
+  },
+  "1MB": {
+   "median_ms": 0.09179999999999999,
+   "min_ms": 0.0909,
+   "max_ms": 0.0982,
+   "gbps_med": 11.422396514161221
+  },
+  "16MB": {
+   "median_ms": 1.466,
+   "min_ms": 1.3073,
+   "max_ms": 1.7122,
+   "gbps_med": 11.444212824010915
+  },
+  "64MB": {
+   "median_ms": 6.1629000000000005,
+   "min_ms": 5.41,
+   "max_ms": 6.9581,
+   "gbps_med": 10.889169709065536
+  },
+  "256MB": {
+   "median_ms": 24.92825,
+   "min_ms": 21.7788,
+   "max_ms": 26.782,
+   "gbps_med": 10.76832332795122
+  },
+  "1GB": {
+   "median_ms": 100.74945,
+   "min_ms": 88.9421,
+   "max_ms": 104.894,
+   "gbps_med": 10.657545266996495
+  }
+ },
+ "time": "2026-11-24 18:34:19"
+}

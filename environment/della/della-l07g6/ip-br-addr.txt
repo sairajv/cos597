@@ -1,0 +1,6 @@
+$ ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eno8303          UP             172.17.6.70/16 fe80::72b5:e8ff:fef0:3e5e/64 
+eno8403          DOWN           
+ib0              UP             172.28.6.70/16 fe80::e628:8d8a:92e7:5a5/64 
+[exit 0]

@@ -1,0 +1,27 @@
+### 18:33:52 ucp_put_bw size=1048576 iters=1000 mem=cuda server=della-l09g7 client=della-l07g6 port=28870
+[1795563233.187978] [della-l09g7:1162438:0]        perftest.c:810  UCX  WARN  CPU affinity is not set (bound to 8 cpus). Performance may be impacted.
+Waiting for connection...
+Accepted connection from 172.17.6.70:35562
++----------------------------------------------------------------------------------------------------------+
+| API:          protocol layer                                                                             |
+| Test:         put bandwidth                                                                              |
+| Data layout:  (automatic)                                                                                |
+| Send memory:  cuda                                                                                       |
+| Recv memory:  cuda                                                                                       |
+| Message size: 1048576                                                                                    |
+| Window size:  32                                                                                         |
++----------------------------------------------------------------------------------------------------------+
+[1795563236.294655] [della-l09g7:1162438:0]         libperf.c:2178 UCX  ERROR Unsupported memory types cuda<->cuda
+[1795563236.294679] [della-l09g7:1162438:0]    perftest_run.c:363  UCX  ERROR Failed to run test: Unsupported operation
+srun: error: della-l09g7: task 0: Exited with exit code 255
+srun: Terminating StepId=18312279.23
+[1795563236.293633] [della-l07g6:3085308:0]        perftest.c:810  UCX  WARN  CPU affinity is not set (bound to 8 cpus). Performance may be impacted.
++--------------+--------------+------------------------------+---------------------+-----------------------+
+|              |              |       overhead (usec)        |   bandwidth (MB/s)  |  message rate (msg/s) |
++--------------+--------------+----------+---------+---------+----------+----------+-----------+-----------+
+|    Stage     | # iterations | 50.0%ile | average | overall |  average |  overall |  average  |  overall  |
++--------------+--------------+----------+---------+---------+----------+----------+-----------+-----------+
+[1795563236.294300] [della-l07g6:3085308:0]         libperf.c:2178 UCX  ERROR Unsupported memory types cuda<->cuda
+[1795563236.294309] [della-l07g6:3085308:0]    perftest_run.c:363  UCX  ERROR Failed to run test: Unsupported operation
+srun: error: della-l07g6: task 0: Exited with exit code 255
+srun: Terminating StepId=18312279.24

@@ -1,1 +1,7 @@
 test,mem,bytes,iters,server,client,lat_avg_us,lat_p50_us,bw_avg_MBps,msgrate_avg,raw
+ucp_put_bw,cuda,1048576,1000,della-l09g7,della-l07g6,,,,,""
+ucp_put_bw,cuda,16777216,200,della-l09g7,della-l07g6,,,,,""
+ucp_put_bw,cuda,67108864,200,della-l09g7,della-l07g6,,,,,""
+ucp_put_bw,cuda,268435456,40,della-l09g7,della-l07g6,,,,,""
+ucp_put_bw,cuda,1073741824,40,della-l09g7,della-l07g6,,,,,""
+ucp_put_lat,cuda,1048576,2000,della-l09g7,della-l07g6,,,,,""

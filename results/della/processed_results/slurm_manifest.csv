@@ -9,3 +9,8 @@ job_id,job_name,step,node,start,end,rc,note
 18306577,dnf-a-validate,rq1_baseline,della-l09g5,2026-11-24 17:36:23,2026-11-24 17:36:54,0,"bash -c /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python benchmarks/cuda_p2p/rq1_baseline.py --rounds 40 2>&1 | tee /home/sv4318/cos597/results/della/logs/rq1_baseline.log | tail -45"
 18307356,dnf-d-sglang-check,pd_launch_mooncake_small,della-l09g5,della-l09g6,2026-11-24 17:37:13,2026-11-24 17:39:32,0,"backend=mooncake model=small"
 18307356,dnf-d-sglang-check,pd_launch_nixl_small,della-l09g5,della-l09g6,2026-11-24 17:39:53,2026-11-24 17:40:46,0,"backend=nixl model=small"
+18312279,dnf-a2-transport,topology,della-l07g6,2026-11-24 18:32:39,2026-11-24 18:32:48,0,"bash scripts/discover_topology.sh environment/della/della-l07g6"
+18312279,dnf-a2-transport,topology,della-l09g7,2026-11-24 18:32:48,2026-11-24 18:32:55,0,"bash scripts/discover_topology.sh environment/della/della-l09g7"
+18312279,dnf-a2-transport,ucx_host,della-l07g6,della-l09g7,2026-11-24 18:32:56,2026-11-24 18:33:52,0,"ucx_perf.sh host"
+18312279,dnf-a2-transport,ucx_cuda,della-l07g6,della-l09g7,2026-11-24 18:33:52,2026-11-24 18:34:13,0,"ucx_perf.sh cuda"
+18312279,dnf-a2-transport,nccl_xnode_on,della-l07g6,della-l09g7,2026-11-24 18:34:13,2026-11-24 18:34:20,0,"nccl_xnode_check.py --gdr on"

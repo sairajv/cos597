@@ -38,16 +38,20 @@ run_pair() {  # run_pair <test> <size> <iters> <tag>
   echo "   -> rc=$rc lat_avg_us=$lat_avg bw_avg_MBps=$bw_avg  ($log)"
   PORT=$((PORT + 1))
 }
+# ucx_perftest 1.21: the UCP put tests reject cuda<->cuda memory ("Unsupported memory types", seen on Della 2026-11-24);
+# the tag-matching tests accept it, so GPU memory is measured with tag_bw / tag_lat (UCP tag API, rendezvous for large messages).
+BWTEST=ucp_put_bw; LATTEST=ucp_put_lat
+if [ "$MEM" != host ]; then BWTEST=tag_bw; LATTEST=tag_lat; fi
 IFS=, read -ra SZ <<< "$SIZES"
 for s in "${SZ[@]}"; do
   if   [ "$s" -ge 268435456 ]; then it=40
   elif [ "$s" -ge 16777216 ]; then it=200
   elif [ "$s" -ge 1048576 ]; then it=1000
   else it=5000; fi
-  run_pair ucp_put_bw "$s" "$it" "putbw_$s"
+  run_pair "$BWTEST" "$s" "$it" "bw_$s"
 done
 for s in "${SZ[@]}"; do
   [ "$s" -le 1048576 ] || continue
-  run_pair ucp_put_lat "$s" 2000 "putlat_$s"
+  run_pair "$LATTEST" "$s" 2000 "lat_$s"
 done
 echo "ucx_perf done: $CSV"
