@@ -1,6 +1,6 @@
 # Experiment status
 
-Last updated: 2026-11-24 (repository organisation; no experiments since the Adroit campaign of 2026-10-31).
+Last updated: 2026-11-24 16:40 EST (Della phase started; section C).
 **Update this file after every experiment suite** (see [AGENTS.md](AGENTS.md)).
 
 Status values: **Completed** · **Completed but needs validation** · **Implemented but not tested** ·
@@ -38,6 +38,21 @@ same transfer running alone unless "fair share" is stated. Result details and li
 | A21 | Which transport does NIXL/UCX really use? | `UCX_PROTO_INFO` during two requests | Adroit pair | UCX | `serving/sglang/rq10_ucx_check.sh` | "software emulation" over `tcp/ib0`; `cuda_ipc` never selected | High | — | Completed | **Yes**, before any SGLang measurement |
 | A22 | Can `cuda_ipc` be forced? | Remove `tcp` from `UCX_TLS` | Adroit pair | UCX | `serving/sglang/rq10_ipc.sh` | NIXL endpoint creation fails ("no peer failure handler") | High | NIXL 1.5.2 / bundled UCX | Blocked by hardware or software | Try newer NIXL or `rc` transport |
 | A23 | Do baselines drift on the shared node? | Compare all "alone" runs over the evening | Adroit pair | CE | `analysis/drift_check.py` | At most 0.21 % | High | Other users' GPU traffic unobservable | Completed | Yes, routinely |
+
+## C. Della campaign (branch `della`, started 2026-11-24; jobs in `results/della/processed_results/slurm_manifest.csv`)
+
+Status as of 2026-11-24 16:40 EST (no GPU job has run yet; all entries below are "submitted" or "implemented, not tested").
+
+| # | Research question | Experiment | Hardware | Implementation | Status | Job / notes |
+|---|---|---|---|---|---|---|
+| C0 | Repository and environments on Della | `scripts/check_repo.sh`; venvs; models | login node | `configs/sites/della.env`, `environment/README.md` | **Completed** (CHECK PASSED) | — |
+| C1 | Topology, host and GPU-memory RDMA, NCCL transport across two A100-80GB nodes; smoke test of the organised runner; RQ1 on a same-node pair (plan A1–A6, status B0) | `slurm/a_validate.sbatch` | 2 nodes x 2 A100 80GB | `scripts/discover_topology.sh`, `benchmarks/rdma/ucx_perf.sh`, `benchmarks/xnode/nccl_xnode_check.py`, `tenants.py`, `rq1_baseline.py` | **Submitted** (job 18306577) | first execution of the organised drivers on GPUs |
+| C2 | Do the Adroit laws reproduce on a Della same-node pair (A6)? | rq2, rq3, rq7, rq4b (64 MB), NCCL phase 2 | 1 node x 2 A100 | `slurm/a6_samenode.sbatch` | **Submitted** (18307355, after C1) | pair type (PCIe or NVLink bridge) read from the topology record |
+| C3 | Cross-node tenant harness (status B1) | sender/receiver process pairs on two nodes, one NCCL communicator per flow, scheduled arrivals, pacing, NIC counters | 2 nodes | `benchmarks/xnode/xnode_tenants.py`, `run_xnode_sweep.py` | **Implemented but not tested** | victim and competitor on separate GPUs sharing the NIC |
+| C4 | One competing tenant across nodes; k flows / k queue pairs per tenant; small transfers; bursty vs continuous; chunk size; direction (plan B1–B6) with uncontended, measured paced fair-share and multi-tenant configurations | 44 runs | 2 nodes x 2 GPUs | `slurm/b_xnode.sbatch`, `analysis/xnode_analysis.py` | **Not submitted** (needs the measured link rate from C1 for the paced baselines) | |
+| C5 | SGLang prefill and decode on separate nodes: does Mooncake use RDMA, does NIXL/UCX use GPUDirect? (plan A5, D1) | launch with each backend, probe, read transport logs | 2 nodes | `serving/sglang/pd_launch_xnode.sh`, `slurm/d_sglang_check.sbatch` | **Submitted** (18307356, after C1) | first execution of the two-node launcher |
+| C6 | Per-token delta-fairness of a well-behaved tenant under synthetic NIC load and under a second inference tenant, with the prefill / KV-transfer / decode split per request (plan D2–D4) | conditions alone, nic1, nic4, tenantB, alone2; 0.5B then 8B model | 2 nodes x 2 GPUs | `serving/sglang/tenant_trace_client.py`, `slurm/d_fairness.sbatch`, `analysis/pd_fairness.py` | **Implemented but not tested** | fair-share baseline is analytical for the transfer stage (see `pd_fairness.py` docstring) |
+| C7 | Existing mechanisms as diagnostic baselines (TENT QoS classes/QP pools, chunking, EDF, least slack) | — | 2 nodes | not implemented; TENT backend needs SGLang main (merged 2026-11-13), not in the 0.5.23 release | **Not implemented** | only after C6 shows meaningful interference |
 
 ## B. Not yet done (targets for Della; plan in [RESEARCH_PLAN.md](RESEARCH_PLAN.md))
 
