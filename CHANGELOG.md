@@ -18,7 +18,7 @@ Newest first. Record every change of substance: new experiments, changed code, c
   byte-identical, 1,390 result files, 0 broken links).
 * Login-node facts: one ConnectX-6 `mlx5_0` (HDR100, InfiniBand), UCX 1.21 with cuda/gdrcopy/mlx5 support, gdrcopy
   kernel module package installed; `ib_write_bw`/perftest and `pyverbs` absent; `ucx_perftest` and `nsys` present.
-* `git push` to GitHub fails from Della (HTTPS clone, no stored credentials, no registered SSH key): commits are local.
+* The clone was HTTPS (push failed); switched the remote to SSH with the registered key. Branch `della` is pushed.
 
 **Added**
 * `slurm/`: `common.sh` (site env, node list, per-step manifest `results/della/processed_results/slurm_manifest.csv`),
