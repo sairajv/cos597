@@ -1,0 +1,116 @@
+{
+  "fetch_date": "2026-10-31",
+  "note": "Fields copied verbatim from each config.json. head_dim is taken from the config when present, otherwise derived as hidden_size/num_attention_heads and marked derived. No KV-cache sizes are computed here; the experimenter does that (RQ8).",
+  "models": {
+    "llama3_8b_class": {
+      "repo": "NousResearch/Meta-Llama-3-8B",
+      "url": "https://huggingface.co/NousResearch/Meta-Llama-3-8B/raw/main/config.json",
+      "fetch_date": "2026-10-31",
+      "why_this_repo": "ungated mirror of meta-llama/Meta-Llama-3-8B",
+      "model_type": "llama",
+      "architectures": [
+        "LlamaForCausalLM"
+      ],
+      "hidden_size": 4096,
+      "num_hidden_layers": 32,
+      "num_attention_heads": 32,
+      "num_key_value_heads": 8,
+      "head_dim": 128,
+      "head_dim_source": "derived: hidden_size/num_attention_heads",
+      "torch_dtype": "bfloat16",
+      "max_position_embeddings": 8192,
+      "intermediate_size": 14336,
+      "vocab_size": 128256,
+      "rope_scaling": null,
+      "sliding_window": null,
+      "use_sliding_window": null,
+      "transformers_version": "4.40.0.dev0"
+    },
+    "llama3_70b_class": {
+      "repo": "NousResearch/Meta-Llama-3-70B",
+      "url": "https://huggingface.co/NousResearch/Meta-Llama-3-70B/raw/main/config.json",
+      "fetch_date": "2026-10-31",
+      "why_this_repo": "ungated mirror of meta-llama/Meta-Llama-3-70B",
+      "model_type": "llama",
+      "architectures": [
+        "LlamaForCausalLM"
+      ],
+      "hidden_size": 8192,
+      "num_hidden_layers": 80,
+      "num_attention_heads": 64,
+      "num_key_value_heads": 8,
+      "head_dim": 128,
+      "head_dim_source": "derived: hidden_size/num_attention_heads",
+      "torch_dtype": "bfloat16",
+      "max_position_embeddings": 8192,
+      "intermediate_size": 28672,
+      "vocab_size": 128256,
+      "rope_scaling": null,
+      "sliding_window": null,
+      "use_sliding_window": null,
+      "transformers_version": "4.40.0.dev0"
+    },
+    "small_qwen2_5_0_5b": {
+      "repo": "Qwen/Qwen2.5-0.5B-Instruct",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/raw/main/config.json",
+      "fetch_date": "2026-10-31",
+      "why_this_repo": "official repo, ungated",
+      "model_type": "qwen2",
+      "architectures": [
+        "Qwen2ForCausalLM"
+      ],
+      "hidden_size": 896,
+      "num_hidden_layers": 24,
+      "num_attention_heads": 14,
+      "num_key_value_heads": 2,
+      "head_dim": 64,
+      "head_dim_source": "derived: hidden_size/num_attention_heads",
+      "torch_dtype": "bfloat16",
+      "max_position_embeddings": 32768,
+      "intermediate_size": 4864,
+      "vocab_size": 151936,
+      "rope_scaling": null,
+      "sliding_window": 32768,
+      "use_sliding_window": false,
+      "transformers_version": "4.43.1"
+    },
+    "small_llama3_2_1b": {
+      "repo": "unsloth/Llama-3.2-1B-Instruct",
+      "url": "https://huggingface.co/unsloth/Llama-3.2-1B-Instruct/raw/main/config.json",
+      "fetch_date": "2026-10-31",
+      "why_this_repo": "ungated mirror used because meta-llama/Llama-3.2-1B returned HTTP 401 (gated)",
+      "model_type": "llama",
+      "architectures": [
+        "LlamaForCausalLM"
+      ],
+      "hidden_size": 2048,
+      "num_hidden_layers": 16,
+      "num_attention_heads": 32,
+      "num_key_value_heads": 8,
+      "head_dim": 64,
+      "head_dim_source": "present in config.json",
+      "torch_dtype": "bfloat16",
+      "max_position_embeddings": 131072,
+      "intermediate_size": 8192,
+      "vocab_size": 128256,
+      "rope_scaling": {
+        "factor": 32.0,
+        "high_freq_factor": 4.0,
+        "low_freq_factor": 1.0,
+        "original_max_position_embeddings": 8192,
+        "rope_type": "llama3"
+      },
+      "sliding_window": null,
+      "use_sliding_window": null,
+      "transformers_version": "4.52.0.dev0"
+    }
+  },
+  "failures": [
+    {
+      "repo": "meta-llama/Llama-3.2-1B",
+      "url": "https://huggingface.co/meta-llama/Llama-3.2-1B/raw/main/config.json",
+      "http_status": 401,
+      "message": "Access to model meta-llama/Llama-3.2-1B is restricted. You must have access to it and be authenticated to access it."
+    }
+  ]
+}
