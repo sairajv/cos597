@@ -45,15 +45,27 @@ Smoke test (A = 256 MB every 100 ms, B = continuous 4 GB, separate processes;
 round-robin of copy-engine work, now on NVLink. *Not established*: anything beyond one competitor (the same-node sweep
 is queued as job 18307355).
 
-### 2.3 Cross-node NCCL: host-staged by default, 5.5 GB/s of a 12.5 GB/s link (measured)
-`benchmarks/xnode/nccl_xnode_check.py`, one GPU per node, isend/irecv, 10 rounds
-([raw](../results/della/raw_results/a5_nccl_xnode/)): 1 GB in 193.7 ms (**5.54 GB/s**), 256 MB 48.7 ms, 16 MB 3.08 ms,
-1 MB 0.25 ms, 64 KB 0.086 ms. NCCL's log: `NET/IB : Using [0]mlx5_0:1/IB`, channels `via NET/IB/0` and
-`Connected all rings ... GDR 0`: **no GPUDirect**. With GDR explicitly disabled the numbers are identical (5.48 GB/s),
-confirming the default run was already host-staged. *Proposed explanation*: NCCL's default `NCCL_NET_GDR_LEVEL` (PXB)
-does not allow GPUDirect when GPU (NUMA 1) and NIC (NUMA 0) are on different sockets. *Pending*: the forced-GDR run
-(`NCCL_NET_GDR_LEVEL=SYS`, job 18311948) and the UCX host/GPU-memory measurements (the first attempt failed on a
-script bug, fixed).
+### 2.3 Cross-node path: 11.6 GB/s host RDMA; NCCL host-staged by default (5.5 GB/s), 10.7 GB/s with GPUDirect forced (measured)
+*Host memory, `ucx_perftest ucp_put_bw/lat`, della-l07g6 → della-l09g7, job 18312279*
+([raw](../results/della/raw_results/a3_ucx/ucx_host.csv)): 4 KB 4.3 GB/s (put latency 4.1 µs), 64 KB 10.5 GB/s, 1 MB
+11.4 GB/s, 16–64 MB **11.6–11.7 GB/s**, 256 MB–1 GB 11.4 GB/s: 93 % of the 12.5 GB/s HDR100 line rate. The fabric and
+NICs are sound.
+
+*NCCL, one GPU per node, isend/irecv, 10 rounds* ([raw](../results/della/raw_results/a5_nccl_xnode/)):
+
+| Setting | Log evidence | 1 GB | 256 MB | 16 MB | 1 MB |
+|---|---|---|---|---|---|
+| default (job 18306577, l09g5→l09g6) | `via NET/IB/0`, `GDR 0` | 193.7 ms, **5.5 GB/s** | 48.7 ms | 3.08 ms | 0.25 ms |
+| `NCCL_NET_GDR_LEVEL=LOC` (GDR off) | `GDR 0` | 196.0 ms, 5.5 GB/s | 48.8 ms | 3.05 ms | 0.24 ms |
+| `NCCL_NET_GDR_LEVEL=SYS` (job 18312279, l07g6→l09g7) | `via NET/IB/0/GDRDMA`, `GDR 1` | 100.7 ms, **10.7 GB/s** | 24.9 ms | 1.47 ms | 0.09 ms |
+
+**Measured**: by default NCCL stages through host memory on these nodes and reaches 44 % of line rate; with GPUDirect
+forced it reaches 85 %. *Proposed explanation*: GPU (NUMA 1) and NIC (NUMA 0) are on different sockets, beyond
+NCCL's default GDR distance (PXB), so GDR is disabled unless requested; `nvidia_peermem` is loaded, so forcing it
+works. The remaining 15 % against host RDMA is consistent with the GPU→NIC path crossing the socket interconnect
+(not isolated: a NIC-local GPU was not available in these allocations). **Consequence for the campaign**: every
+cross-node run sets `NCCL_NET_GDR_LEVEL=SYS` and records the transport line; a library that does not force it
+(as SGLang's NIXL/UCX path appears not to, §2.4) runs host-staged.
 
 ### 2.4 SGLang prefill and decode on separate nodes: both engines use the HCA (measured, job 18307356)
 Stack: prefill della-l09g5 GPU0 → decode della-l09g6 GPU0, sglang-router on the batch host, Qwen2.5-0.5B-Instruct,
@@ -99,4 +111,6 @@ remaining 25 % is the cross-socket GPU-to-NIC path or per-page descriptor overhe
    library, and results on a NIC-local GPU may differ.
 3. One HDR100 NIC per node: 12.5 GB/s is 7.5x slower than the intra-node NVLink pair, so cross-node KV transfer, not
    the GPU-side copy, is the bottleneck of a P/D deployment on this hardware.
-4. Fabric topology (switch hops between the two nodes) not yet recorded.
+4. Fabric topology (switch hops between the two nodes) not yet recorded; the node pairs differ between jobs
+   (l09g5/6, l07g6/l09g7), so the path may differ in hop count between runs.
+5. `ucx_perftest` cannot measure cuda<->cuda with its put tests; the tag tests are used instead (job 18314076).
