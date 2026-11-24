@@ -8,3 +8,4 @@ job_id,job_name,step,node,start,end,rc,note
 18306577,dnf-a-validate,smoke,della-l09g5,2026-11-24 17:36:09,2026-11-24 17:36:23,0,"/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python benchmarks/common/tenants.py --config configs/smoke_cfg.json --out /home/sv4318/cos597/results/della/raw_results/smoke"
 18306577,dnf-a-validate,rq1_baseline,della-l09g5,2026-11-24 17:36:23,2026-11-24 17:36:54,0,"bash -c /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python benchmarks/cuda_p2p/rq1_baseline.py --rounds 40 2>&1 | tee /home/sv4318/cos597/results/della/logs/rq1_baseline.log | tail -45"
 18307356,dnf-d-sglang-check,pd_launch_mooncake_small,della-l09g5,della-l09g6,2026-11-24 17:37:13,2026-11-24 17:39:32,0,"backend=mooncake model=small"
+18307356,dnf-d-sglang-check,pd_launch_nixl_small,della-l09g5,della-l09g6,2026-11-24 17:39:53,2026-11-24 17:40:46,0,"backend=nixl model=small"
