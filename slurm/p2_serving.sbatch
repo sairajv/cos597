@@ -202,6 +202,19 @@ case $PLAN in
     run_cond H6_slack_alone "[$A_SPEC]"
     set_ctl '{"policy":"slack","chunk_mb":32,"spread":1,"rate_gbps":'$HALF',"burst_mb":32}'; run_cond H6_slack_half "[$A_SPEC]"
     stop_stack ;;
+  chunk)      # RQ5 remedy on the compute side / GPU-communication coupling: chunked_prefill_size 2048 (default 8192) changes both the
+              # short request's admission wait and the long request's KV exposure (4 x 288 MB chunks overlapping compute instead of one 1.15 GB tail)
+    export PD_EXTRA_ARGS="$PD_EXTRA_ARGS --chunked-prefill-size 2048"
+    launch_stack c2k 1 || exit 1
+    set_ctl '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32}';   run_cond B_half_c2k "[$A_SPEC]"
+    set_ctl '{'"$DEF"',"rate_gbps":0}';                        run_cond A_full_c2k "[$A_SPEC]"
+    run_cond C_nic1_c2k "[$A_SPEC]" "$BG_NIC1"
+    run_cond D_nicqp4_c2k "[$A_SPEC]" "$BG_QP4"
+    run_cond S_default_c2k "$SEQ_SPEC"
+    set_ctl '{"policy":"slack","chunk_mb":32,"spread":1,"rate_gbps":0}';    run_cond S_slack_c2k "$SEQ_SPEC"
+    run_cond D_nicqp4_slack_c2k "[$A_SPEC]" "$BG_QP4"
+    set_ctl '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32}';   run_cond H_half_c2k "[$A_SPEC]"
+    stop_stack ;;
   *) echo "unknown DNF_P2_PLAN=$PLAN"; exit 2 ;;
 esac
 log "p2_serving $PLAN done"

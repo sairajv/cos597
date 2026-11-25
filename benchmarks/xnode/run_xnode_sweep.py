@@ -190,6 +190,31 @@ def build(rep, link_gbps, link_gbps_host=None):
     add2("b12", "A256MB_Bqp4_burst250ms", dur(A), "[RQ3] A vs B 4 QPs bursts 250 ms on / 250 ms off at full rate", A=A, B=B_burst(GB, 0.25, 0.25, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}))
     add2("b12", "Apaced_Bqp4_paced_half", dur(A), f"[RQ3] A paced to 1/2 vs B 4 QPs paced to 1/2 (static split, no borrowing)", A=A_arr(256 * MB, 0.25, 44, jitter=0.15, pace=half), B=dict(B_cont(GB, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}), pace_gbps=half))
     add2("b12", "A256MB_Bqp4_paced_3of4", dur(A), f"[RQ3] A vs B 4 QPs paced to 3/4 link (over its entitlement, under the wire)", A=A, B=dict(B_cont(GB, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}), pace_gbps=0.75 * link_gbps))
+    # b13 (RQ7, three nodes): incast.  Victim A sends N0 -> N2; neighbour B sends N1 -> N2 (contention at the receiver N2 or in
+    # the fabric, NOT at a shared sender NIC); control Bs: the same neighbour sending from N0 (shared sender NIC, as in b1-b12).
+    # Needs --nodes=3; one process per GPU: A on GPU 0, B on GPU 0 of N1 (its own node) or GPU 1 of N0 (control).
+    if os.environ.get("DNF_XNODE_NODES", "2") == "3":
+        A3 = dict(A_arr(256 * MB, 0.25, 44, jitter=0.15), src_node=0, dst_node=2)
+        def Bin(nbytes=GB, env=None, pace=None, pattern="continuous", **kw):
+            d = {"pattern": pattern, "bytes": nbytes, "chunk": 0, "flows": 1, "src_gpu": 0, "dst_gpu": 1, "src_node": 1, "dst_node": 2}; d.update(kw)
+            if env: d["env"] = env
+            if pace: d["pace_gbps"] = pace
+            return d
+        QP4e = {"NCCL_IB_QPS_PER_CONNECTION": "4"}
+        add2("b13", "A_alone", dur(A3), "[incast] A=256MB N0->N2 alone", A=A3)
+        add2("b13", "A_paced_half", dur(A3), f"[incast] A alone paced to 1/2 link ({half:.1f} GB/s)", A=dict(A3, pace_gbps=half))
+        add2("b13", "A_Bin", dur(A3), "[incast] A N0->N2 vs B continuous 1GB N1->N2 (receiver-side contention, 1 QP each)", A=A3, B=Bin())
+        add2("b13", "A_Bin_qp4", dur(A3), "[incast] A vs B N1->N2 with 4 QPs", A=A3, B=Bin(env=QP4e))
+        add2("b13", "A_Bin_qp4_paced_half", dur(A3), f"[incast] A vs B N1->N2 4 QPs paced to 1/2 link", A=A3, B=Bin(env=QP4e, pace=half))
+        add2("b13", "A_Bin_burst50", dur(A3), "[incast] A vs B N1->N2 bursts 50 ms on/off", A=A3, B=Bin(pattern="burst", burst_s=0.05, idle_s=0.05))
+        add2("b13", "A_Bin_burst250", dur(A3), "[incast] A vs B N1->N2 bursts 250 ms on/off", A=A3, B=Bin(pattern="burst", burst_s=0.25, idle_s=0.25))
+        add2("b13", "A_Bin_small4MB", dur(A3), "[incast] A vs B N1->N2 continuous 4 MB transfers", A=A3, B=Bin(nbytes=4 * MB))
+        add2("b13", "Asl1_Bin_qp4", dur(A3), "[incast] A on SL 1 vs B N1->N2 4 QPs on SL 0", A=dict(A3, env={"NCCL_IB_SL": "1"}), B=Bin(env=QP4e))
+        add2("b13", "A_Bin_Bsend", dur(A3), "[incast+sender] A vs B N1->N2 AND B2 N0->N2 (GPU 1): receiver and sender contention, three flows into N2", A=A3, B=Bin(), B2=Bin(src_node=0, src_gpu=1, dst_gpu=2))
+        add2("b13", "A_Bsend", dur(A3), "[control] A vs B N0->N2 from GPU 1 (shared sender NIC, two-node case re-measured on this trio)", A=A3, B=Bin(src_node=0, src_gpu=1))
+        add2("b13", "A_Bsend_qp4", dur(A3), "[control] A vs B N0->N2 4 QPs (shared sender NIC)", A=A3, B=Bin(src_node=0, src_gpu=1, env=QP4e))
+        add2("b13", "A_Bout", dur(A3), "[incast] A N0->N2 vs B N2->N1 (receiver's outgoing traffic: full duplex check)", A=A3, B=Bin(src_node=2, dst_node=1, src_gpu=1, dst_gpu=1))
+        add2("b13", "A_Bin_qp8", dur(A3), "[incast] A vs B N1->N2 with 8 QPs", A=A3, B=Bin(env={"NCCL_IB_QPS_PER_CONNECTION": "8"}))
     return runs
 
 def nic_delta(meta_a, meta_b):
@@ -217,7 +242,8 @@ def main():
             if not os.path.exists(cout + "_meta.A.json"):
                 cfg = {"_duration_s": 10, "_label": f"calibration ({tag}): A continuous 1GB alone", "_env": env, "A": dict(B_cont(GB), src_gpu=GA, dst_gpu=GA)}
                 json.dump(cfg, open(cout + "_cfg.json", "w"), indent=1)
-                subprocess.run(["srun", "--nodes=2", "--ntasks=2", "--ntasks-per-node=1", "--export=ALL", "--kill-on-bad-exit=1", PY, XT, "--config", cout + "_cfg.json", "--out", cout, "--t0", str(time.time() + args.lead_s)], timeout=300)
+                NN = os.environ.get("DNF_XNODE_NODES", "2")
+                subprocess.run(["srun", f"--nodes={NN}", f"--ntasks={NN}", "--ntasks-per-node=1", "--export=ALL", "--kill-on-bad-exit=1", PY, XT, "--config", cout + "_cfg.json", "--out", cout, "--t0", str(time.time() + args.lead_s)], timeout=300)
             d = pd.read_csv(cout + "_A.csv"); d = d[d["i"] > 0]
             rates[tag] = float(d["bytes"].sum() / (d["t_done"].max() - d["t_issue"].min()) / 1e9)
             print(f"calibrated uncontended link rate [{tag}]: {rates[tag]:.2f} GB/s over {len(d)} transfers (transports {json.load(open(cout + '_meta.A.json')).get('nccl_transports_seen')})", flush=True)
@@ -233,7 +259,8 @@ def main():
         cfg_path = out + "_cfg.json"; json.dump(cfg, open(cfg_path, "w"), indent=1)
         t0 = time.time() + args.lead_s; w0 = time.time()
         print(f"[{idx+1}/{len(runs)}] {time.strftime('%H:%M:%S')} {block}/{name}: {cfg['_label']}", flush=True)
-        cmd = ["srun", "--nodes=2", "--ntasks=2", "--ntasks-per-node=1", "--export=ALL", "--kill-on-bad-exit=1", PY, XT, "--config", cfg_path, "--out", out, "--t0", str(t0)]
+        NN = os.environ.get("DNF_XNODE_NODES", "2")
+        cmd = ["srun", f"--nodes={NN}", f"--ntasks={NN}", "--ntasks-per-node=1", "--export=ALL", "--kill-on-bad-exit=1", PY, XT, "--config", cfg_path, "--out", out, "--t0", str(t0)]
         try:
             r = subprocess.run(cmd, capture_output=True, text=True, timeout=cfg["_duration_s"] + args.lead_s + 240)
         except subprocess.TimeoutExpired as e:   # job 18320545: a hung run (b6 Breverse) must not end the sweep
@@ -243,8 +270,10 @@ def main():
                 subprocess.run(["srun", "--overlap", "-N1", "-n1", "-w", node, "pkill", "-u", os.environ.get("USER", ""), "-f", "xnode_tenants.py"], capture_output=True)
             open(out + "_TIMEOUT.txt", "w").write(f"{e}\n"); continue
         w1 = time.time()
+        if not os.path.exists(out + "_meta.A.json") and os.path.exists(out + "_meta.N0.json"):
+            import shutil; shutil.copy(out + "_meta.N0.json", out + "_meta.A.json")   # three-node runs: node 0's record doubles as the 'A' record for the resumable skip and the analysis
         ma = json.load(open(out + "_meta.A.json")) if os.path.exists(out + "_meta.A.json") else None
-        mb = json.load(open(out + "_meta.B.json")) if os.path.exists(out + "_meta.B.json") else None
+        mb = json.load(open(out + "_meta.B.json")) if os.path.exists(out + "_meta.B.json") else (json.load(open(out + "_meta.N2.json")) if os.path.exists(out + "_meta.N2.json") else None)
         if r.returncode != 0 or ma is None or mb is None:
             print("   FAILED rc=", r.returncode, (r.stderr or "")[-1500:], flush=True); open(out + "_FAILED.log", "w").write(r.stdout + "\n" + r.stderr)
         else:

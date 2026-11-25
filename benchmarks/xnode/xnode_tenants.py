@@ -19,6 +19,9 @@ Tenant configuration (JSON object per tenant; keys starting with "_" are run-lev
   chunk        0 = one NCCL send per transfer; else each transfer is issued as ceil(bytes/chunk) sends of `chunk` bytes
   flows        number of (sender, receiver) process pairs for this tenant [1]
   direction    "ab" (node A -> node B, the default) or "ba"
+  src_node, dst_node   Phase II (>= 3 nodes, incast): indices into the job's node list; override direction.  The task with
+               SLURM_PROCID == src_node spawns the sender, == dst_node the receiver; the sender's node hosts the rendezvous.
+               Roles are then "N0", "N1", "N2", ...
   src_gpu, dst_gpu   local CUDA device index on the sending and receiving node [0]
   pace_gbps    > 0: software pacing of this tenant's transfers to the given rate (GB/s, 1e9 B/s); used for the
                measured fair-share baseline (B in RESEARCH_PLAN terms): the tenant alone, limited to 1/N of the path
@@ -147,8 +150,11 @@ def main():
     duration = cfg.pop("_duration_s"); label = cfg.pop("_label", ""); env = cfg.pop("_env", {}); nic_ms = float(cfg.pop("_nic_sample_ms", 0))
     for k, v in env.items(): os.environ[k] = str(v)
     os.environ.setdefault("NCCL_DEBUG", "INFO"); os.environ["NCCL_DEBUG_FILE"] = args.out + "_nccl.%h.%p.log"
-    role = args.role or ("A" if int(os.environ.get("SLURM_PROCID", "0")) == 0 else "B")
+    procid = int(os.environ.get("SLURM_PROCID", "0"))
+    role = args.role or ("A" if procid == 0 else "B")
     nodes = os.popen("scontrol show hostnames $SLURM_JOB_NODELIST").read().split() or [socket.gethostname()]
+    multi = len(nodes) > 2 or any(("src_node" in c) for k, c in cfg.items() if not k.startswith("_"))
+    if multi: role = f"N{procid}"
     master = args.master or nodes[0]
     # torch's tcp:// rendezvous is served by rank 0 (the sender), so a flow in direction "ba" must rendezvous at node B:
     # with node A as master the receiver connected to a port nobody listened on and the run hung (job 18320545, b6 Breverse).
@@ -165,10 +171,15 @@ def main():
         sampler[0].start()
     for n in names:
         c = cfg[n]; direction = c.get("direction", "ab")
-        sender_here = (role == "A") == (direction == "ab")
+        if multi:
+            src = int(c.get("src_node", 0 if direction == "ab" else 1)); dst = int(c.get("dst_node", 1 if direction == "ab" else 0))
+            if procid not in (src, dst): continue   # this node takes no part in this tenant
+            sender_here = procid == src; mhost = nodes[src]
+        else:
+            sender_here = (role == "A") == (direction == "ab"); mhost = master if direction == "ab" else master_ba
         for f in range(int(c.get("flows", 1))):
             port = args.base_port + fi; fi += 1
-            procs.append(ctx.Process(target=run_flow, args=(n, f, c, sender_here, master if direction == "ab" else master_ba, port, t0, stop_at, f"{args.out}_{n}{'_f%d' % f if c.get('flows', 1) > 1 else ''}.csv", q)))
+            procs.append(ctx.Process(target=run_flow, args=(n, f, c, sender_here, mhost, port, t0, stop_at, f"{args.out}_{n}{'_f%d' % f if c.get('flows', 1) > 1 else ''}.csv", q)))
     for p in procs: p.start()
     for p in procs: p.join()
     if sampler is not None: sampler[1].set(); sampler[0].join(timeout=5)
