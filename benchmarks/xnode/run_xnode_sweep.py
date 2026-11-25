@@ -148,7 +148,14 @@ def main():
         t0 = time.time() + args.lead_s; w0 = time.time()
         print(f"[{idx+1}/{len(runs)}] {time.strftime('%H:%M:%S')} {block}/{name}: {cfg['_label']}", flush=True)
         cmd = ["srun", "--nodes=2", "--ntasks=2", "--ntasks-per-node=1", "--export=ALL", "--kill-on-bad-exit=1", PY, XT, "--config", cfg_path, "--out", out, "--t0", str(t0)]
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=cfg["_duration_s"] + args.lead_s + 240)
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=cfg["_duration_s"] + args.lead_s + 240)
+        except subprocess.TimeoutExpired as e:   # job 18320545: a hung run (b6 Breverse) must not end the sweep
+            print(f"  TIMEOUT: {block}/{name} after {cfg['_duration_s'] + args.lead_s + 240:.0f} s; partial outputs kept, stray processes killed, continuing", flush=True)
+            subprocess.run(["scancel", "--signal=KILL", f"{os.environ.get('SLURM_JOB_ID', '')}.+"], capture_output=True) if os.environ.get("SLURM_JOB_ID") else None
+            for node in os.popen("scontrol show hostnames $SLURM_JOB_NODELIST").read().split():
+                subprocess.run(["srun", "--overlap", "-N1", "-n1", "-w", node, "pkill", "-u", os.environ.get("USER", ""), "-f", "xnode_tenants.py"], capture_output=True)
+            open(out + "_TIMEOUT.txt", "w").write(f"{e}\n"); continue
         w1 = time.time()
         ma = json.load(open(out + "_meta.A.json")) if os.path.exists(out + "_meta.A.json") else None
         mb = json.load(open(out + "_meta.B.json")) if os.path.exists(out + "_meta.B.json") else None

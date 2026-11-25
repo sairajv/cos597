@@ -41,3 +41,6 @@ job_id,job_name,step,node,start,end,rc,note
 18326333,dnf-a6-samenode-b,topology,della-l08g1,2026-11-24 22:24:17,2026-11-24 22:24:24,0,"bash scripts/discover_topology.sh environment/della/della-l08g1_job18326333"
 18326333,dnf-a6-samenode-b,sweep_rq2_rq3_rq7,della-l08g1,2026-11-24 22:24:24,2026-11-24 22:24:24,0,"bash -c /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python benchmarks/contention/run_sweep.py --reps 1 --only rq2,rq3,rq7 2>&1 | tee -a /home/sv4318/cos597/results/della/logs/sweep.log | tail -5"
 18326333,dnf-a6-samenode-b,phase2_nccl,della-l08g1,2026-11-24 22:24:24,2026-11-24 22:33:34,0,"bash -c /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python benchmarks/nccl/run_phase2.py 2>&1 | tee -a /home/sv4318/cos597/results/della/logs/phase2.log | tail -5"
+18320545,dnf-b-xnode-p3,topology,della-l09g4,2026-11-25 00:18:29,2026-11-25 00:18:39,0,"bash scripts/discover_topology.sh environment/della/della-l09g4"
+18320545,dnf-b-xnode-p3,xnode_sweep,della-l09g4,della-l09g6,2026-11-25 00:18:40,2026-11-25 00:32:34,1,"run_xnode_sweep.py --only b4,b5,b6,b1h,b4h"
+18326437,dnf-d-fairness-8b,pd_launch,della-l09g4,della-l09g6,2026-11-25 00:33:05,2026-11-25 00:35:09,0,"backend=mooncake model=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218"

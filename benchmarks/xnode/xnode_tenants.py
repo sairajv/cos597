@@ -124,7 +124,11 @@ def main():
     for k, v in env.items(): os.environ[k] = str(v)
     os.environ.setdefault("NCCL_DEBUG", "INFO"); os.environ["NCCL_DEBUG_FILE"] = args.out + "_nccl.%h.%p.log"
     role = args.role or ("A" if int(os.environ.get("SLURM_PROCID", "0")) == 0 else "B")
-    master = args.master or os.popen("scontrol show hostnames $SLURM_JOB_NODELIST").read().split()[0]
+    nodes = os.popen("scontrol show hostnames $SLURM_JOB_NODELIST").read().split() or [socket.gethostname()]
+    master = args.master or nodes[0]
+    # torch's tcp:// rendezvous is served by rank 0 (the sender), so a flow in direction "ba" must rendezvous at node B:
+    # with node A as master the receiver connected to a port nobody listened on and the run hung (job 18320545, b6 Breverse).
+    master_ba = nodes[1] if len(nodes) > 1 else master
     names = [k for k in cfg if not k.startswith("_")]
     host = socket.gethostname(); t0 = args.t0; stop_at = t0 + duration
     ctx = mp.get_context("spawn"); q = ctx.Queue(); procs = []; fi = 0
@@ -134,7 +138,7 @@ def main():
         sender_here = (role == "A") == (direction == "ab")
         for f in range(int(c.get("flows", 1))):
             port = args.base_port + fi; fi += 1
-            procs.append(ctx.Process(target=run_flow, args=(n, f, c, sender_here, master, port, t0, stop_at, f"{args.out}_{n}{'_f%d' % f if c.get('flows', 1) > 1 else ''}.csv", q)))
+            procs.append(ctx.Process(target=run_flow, args=(n, f, c, sender_here, master if direction == "ab" else master_ba, port, t0, stop_at, f"{args.out}_{n}{'_f%d' % f if c.get('flows', 1) > 1 else ''}.csv", q)))
     for p in procs: p.start()
     for p in procs: p.join()
     res = {}

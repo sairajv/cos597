@@ -45,7 +45,10 @@ for block in blocks:
         s = summ(d["host_ms"])
         env = meta.get("env", {}); key = refkey(A, run, env); transport = "host-staged" if env.get("NCCL_NET_GDR_LEVEL") == "LOC" else "gdr"
         competitors = [k for k in cfg if k != "A"]; N = 1 + len(competitors)
-        alone_runs = ref_alone.get(key, []); al = None
+        alone_runs = ref_alone.get(key, []); alone_exact = bool(alone_runs)
+        if not alone_runs:   # no uncontended run with the identical schedule (b5 has none): fall back to the same bytes and transport, flagged
+            alone_runs = [r for k2, rr in ref_alone.items() if k2[0] == key[0] and k2[4] == key[4] for r in rr]
+        al = None
         if alone_runs:
             ad = pd.concat([clean_arrivals(load(b, r))[0] for b, r in alone_runs]); al = summ(ad["host_ms"])
         paced = None
@@ -75,7 +78,7 @@ for block in blocks:
                     nic[f"nic_{role}_{dev}_xmit_MB"] = (c.get("port_xmit_data", 0) - b0.get("port_xmit_data", 0)) * 4 / 1e6
         ci = boot_ci_median(d["host_ms"]) if len(d) > 1 else (np.nan, np.nan)
         r = {"block": block, "run": run, "label": meta.get("label", ""), "transport": transport, "A_bytes": int(A["bytes"]), "A_size": human_bytes(int(A["bytes"])), "A_pace_gbps": A.get("pace_gbps", 0),
-             "N_tenants": N, "competitors": ";".join(f"{c}:{cfg[c].get('pattern')}x{cfg[c].get('flows', 1)}/{human_bytes(int(cfg[c]['bytes']))}" + (f"/chunk{human_bytes(int(cfg[c]['chunk']))}" if cfg[c].get("chunk") else "") + (f"/{cfg[c]['env']}" if cfg[c].get("env") else "") for c in competitors),
+             "alone_ref_exact_schedule": alone_exact, "N_tenants": N, "competitors": ";".join(f"{c}:{cfg[c].get('pattern')}x{cfg[c].get('flows', 1)}/{human_bytes(int(cfg[c]['bytes']))}" + (f"/chunk{human_bytes(int(cfg[c]['chunk']))}" if cfg[c].get("chunk") else "") + (f"/{cfg[c]['env']}" if cfg[c].get("env") else "") for c in competitors),
              "n": s.get("n", 0), "n_dropped": ndrop, "median_ms": s.get("median"), "ci_lo": ci[0], "ci_hi": ci[1], "p90_ms": s.get("p90"), "p99_ms": s.get("p99"), "max_ms": s.get("max"),
              "alone_median_ms": al["median"] if al else np.nan, "alone_p99_ms": al["p99"] if al else np.nan,
              "slowdown_vs_uncontended_med": s.get("median") / al["median"] if al else np.nan, "slowdown_vs_uncontended_p99": s.get("p99") / al["p99"] if al else np.nan,
