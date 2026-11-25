@@ -597,15 +597,86 @@ arbitration), and it does nothing about the intra-tenant head-of-line wait of §
 requests; counters on both nodes.
 
 ## 7. Limitations specific to Della so far
-1. The two GPUs of our allocation share the node with two GPUs of other jobs (PCIe root, NIC, host memory): an
-   uncontrolled background. Re-measured baselines bound it, as on Adroit.
+1. Jobs up to 18320004 shared their nodes with other jobs (PCIe root, NIC, host memory): an uncontrolled background, which
+   contaminated one fairness job (kept as `pd_fair_contaminated_18320005`). Every two-node job from 18320544 on is `--exclusive`
+   and records co-located jobs at start (none).
 2. GPU and NIC are on different NUMA nodes on the `sxm` nodes used so far; GPUDirect must be forced and verified per
    library, and results on a NIC-local GPU may differ.
 3. One HDR100 NIC per node: 12.5 GB/s is 7.5x slower than the intra-node NVLink pair, so cross-node KV transfer, not
    the GPU-side copy, is the bottleneck of a P/D deployment on this hardware.
-4. Fabric topology (switch hops between the two nodes) not yet recorded; the node pairs differ between jobs
-   (l09g5/6, l07g6/l09g7), so the path may differ in hop count between runs.
+4. Fabric topology (switch hops between the two nodes) is not recorded: `ibnetdiscover` / `ibtracert` need UMAD access, which
+   the login node refuses. HCA LIDs, SM LID and link rate are recorded per node from job 18355669 on. The node pairs differ
+   between jobs (l08g1/l09g6, l09g6/l09g7, l08g3/l09g6, l09g4/l09g6, l08g4/l08g6), so hop counts may differ between runs; the
+   one-neighbour law and the per-QP ratios reproduced across all pairs.
 5. `ucx_perftest` refuses cuda<->cuda memory on the compute nodes for both the put and the tag tests ("Unsupported
    memory types", jobs 18312279 and 18314076) although its CUDA module loads on the login node; a loopback diagnostic
    is attached to job 18320004. GPU-memory RDMA bandwidth is therefore established with NCCL (`GDRDMA`, 10.7 GB/s)
    and with the SGLang/Mooncake transfer itself (9.1 GB/s), not with UCX.
+6. One repetition for most blocks; b2 and b7 were repeated (per-QP effects to 0.02x; the multi-communicator collapse varies).
+7. Service level 1 only; the SL-to-VL map and VL arbitration weights of the subnet manager are not visible to us, so §3.7 and
+   §6.2 show what *this* fabric's configuration does, not what InfiniBand QoS does in general.
+8. Neighbours are NCCL flows (and one SGLang co-tenant); the serving mechanisms were tested on Qwen3-8B with Mooncake only.
+   No incast (>= 3 nodes), no cross-node compute co-tenancy, no RoCE.
+9. The first-token time of short prompts is bimodal even uncontended (§5.4); condition medians for 512- and 2 k-token prompts
+   are therefore mixtures, and only the paired per-request tables (`pd_fair*_paired.csv`) should be cited for them.
+
+## 8. Answers to the research questions, as far as the Della evidence goes
+
+**Q1. Does the interference persist across the InfiniBand fabric?** Partly. With one queue pair per tenant a saturating
+neighbour costs a victim exactly its fair share — 1.90–1.99x, within 2 % of the paced half-link baseline, for 64 MB to 1 GB
+transfers, bursty or continuous, whatever the chunk size (§3.1, §3.4, §3.5). Interference *beyond* the fair share appears
+in three places: when the neighbour has k queue pairs (victim at 1/(k+1) of the wire: 2.9x / 4.6x / 7.6x for k = 2 / 4 / 8,
+reproduced to 0.02x, §3.2, §3.7); on the same node, where every NCCL kernel-level transport exceeds the share (4.1x–7.5x
+for two tenants, 27x for four on P2P, §4); and inside the serving system, where the inflated time of a tenant's *largest*
+KV transfer is paid by every smaller request queued behind it (§5.4). Mixed transports and reverse flows do not add
+interference: a reverse-direction neighbour is free, two host-staged flows do not touch each other, and a GPUDirect/host-
+staged pair shares by per-QP max-min (§3.4–3.6).
+
+**Q2. Fabric or implementation?** The arbitration is a fabric property: the HCA (and VL arbiter) serves active queue pairs
+round-robin with max-min semantics, and classes (service levels) before queue pairs (§3.6, §3.7). What a tenant *presents*
+to that arbiter — how many queue pairs, which transport and hence what demand, how transfers are issued — is an
+implementation choice, and the interference beyond fair share arises exactly where an implementation choice (more lanes)
+meets per-lane arbitration. The within-tenant head-of-line wait (a 78 MB send waiting 0.7 s behind a 1.15 GB send, §5.4) is
+pure implementation (FIFO in the KV sender).
+
+**Q3. How far beyond the fair share?** One lane each: ratio to the measured fair share 0.995–1.02. k lanes against one:
+1.46x / 2.32x / 3.84x beyond the per-tenant share (k = 2 / 4 / 8). Mixed transports: the lower-demand flow keeps its
+demand (host-staged victim vs GPUDirect neighbour 1.04x; GPUDirect victim vs host-staged neighbour 1.78x, 0.90 of the
+share). Same node: 2.0x–3.8x beyond the share for two tenants on NCCL's kernel transports (§4). In the serving system the
+network neighbours stay at or below the fair-share allowance for the 0.5B model (0 % violations at delta >= 25 ms, §5.3)
+and cost the 8B model its bandwidth share of the largest transfer (+89 ms per 8 k request for a saturating 1-QP neighbour,
++30 for a 3 GB/s one, +332 for a 4-QP one; all within 10–25 % of the max-min prediction, §5.4).
+
+**Q4. Token-latency violations?** Against T^ISO = T^alone + (N-1) x transfer_alone: network neighbours with one lane
+produce none for the 0.5B tenant and 14 % of first tokens > 50 ms, 2–3.5 % > 100 ms, 1.2 % > 250 ms for the 8B tenant; a
+4-lane neighbour produces 71 % > 50 ms and 44 % > 250 ms, the level of a compute co-tenant (33–50 % > 50 ms, 28–44 % >
+250 ms, through prefill queueing with 3.5 % of the link in use, §5.2–5.4). Later tokens follow the first token. The
+tenant's own traffic adds, uncontended, a bimodal first-token time for short prompts (63–81 ms or 600–920 ms, §5.4).
+
+**Q5. Which mechanisms suffice?** (a) *A fabric service level of its own*: complete against lane multiplication, no
+uncontended cost, in the harness (4.59x -> 2.11x) and in the KV engine (`MC_IB_SL=1`: the 4-QP neighbour costs exactly what
+a 1-QP neighbour costs, 1.2 % > 250 ms instead of 44 %), §3.7, §6.2. (b) *Lane parity*: exact in the harness (1.99x at
+k = 4 and 8), partial in the KV engine (+332 -> +172 ms) and double-edged — the four-QP engine over-takes against a
+one-QP neighbour (§3.6, §6.1). (c) *Bounded messages*: no (4.60x -> 3.93x; the neighbour's load, not its message size, is
+what the victim pays for). (d) *Neighbour pacing*: works through max-min (a 3 GB/s neighbour costs +30 ms) but is the
+neighbour's choice, not the victim's. (e) *Chunk interleaving in the sender*: the remedy for the within-tenant head-of-line
+wait, shown on NVLink (RQ4b, §4), not yet in the KV engine. (f) Nothing tested touches the compute co-tenant (a scheduler
+problem, FairInference's domain). TENT as a backend: §6.3 (pending).
+
+**Q6. What remains after Nuska, Justitia and TENT?** Justitia's end-host pacing and per-tenant tokens would address lane
+multiplication at the sender; this campaign did not run Justitia, but shows that the fabric's own classes already do the
+same at zero cost when the operator maps tenants to service levels. Nuska orders a tenant's flows by laxity against an SLO
+and would remove the within-tenant head-of-line wait, but with an SLO objective rather than a share. TENT offers three
+priority tiers and optional deadlines through its own API (not reachable from SGLang 0.5.23). What none of them provides,
+and what the measurements call for, is *per-tenant* sharing inside a class: two tenants on the same service level are back
+to per-QP arbitration, and a tenant that defends itself with more lanes becomes the aggressor towards the next one.
+
+**Q7. Evidence for a new abstraction?** The evidence is for a *tenant key at the arbiter*: today the de facto key is the
+queue pair (end-host configurable, hence gameable: §3.2, §6.1), and the only fabric-level key is the service level (15
+classes, operator-assigned, class-level: §3.7, §6.2). A per-tenant share needs either a budget of lanes per tenant enforced
+for everyone or an arbiter that weighs by tenant rather than by lane or class; the per-request deadlines that the
+within-tenant wait calls for are a second, orthogonal need. Whether that is a new abstraction or a disciplined use of
+service levels plus a lane budget is not settled by two-node experiments; the discriminating test is two or more tenants
+inside one class against a lane-multiplying third (not yet run), and a fan-in (incast) of several prefill senders into one
+decode node (not yet run, needs >= 3 exclusive nodes).
+
