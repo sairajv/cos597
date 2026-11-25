@@ -62,6 +62,20 @@ for block in BLOCKS:
                     else: cur[1] = max(cur[1], c_)
                 if cur: busy += cur[1] - cur[0]
                 row["neighbour_busy_frac"] = busy / (b["t_done"].max() - b["t_issue"].min())
+        # foreign traffic on the shared HCA (non-exclusive nodes: other users' jobs, mostly GPFS I/O): NIC bytes minus our tenants' bytes
+        ours = dcl["bytes"].sum() + (b["bytes"].sum() if os.path.exists(bf) and len(b) else 0.0)
+        for role, col in (("A", "xmit_bytes"), ("B", "rcv_bytes")):
+            nf2 = f"{d}/{run}_nic.{role}.csv"
+            if os.path.exists(nf2):
+                s2 = pd.read_csv(nf2); s2 = s2[s2["dev"].str.startswith("mlx5_0")].sort_values("t")
+                w0, w1 = dcl["t_issue"].min(), dcl["t_done"].max(); s2 = s2[(s2["t"] >= w0) & (s2["t"] <= w1)]
+                if len(s2) > 2:
+                    tot = s2[col].iloc[-1] - s2[col].iloc[0]; dtw = s2["t"].iloc[-1] - s2["t"].iloc[0]
+                    # our tenants' bytes inside the same window (B is continuous: scale by window fraction)
+                    ob = dcl["bytes"].sum()
+                    if os.path.exists(bf) and len(b):
+                        bb = b[(b["t_issue"] >= w0) & (b["t_done"] <= w1)]["bytes"].sum(); ob += bb
+                    row[f"foreign_{'xmit' if role == 'A' else 'rcv'}_gbps"] = max(0.0, tot - ob) / dtw / 1e9
         nf = f"{d}/{run}_nic.A.csv"
         if os.path.exists(nf):
             s = pd.read_csv(nf); s = s[s["dev"].str.startswith("mlx5_0")].sort_values("t"); s["dx"] = s["xmit_bytes"].diff(); s["dt"] = s["t"].diff(); s = s[s["dt"] > 0]
@@ -73,7 +87,7 @@ R = pd.DataFrame(rows)
 if len(R):
     R.to_csv(f"{PROC}/p2_xnode_servicelag.csv", index=False)
     md = ["# RQ3/RQ4 in the NCCL harness: equal average load, different burstiness; aggregate pacing of a multi-QP neighbour\n", f"Victim A: 256 MB random arrivals (period 0.25 s, jitter 0.15 s). Entitlement r = C/2 with C the in-job calibrated wire rate. deficit = completion time beyond bytes/r; L = service deficit in MB.\n"]
-    cols = ["block", "run", "n", "fct_med", "fct_p90", "fct_p99", "fct_max", "ratio_to_paced_half", "ratio_to_alone", "frac_beyond_paced_10ms", "frac_beyond_paced_25ms", "deficit_med_ms", "deficit_p90_ms", "deficit_max_ms", "L_p90_MB", "L_max_MB", "neighbour_gbps", "neighbour_busy_frac", "nic20ms_p10_gbps", "nic20ms_p90_gbps", "nic20ms_frac_idle", "nic20ms_frac_saturated"]
+    cols = ["block", "run", "n", "fct_med", "fct_p90", "fct_p99", "fct_max", "ratio_to_paced_half", "ratio_to_alone", "frac_beyond_paced_10ms", "frac_beyond_paced_25ms", "deficit_med_ms", "deficit_p90_ms", "deficit_max_ms", "L_p90_MB", "L_max_MB", "neighbour_gbps", "neighbour_busy_frac", "nic20ms_p10_gbps", "nic20ms_p90_gbps", "nic20ms_frac_idle", "nic20ms_frac_saturated", "foreign_xmit_gbps", "foreign_rcv_gbps"]
     md.append(R[[c for c in cols if c in R]].to_string(index=False, float_format=lambda x: f"{x:.2f}")); md.append("")
     open(f"{PROC}/p2_xnode_servicelag_summary.md", "w").write("\n".join(md)); print("\n".join(md))
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))

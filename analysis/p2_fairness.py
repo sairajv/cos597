@@ -143,10 +143,26 @@ for cond, df in frames.items():
         w = s.set_index(pd.to_datetime(s["t_wall"], unit="s"))["dx"].resample("100ms").sum() / 0.1 / 1e9
         act = w[w > 0.5]
         row.update(nic_xmit_total_GB=s["dx"].sum() / 1e9, nic_100ms_active_med_gbps=act.median() if len(act) else np.nan, nic_100ms_active_p90_gbps=act.quantile(.9) if len(act) else np.nan, nic_100ms_max_gbps=w.max())
-    bgf = f"{D}/bg_{cond}_B.csv"
+    bgf = f"{D}/bg_{cond}_B.csv"; b = None
     if os.path.exists(bgf):
         b = pd.read_csv(bgf); b = b[b["i"] > 0]
         if len(b): row.update(neighbour_gbps=b["bytes"].sum() / (b["t_done"].max() - b["t_issue"].min()) / 1e9, neighbour_transfers=len(b), neighbour_label=json.load(open(f"{D}/bg_{cond}.json")).get("_label", ""))
+    # foreign traffic on the shared HCAs during the trace window (non-exclusive nodes): NIC bytes minus our KV bytes minus the neighbour's bytes.
+    # The neighbour's rows carry t_issue/t_done relative to ITS t0 (bg JSON has no epoch), so its bytes are scaled by the window fraction.
+    if ns and "p_request_received_ts" in df and df["p_request_received_ts"].notna().any():
+        w0, w1 = df["p_request_received_ts"].min(), df["d_request_finished_ts"].max() if "d_request_finished_ts" in df else df["p_request_received_ts"].max() + 2
+        kvb = df["kv_bytes"].sum() if "kv_bytes" in df else df["prompt_tokens"].sum() * 147456.0
+        for f in ns:
+            node = os.path.basename(f)[len(f"nicsample_{cond}_"):-4]
+            s = pd.read_csv(f); s = s[s["dev"].str.startswith("mlx5_0")].sort_values("t_wall"); s = s[(s["t_wall"] >= w0) & (s["t_wall"] <= w1)]
+            if len(s) < 3: continue
+            dtw = s["t_wall"].iloc[-1] - s["t_wall"].iloc[0]; is_prefill = (f == ns[0])
+            col = "xmit_bytes" if is_prefill else "rcv_bytes"; tot = s[col].iloc[-1] - s[col].iloc[0]
+            nb_ = 0.0
+            if b is not None and len(b):
+                span = b["t_done"].max() - b["t_issue"].min(); nb_ = b["bytes"].sum() * min(1.0, dtw / span) if span > 0 else 0.0
+            row[f"foreign_{'xmit_prefill' if is_prefill else 'rcv_decode'}_gbps"] = max(0.0, tot - kvb - nb_) / dtw / 1e9
+            row[f"nic_total_{'xmit_prefill' if is_prefill else 'rcv_decode'}_gbps"] = tot / dtw / 1e9
     pac.append(row)
 PACE = pd.DataFrame(pac); PACE.to_csv(f"{PROC}/{TAG}_pacer.csv", index=False)
 md.append("## Pacer / neighbour validation: set rate vs achieved KV rate per request (8 k = 1.15 GB; 512 = 78 MB), 100 ms-window NIC rate of the prefill node while active, neighbour throughput\n"); md.append(PACE.to_string(index=False, float_format=lambda x: f"{x:.2f}")); md.append("")
