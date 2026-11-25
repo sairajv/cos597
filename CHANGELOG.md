@@ -4,6 +4,7 @@ Newest first. Record every change of substance: new experiments, changed code, c
 
 ## 2026-11-25 — Della, night runs
 
+* 10:50 **block b9 submitted (18358312)**: the discriminating test of §8 Q7 — two tenants inside one service-level class against a 4-QP third (equal lanes; within-class lane multiplication; equal lane budget for all; one class per tenant).
 * 10:28–10:38 **serving-side service level (18355671, `MC_IB_SL=1`)**: the 4-QP neighbour now costs exactly what a 1-QP neighbour costs (+93 ms per 8 k request, 14 % > 50 ms, 1.2 % > 250 ms vs 71 % / 44 % without it); uncontended unchanged. Fabric SL/VL classes are a complete per-class remedy here. `DELLA_REPORT.md` §6.2.
 * 10:16–10:27 **serving-side QP parity (18355670, `MC_NUM_QP_PER_EP=4`)**: against the 4-QP neighbour the 8 k cost falls from +332 to +172 ms and 250 ms violations from 44 % to 3.5 %, but the share is not fully restored (KV path at 4.3 GB/s, not 6.1); against a 1-QP neighbour the 4-QP engine takes more than its share (+37 instead of +89 ms). `DELLA_REPORT.md` §6, §6.1.
 * 10:09–10:16 **sweep block b8 (18355669)**: a victim on IB service level 1 keeps a per-class half of the link against a 4-QP neighbour on SL 0 (2.11x instead of 4.59x; 1.99x against a 1-QP neighbour, so no priority, a separate class); traffic class 106 inert; QP parity exact at k = 8, 2-vs-8 QPs gives 4.44x (5x predicted). `DELLA_REPORT.md` §3.7.

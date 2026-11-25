@@ -134,6 +134,18 @@ def build(rep, link_gbps, link_gbps_host=None):
     add("b8", "A256MB_Bqp8", dur(A), "A=256MB vs B 1 flow with 8 QPs (reference)", A=A, B=B_cont(GB, env=QP8))
     add("b8", "Aqp8_Bqp8", dur(A), "A=256MB with 8 QPs vs B 8 QPs (QP parity at k = 8)", A=dict(A, env=QP8), B=B_cont(GB, env=QP8))
     add("b8", "Aqp2_Bqp8", dur(A), "A=256MB with 2 QPs vs B 8 QPs (partial parity: expect 2/10 of the wire)", A=dict(A, env={"NCCL_IB_QPS_PER_CONNECTION": "2"}), B=B_cont(GB, env=QP8))
+    # ---- b9: two tenants inside one service-level class against a lane-multiplying third (victim period 0.3 s: own references)
+    QP4 = {"NCCL_IB_QPS_PER_CONNECTION": "4"}; SL1 = {"NCCL_IB_SL": "1"}
+    A = A_arr(256 * MB, 0.3, 30)
+    add("b9", "A256MB_alone", dur(A), "A=256MB alone (period 0.3)", A=A)
+    add("b9", "A256MB_paced_half", dur(A), f"A=256MB alone paced to 1/2 link = {half:.1f} GB/s", A=A_arr(256 * MB, 0.3, 30, pace=half))
+    add("b9", "A256MB_paced_1of3", dur(A), f"A=256MB alone paced to 1/3 link = {link_gbps/3:.1f} GB/s (fair share among three tenants)", A=A_arr(256 * MB, 0.3, 30, pace=link_gbps / 3))
+    add("b9", "A_A2", dur(A), "A=256MB vs A2 continuous 1GB, 1 QP each, same class (reference, N = 2)", A=A, A2=B_cont(GB))
+    add("b9", "A_A2_Bqp4", dur(A), "A, A2 (1 QP each) and B with 4 QPs, all on SL 0: expect A at 1/6 of the wire", A=A, A2=B_cont(GB), B=B_cont(GB, env=QP4))
+    add("b9", "Asl1_A2sl1_Bqp4", dur(A), "A and A2 (1 QP each) on SL 1, B with 4 QPs on SL 0: class half shared by two lanes, expect A at 1/4", A=dict(A, env=SL1), A2=B_cont(GB, env=SL1), B=B_cont(GB, env=QP4))
+    add("b9", "Asl1_A2sl1qp4_Bqp4", dur(A), "A (1 QP) and A2 (4 QPs) on SL 1, B 4 QPs on SL 0: within-class lane multiplication, expect A at 1/10", A=dict(A, env=SL1), A2=B_cont(GB, env=dict(SL1, **QP4)), B=B_cont(GB, env=QP4))
+    add("b9", "Aqp4_A2qp4_Bqp4", dur(A), "A, A2, B all with 4 QPs on SL 0 (equal lane budget): expect A at 1/3", A=dict(A, env=QP4), A2=B_cont(GB, env=QP4), B=B_cont(GB, env=QP4))
+    add("b9", "Asl1_A2sl2_Bqp4", dur(A), "A on SL 1, A2 on SL 2, B 4 QPs on SL 0 (one class per tenant): expect A at 1/3 if SL 2 is its own VL", A=dict(A, env=SL1), A2=B_cont(GB, env={"NCCL_IB_SL": "2"}), B=B_cont(GB, env=QP4))
     return runs
 
 def nic_delta(meta_a, meta_b):
