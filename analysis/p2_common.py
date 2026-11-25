@@ -6,7 +6,6 @@ warnings.filterwarnings("ignore")
 RX_STATS = re.compile(r"ReqTimeStats\(rid=(?P<rid>[^,]+), bootstrap_room=(?P<room>[^,]+), input_len=(?P<inlen>\d+), cached_input_len=(?P<cached>\d+), output_len=(?P<outlen>\d+), attempts=(?P<att>\d+), type=(?P<type>\w+)\): (?P<rest>.*)$")
 RX_FIN = re.compile(r"Finish: obj=GenerateReqInput\(rid='(?P<rid>[^']+)'.*?bootstrap_room=(?P<room>-?\d+)")
 TS = ["request_received_ts", "forward_entry_time", "prefill_finished_time", "request_finished_ts"]
-WIRE = json.load(open(f"{D}/wire.json")) if os.path.exists(f"{D}/wire.json") else {}
 
 def parse_stats(path):
     rows = []
