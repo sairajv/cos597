@@ -1,0 +1,28 @@
+$ hostname; date; uname -a; cat /etc/os-release; echo "SLURM_JOB_ID=${SLURM_JOB_ID:-} SLURM_JOB_NODELIST=${SLURM_JOB_NODELIST:-} SLURM_JOB_GPUS=${SLURM_JOB_GPUS:-} SLURM_STEP_GPUS=${SLURM_STEP_GPUS:-} CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-}"; nproc; free -g
+della-l08g4
+Wed Nov 25 10:08:58 AM EST 2026
+Linux della-l08g4 5.14.0-687.66.1.el9_8.x86_64 #1 SMP PREEMPT_DYNAMIC Wed Nov 4 01:06:19 EST 2026 x86_64 x86_64 x86_64 GNU/Linux
+NAME="Red Hat Enterprise Linux"
+VERSION="9.8 (Plow)"
+ID="rhel"
+ID_LIKE="fedora"
+VERSION_ID="9.8"
+PLATFORM_ID="platform:el9"
+PRETTY_NAME="Red Hat Enterprise Linux 9.8 (Plow)"
+ANSI_COLOR="0;31"
+LOGO="fedora-logo-icon"
+CPE_NAME="cpe:/o:redhat:enterprise_linux:9::baseos"
+HOME_URL="https://www.redhat.com/"
+DOCUMENTATION_URL="https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/9"
+BUG_REPORT_URL="https://issues.redhat.com/"
+
+REDHAT_BUGZILLA_PRODUCT="Red Hat Enterprise Linux 9"
+REDHAT_BUGZILLA_PRODUCT_VERSION=9.8
+REDHAT_SUPPORT_PRODUCT="Red Hat Enterprise Linux"
+REDHAT_SUPPORT_PRODUCT_VERSION="9.8"
+SLURM_JOB_ID=18355669 SLURM_JOB_NODELIST=della-l08g[4,6] SLURM_JOB_GPUS=0,1,2,3 SLURM_STEP_GPUS=0,1 CUDA_VISIBLE_DEVICES=0,1
+16
+               total        used        free      shared  buff/cache   available
+Mem:            1006          26         282           0         703         980
+Swap:              1           0           1
+[exit 0]

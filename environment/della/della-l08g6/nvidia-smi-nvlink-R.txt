@@ -1,0 +1,28 @@
+$ nvidia-smi nvlink -R
+GPU 0: NVIDIA A100-SXM4-80GB (UUID: GPU-77778a79-1ab4-832d-c0af-8c521897325f)
+	 Link 0: Remote Device 00000000:41:00.0: Link 8
+	 Link 1: Remote Device 00000000:41:00.0: Link 9
+	 Link 2: Remote Device 00000000:C1:00.0: Link 8
+	 Link 3: Remote Device 00000000:C1:00.0: Link 9
+	 Link 4: Remote Device 00000000:81:00.0: Link 4
+	 Link 5: Remote Device 00000000:81:00.0: Link 5
+	 Link 6: Remote Device 00000000:81:00.0: Link 6
+	 Link 7: Remote Device 00000000:81:00.0: Link 7
+	 Link 8: Remote Device 00000000:41:00.0: Link 4
+	 Link 9: Remote Device 00000000:41:00.0: Link 5
+	 Link 10: Remote Device 00000000:C1:00.0: Link 4
+	 Link 11: Remote Device 00000000:C1:00.0: Link 5
+GPU 1: NVIDIA A100-SXM4-80GB (UUID: GPU-3d2431f6-1f2a-4779-5b6e-d69e8aa6171b)
+	 Link 0: Remote Device 00000000:C1:00.0: Link 0
+	 Link 1: Remote Device 00000000:C1:00.0: Link 1
+	 Link 2: Remote Device 00000000:C1:00.0: Link 2
+	 Link 3: Remote Device 00000000:C1:00.0: Link 3
+	 Link 4: Remote Device 00000000:01:00.0: Link 8
+	 Link 5: Remote Device 00000000:01:00.0: Link 9
+	 Link 6: Remote Device 00000000:81:00.0: Link 8
+	 Link 7: Remote Device 00000000:81:00.0: Link 9
+	 Link 8: Remote Device 00000000:01:00.0: Link 0
+	 Link 9: Remote Device 00000000:01:00.0: Link 1
+	 Link 10: Remote Device 00000000:81:00.0: Link 0
+	 Link 11: Remote Device 00000000:81:00.0: Link 1
+[exit 0]

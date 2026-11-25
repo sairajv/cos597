@@ -1,0 +1,2 @@
+$ lsmod | grep -E "peermem|nv_peer|nvidia|ib_core|mlx5|rdma_ucm|ib_uverbs|xpmem|knem" | awk "{print \$1}" | sort | tr "\n" " "
+drm drm_client_lib drm_display_helper drm_kms_helper drm_ttm_helper fwctl ib_core ib_uverbs macsec mlx5_core mlx5_fwctl mlx5_ib mlx_compat mlxdevm mlxfw nvidia nvidia_drm nvidia_fs nvidia_modeset nvidia_peermem nvidia_uvm pci_hyperv_intf psample rdma_cm rdma_ucm tls video [exit 0]
