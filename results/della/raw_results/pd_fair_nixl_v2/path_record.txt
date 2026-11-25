@@ -1,0 +1,39 @@
+backend=nixl ib_device=mlx5_0 model=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775
+prefill della-l08g3 GPU 0; decode della-l09g6 GPU 0
+== della-l08g3 topo
+	[4mGPU0	GPU1	NIC0	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NV4	NODE	0-15	0		N/A
+GPU1	NV4	 X 	NODE	0-15	0		N/A
+NIC0	NODE	NODE	 X 				
+
+nvidia_peermem=3
+0000:01:00.0 vendor=0x10de numa=0
+0000:25:00.0 vendor=0x15b3 numa=0
+0000:41:00.0 vendor=0x10de numa=0
+0000:81:00.0 vendor=0x10de numa=1
+0000:c1:00.0 vendor=0x10de numa=1
+srun: error: della-l08g3: task 0: Exited with exit code 1
+srun: Terminating StepId=18326439.5
+== della-l09g6 topo
+	[4mGPU0	GPU1	NIC0	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NV4	NODE	0-15	0		N/A
+GPU1	NV4	 X 	NODE	0-15	0		N/A
+NIC0	NODE	NODE	 X 				
+
+nvidia_peermem=3
+0000:01:00.0 vendor=0x10de numa=0
+0000:25:00.0 vendor=0x15b3 numa=0
+0000:41:00.0 vendor=0x10de numa=0
+0000:81:00.0 vendor=0x10de numa=1
+0000:c1:00.0 vendor=0x10de numa=1
+srun: error: della-l09g6: task 0: Exited with exit code 1
+srun: Terminating StepId=18326439.7
+PD_BACKEND=nixl
+PD_DECODE_GPU=0
+PD_DECODE_NODE=della-l09g6
+PD_EXTRA_ARGS=--mem-fraction-static 0.7 --attention-backend triton --sampling-backend pytorch
+PD_IB_DEVICE=mlx5_0
+PD_MODEL=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775
+PD_PREFILL_GPU=0
+PD_PREFILL_NODE=della-l08g3
+PD_TAG=pdfair_nixl_nixl_v2

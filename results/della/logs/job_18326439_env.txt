@@ -1,0 +1,97 @@
+date: Wed Nov 25 07:11:28 AM EST 2026
+job: 18326439 name=dnf-d-fairness-nixl-v2 nodes=della-l08g3,della-l09g6 gpus=0,1,2,3 gres=4 cpus=16 partition=gputest account=mpmilano qos=gpu-test
+JobId=18326439 JobName=dnf-d-fairness-nixl-v2
+   UserId=sv4318(384938) GroupId=cs(30016) MCS_label=N/A
+   Priority=5427 Nice=0 Account=mpmilano QOS=gpu-test
+   JobState=RUNNING Reason=None Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:04 TimeLimit=00:55:00 TimeMin=N/A
+   SubmitTime=2026-11-24T22:25:57 EligibleTime=2026-11-24T22:25:57
+   AccrueTime=2026-11-24T22:26:02
+   StartTime=2026-11-25T07:11:24 EndTime=2026-11-25T08:06:25 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-11-25T07:11:24 Scheduler=Backfill
+   Partition=gputest AllocNode:Sid=della9:3748735
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=della-l08g3,della-l09g6
+   BatchHost=della-l08g3
+   NumNodes=2 NumCPUs=96 NumTasks=2 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=32,mem=320G,node=2,billing=256,gres/gpu=4
+   AllocTRES=cpu=96,mem=320G,node=2,billing=512,gres/gpu=8
+   Socks/Node=* NtasksPerN:B:S:C=1:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=160G MinTmpDiskNode=0
+   Features=gpu80 DelayBoot=00:00:00
+   OverSubscribe=NO Exclusive=NODE Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/home/sv4318/cos597/slurm/d_fairness.sbatch
+   SubmitLine=sbatch --parsable --exclusive --time=00:55:00 --job-name=dnf-d-fairness-nixl-v2 --export=ALL,DNF_PD_BACKEND=nixl,DNF_PD_SUFFIX=_nixl_v2,DNF_TWIN_GROUP=pd_nixl_v2 slurm/d_fairness.sbatch
+   WorkDir=/home/sv4318/cos597
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/scratch/gpfs/MPMILANO/sv4318/dnf_runs/slurm-dnf-d-fairness-nixl-v2-18326439.out
+   TresPerNode=gres/gpu:2
+   TresPerTask=cpu=16
+
+
+other jobs on our nodes (NIC co-tenants):
+
+CUDA_VISIBLE_DEVICES=0,1,2,3
+DNF_ANALYSIS_PYTHON=/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-analysis/bin/python
+DNF_HF_HOME=/scratch/gpfs/MPMILANO/sv4318/hf_cache
+DNF_IB_HCA=mlx5_0
+DNF_PD_BACKEND=nixl
+DNF_PD_SUFFIX=_nixl_v2
+DNF_PYTHON=/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python
+DNF_REPO=/home/sv4318/cos597
+DNF_SCRATCH=/scratch/gpfs/MPMILANO/sv4318
+DNF_SGLANG_PYTHON=/scratch/gpfs/MPMILANO/sv4318/venvs/sglang/bin/python
+DNF_SITE=della
+DNF_SLURM_ACCOUNT=mpmilano
+DNF_SLURM_CONSTRAINT=gpu80
+DNF_TWIN_GROUP=pd_nixl_v2
+RQ10_CACHE_DIR=/scratch/gpfs/MPMILANO/sv4318/dnf_cache
+RQ10_MODEL_8B=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218
+RQ10_MODEL=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775
+SLURM_CLUSTER_NAME=della
+SLURM_CONF=/etc/slurm/slurm.conf
+SLURM_CPUS_ON_NODE=48
+SLURM_CPUS_PER_TASK=16
+SLURM_EXPORT_ENV=ALL,DNF_PD_BACKEND=nixl,DNF_PD_SUFFIX=_nixl_v2,DNF_TWIN_GROUP=pd_nixl_v2
+SLURM_GET_USER_ENV=1
+SLURM_GPUS_ON_NODE=4
+SLURM_GTIDS=0
+SLURM_JOB_ACCOUNT=mpmilano
+SLURM_JOB_CPUS_PER_NODE=48(x2)
+SLURM_JOB_END_TIME=1795611985
+SLURM_JOB_EXCLUSIVE=NODE
+SLURM_JOB_GID=30016
+SLURM_JOB_GPUS=0,1,2,3
+SLURM_JOB_ID=18326439
+SLURM_JOBID=18326439
+SLURM_JOB_NAME=dnf-d-fairness-nixl-v2
+SLURM_JOB_NODELIST=della-l08g3,della-l09g6
+SLURM_JOB_NUM_NODES=2
+SLURM_JOB_OVERSUBSCRIBE=NO
+SLURM_JOB_PARTITION=gputest
+SLURM_JOB_QOS=gpu-test
+SLURM_JOB_SLUID=s8FXM88BVA6Z00
+SLURM_JOB_START_TIME=1795608684
+SLURM_JOB_UID=384938
+SLURM_JOB_USER=sv4318
+SLURM_LOCALID=0
+SLURM_MEM_PER_NODE=163840
+SLURM_NNODES=2
+SLURM_NODEID=0
+SLURM_NODELIST=della-l08g3,della-l09g6
+SLURM_NPROCS=2
+SLURM_NTASKS=2
+SLURM_NTASKS_PER_NODE=1
+SLURM_OOM_KILL_STEP=0
+SLURM_PROCID=0
+SLURM_STEP_ID=-5
+SLURM_STEPID=-5
+SLURM_SUBMIT_DIR=/home/sv4318/cos597
+SLURM_SUBMIT_HOST=della9.princeton.edu
+SLURM_TASK_PID=1608032
+SLURM_TASKS_PER_NODE=1(x2)
+SLURM_TOPOLOGY_ADDR=.h13.tor-l08.della-l08g3
+SLURM_TOPOLOGY_ADDR_PATTERN=switch.switch.switch.node
+SLURM_TRES_PER_TASK=cpu=16

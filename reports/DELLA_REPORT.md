@@ -221,7 +221,7 @@ on the node (recorded in `logs/job_18320009_env.txt`); the pair's NVLink is priv
   still in flight; medians are over all trials, `n_late` in the table. The first attempt at the 4-tenant P2P run hung and
   was rerun.)
 
-## 5. Disaggregated inference under contention and per-token fairness (Phase D) — *0.5B x2 and 8B done, NIXL rerun queued*
+## 5. Disaggregated inference under contention and per-token fairness (Phase D) — *complete for two nodes*
 
 Stack: SGLang 0.5.23, prefill on della-l09g6 GPU 0, decode on della-l09g7 GPU 0, router on the batch host, exclusive
 nodes; Qwen2.5-0.5B (12 KiB of KV per token), triton attention backend. Tenant A: Poisson 1 req/s, prompts 512 / 2048 /
@@ -303,8 +303,8 @@ GB/s of KV) push 33 % of A's tokens more than 250 ms and 19 % more than 1 s beyo
 queueing (A's queue p99 0.5–0.8 s); A's exposed KV tail also doubles (130 vs 68 ms for 8 k) because B's 1.15 GB sends
 share the HCA. B itself: first token 1.4 s median, 3.1 s p99.
 
-**Reruns of the 0.5B round** with unique prompts and the two extra conditions: 18326438 (Mooncake, §5.3), 18326439 (NIXL,
-queued).
+**Reruns of the 0.5B round** with unique prompts and the two extra conditions: 18326438 (Mooncake) and 18326439 (NIXL), both in
+§5.3.
 
 ### 5.3 Qwen2.5-0.5B rerun with unique prompts, Mooncake (job 18326438, della-l09g6 prefill -> della-l09g7 decode, exclusive nodes)
 
@@ -352,6 +352,28 @@ prefills (405 ms each at 2 req/s, prefill GPU ~80 % busy) queue A's prefills beh
 tokens), and A's first-token p99 is 0.87–0.98 s. Violation rates of A: delta = 0: 56 %; 25 ms: 52 %; 50 ms: 49 %; 100 ms:
 41 %; 250 ms: 29 %; 500 ms: 13 %; 1000 ms: 1.2 % (round 1 with cached prefills: 21 % at 250 ms). KV bytes of both tenants on
 the wire: 39 GB in 90 s = 0.43 GB/s, 3.5 % of the link; the network is not the mechanism, FCFS chunked prefill is.
+
+**NIXL/UCX rerun (job 18326439, della-l08g3 prefill -> della-l09g6 decode, exclusive nodes; tables `pd_fair_nixl_v2_*`,
+figure `pd_fair_nixl_v2_first_token_cdf.png`).** Same seven conditions, all uncached, 3.8 GB of KV per A-only window;
+`alone` and `alone2` agree to 1.4 ms. Uncontended first token 16.2 / 31.8 / 134.2 ms with an exposed KV tail of 2.5 / 4.3 /
+2.2 ms (512 / 2 k / 8 k). The NIXL path reacts to the competitor where Mooncake did not, but still inside the allowance:
+
+| A's prompt | uncontended tail | `nic1` 12 GB/s GDR | `nicburst` | `nic1h` 5.5 GB/s | `nic4` (4 communicators, 6.8 GB/s) | first token under `nic1` |
+|---|---|---|---|---|---|---|
+| 512 tok | 2.5 ms | 3.4 (1.3x) | 3.5 | 3.0 | 3.4 | 18.1 vs 16.2 ms (1.07x) |
+| 2 k tok | 4.3 ms | 7.9 (1.8x) | 8.2 | 6.0 | 6.0 | 35.0 vs 31.8 ms (1.12x) |
+| 8 k tok | 2.2 ms | 5.4 (2.4x) | 5.1 | 2.4 | 2.3 | 136.3 vs 134.2 ms (1.02x) |
+
+The exposed transfer stage grows by 3–4 ms under a saturating GPUDirect neighbour, continuous or bursty alike, which for the
+8 k prompt is 2.4x its uncontended value — beyond the 2x bandwidth share, the same sign as the 8B result, at a scale that
+costs no token more than a few milliseconds (0 % violations at delta >= 25 ms, 8–35 % at delta = 0 against 79 % for the
+uncontended repeat). Unlike the 8B run, the host-staged neighbour at 5.5 GB/s and the four-communicator neighbour (which
+collapses to 6.8 GB/s, 0.89 TB in the window, the effect of §3.2) inflict less than half of that: here the inflation
+tracks the competitor's offered load. Mooncake's transfer stage under the same `nic1` competitor grew by 0.2–1.7 ms and not
+at all for 8 k prompts, so of the two KV engines the UCX one is the more exposed at this scale; both stay within the
+one-neighbour allowance. Co-tenant B (NIXL): first-token medians 3.4x / 5.3x / 1.5x, p99 0.9–1.0 s, queueing p99 515–521 ms,
+violations 54 % at 25 ms, 50 % at 50 ms, 42 % at 100 ms, 29 % at 250 ms, 15 % at 500 ms, 1.2 % at 1 s — within 3 points
+of the Mooncake run at every delta, as expected for a scheduler-side mechanism.
 
 ## 6. Existing mechanisms as baselines (Phase E) — *not started*
 
