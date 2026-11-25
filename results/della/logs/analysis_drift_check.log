@@ -1,0 +1,16 @@
+         rq              run  t_rel_min      bytes    n  median_ms  p99_ms  max_ms  gbps_median
+        rq2   A64MB_alone_r0      0.000   67108864   39      0.789   0.807   0.809       85.052
+        rq2  A256MB_alone_r0      5.904  268435456   39      2.926   2.973   2.990       91.739
+        rq2    A1GB_alone_r0     11.808 1073741824   39     11.483  11.549  11.551       93.509
+        rq3       A_alone_r0     17.707  268435456 3465      2.871   2.886   4.329       93.504
+        rq7  A256MB_alone_r0     22.019  268435456   39      2.919   2.937   2.940       91.973
+        rq7    A1GB_alone_r0     23.342 1073741824   39     11.489  11.535  11.541       93.457
+phase2_nccl p2p_A256MB_alone     25.118  268435456   29      2.917   2.986   2.986       92.024
+phase2_nccl   p2p_A1GB_alone     26.746 1073741824   29     12.119  12.173  12.179       88.601
+bytes= 256MB: 4 baselines over 19 min; median range 2.871–2.926 ms (1.92% spread); p99 max 2.986 ms
+bytes=   1GB: 3 baselines over 15 min; median range 11.483–12.119 ms (5.54% spread); p99 max 12.173 ms
+
+GPU state before each run (min/max over the sweep):
+     gpu0_temp  gpu0_sm_mhz  gpu0_mem_mhz  gpu0_W  gpu1_temp  gpu1_sm_mhz  gpu1_mem_mhz  gpu1_W
+min       33.0        405.0        1593.0    63.0       32.0        360.0        1593.0    62.0
+max       42.0       1410.0        1593.0    84.0       36.0       1410.0        1593.0    83.0

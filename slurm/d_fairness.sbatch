@@ -16,7 +16,8 @@
 #                saturate the NIC: pure communication interference, separate GPUs
 #   tenantB      A's trace plus a second inference tenant B (long prompts, high rate) through the same stack:
 #                real multi-tenant execution (compute + KV transfer contention)
-#   alone2       repeat of alone at the end (drift check)
+#   nic1h        as nic1 with a host-staged competitor (NCCL_NET_GDR_LEVEL=LOC); nicburst: competitor bursts 50 ms on / 50 ms off
+#   alone2       repeat of alone at the end (drift check).  Prompts are unique per condition (RUN_NONCE in the client).
 # Server logs with --enable-request-time-stats-logging are copied per condition so that analysis/pd_fairness.py can
 # split TTFT into prefill / KV transfer / decode per request.  DNF_PD_MODEL=8b uses Qwen3-8B (default: Qwen2.5-0.5B).
 source "$(dirname "$(scontrol show job "$SLURM_JOB_ID" | awk -F= '/Command=/{print $2}' | head -1)")/common.sh"
@@ -60,14 +61,19 @@ run_cond() {  # run_cond <name> <tenants_json> [bg_cfg_json]
   manifest "cond_$name" "$N0,$N1" "$t1" $? "$spec"
   if [ -n "$bpid" ]; then wait $bpid 2>/dev/null; fi
   sleep 3; save_logs "$name"; nic_counters "$name" after
-  paste -d' ' "$OUT/nic_${name}_before.txt" "$OUT/nic_${name}_after.txt" | awk '{split($3,a,"=");split($9,b,"="); split($4,c,"=");split($10,d,"="); printf "[%s nic %s %s] xmit %.1f MB  rcv %.1f MB on the wire\n", "'"$name"'", $1, $2, (b[2]-a[2])*4/1e6, (d[2]-c[2])*4/1e6}' 
+  paste -d' ' "$OUT/nic_${name}_before.txt" "$OUT/nic_${name}_after.txt" | awk '{split($3,a,"=");split($10,b,"="); split($4,c,"=");split($11,d,"="); printf "[%s nic %s %s] xmit %.1f MB  rcv %.1f MB on the wire\n", "'"$name"'", $1, $2, (b[2]-a[2])*4/1e6, (d[2]-c[2])*4/1e6}' 
   for n in "${NODES[@]}"; do on_node "$n" bash -c "pkill -u $USER -f xnode_tenants.py; pkill -u $USER -f multiprocessing.spawn; sleep 1; nvidia-smi --query-compute-apps=pid,process_name --format=csv,noheader | grep -v sglang | sed 's/^/[$name stray $n] /'" || true; done
 }
 GB=1073741824; BGDUR=$(( DUR + 40 ))
 BG1='{"_duration_s":'$BGDUR',"_label":"1 flow 1GB continuous","_env":{"NCCL_NET_GDR_LEVEL":"SYS","NCCL_P2P_DISABLE":"1","NCCL_SHM_DISABLE":"1","NCCL_IB_HCA":"'$DNF_IB_HCA'"},"B":{"pattern":"continuous","bytes":'$GB',"src_gpu":1,"dst_gpu":1}}'
 BG4='{"_duration_s":'$BGDUR',"_label":"4 flows 1GB continuous","_env":{"NCCL_NET_GDR_LEVEL":"SYS","NCCL_P2P_DISABLE":"1","NCCL_SHM_DISABLE":"1","NCCL_IB_HCA":"'$DNF_IB_HCA'"},"B":{"pattern":"continuous","bytes":'$GB',"flows":4,"src_gpu":1,"dst_gpu":1}}'
+# host-staged competitor (NCCL default on these nodes) and a bursty competitor at 50 % duty: does the competitor's mechanism or burstiness matter?
+BG1H='{"_duration_s":'$BGDUR',"_label":"1 flow 1GB continuous, host-staged","_env":{"NCCL_NET_GDR_LEVEL":"LOC","NCCL_NET_GDR_READ":"0","NCCL_P2P_DISABLE":"1","NCCL_SHM_DISABLE":"1","NCCL_IB_HCA":"'$DNF_IB_HCA'"},"B":{"pattern":"continuous","bytes":'$GB',"src_gpu":1,"dst_gpu":1}}'
+BGBURST='{"_duration_s":'$BGDUR',"_label":"1 flow 1GB bursts 50 ms on / 50 ms off","_env":{"NCCL_NET_GDR_LEVEL":"SYS","NCCL_P2P_DISABLE":"1","NCCL_SHM_DISABLE":"1","NCCL_IB_HCA":"'$DNF_IB_HCA'"},"B":{"pattern":"burst","burst_s":0.05,"idle_s":0.05,"bytes":'$GB',"src_gpu":1,"dst_gpu":1}}'
 run_cond alone   "[$A_SPEC]"
 run_cond nic1    "[$A_SPEC]" "$BG1"
+run_cond nic1h   "[$A_SPEC]" "$BG1H"
+run_cond nicburst "[$A_SPEC]" "$BGBURST"
 run_cond nic4    "[$A_SPEC]" "$BG4"
 run_cond tenantB "[$A_SPEC,$B_SPEC]"
 run_cond alone2  "[$A_SPEC]"

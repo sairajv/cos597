@@ -8,7 +8,7 @@ rows = []
 for f in sorted(glob.glob(f"{RAW}/*/*alone*_A.csv")) + sorted(glob.glob(f"{RAW}/rq5/A256MB_alone_100ms_r0_A.csv")):
     rq = f.split("/")[-2]; name = os.path.basename(f)[:-6]
     d = pd.read_csv(f); m = meta(rq, name)
-    if "late_ms" not in d or len(d) < 5: continue
+    if m is None or "late_ms" not in d or len(d) < 5: continue   # cross-node runs keep their meta as *_meta.A.json
     dc, _ = clean_arrivals(d) if "arrivals" in json.dumps(m["config"]) else (d, 0)
     if len(dc) < 5: continue
     rows.append({"rq": rq, "run": name, "wall_start": m["wall_start"], "bytes": int(d.bytes.iloc[0]), "n": len(dc), "median_ms": float(np.median(dc.host_ms)), "p99_ms": q(dc.host_ms, 99), "max_ms": dc.host_ms.max(), "gbps_median": int(d.bytes.iloc[0]) / float(np.median(dc.host_ms)) / 1e6})

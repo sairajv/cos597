@@ -1,0 +1,35 @@
+{
+ "label": "NCCL/p2p: B continuous 1GB alone",
+ "config": {
+  "B": {
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "start_offset_s": 0.0
+  }
+ },
+ "env": {
+  "NCCL_P2P_LEVEL": "SYS"
+ },
+ "duration_s": 10,
+ "wall_start": 1795575829.262152,
+ "wall_end": 1795575855.0503855,
+ "results": {
+  "B:1": {
+   "rows": 816,
+   "integrity_ok": true
+  },
+  "B:0": {
+   "rows": 816,
+   "integrity_ok": true
+  }
+ },
+ "exit_codes": [
+  0,
+  0
+ ],
+ "nccl_transports_seen": [
+  "P2P/CUMEM/read"
+ ]
+}

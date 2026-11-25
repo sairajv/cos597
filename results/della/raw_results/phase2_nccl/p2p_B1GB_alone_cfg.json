@@ -1,0 +1,14 @@
+{
+ "_duration_s": 10,
+ "_label": "NCCL/p2p: B continuous 1GB alone",
+ "_env": {
+  "NCCL_P2P_LEVEL": "SYS"
+ },
+ "B": {
+  "pattern": "continuous",
+  "src": 0,
+  "dst": 1,
+  "bytes": 1073741824,
+  "start_offset_s": 0.0
+ }
+}

@@ -53,6 +53,16 @@ and a path record around every SGLang condition; cross-block reference resolutio
 **Jobs submitted** (see `slurm_manifest.csv` and `EXPERIMENT_STATUS.md` for outcomes): 18306577 Phase A validation;
 18307355 same-node A6 and 18307356 SGLang two-node check, both chained after it.
 
+**Results 21:45–22:25** (`DELLA_REPORT.md` §3.2–3.3, §4, §5): b2 — k queue pairs per connection give the competitor
+k/(k+1) of the link (victim 2.9x/4.6x/7.6x, a 1.5–3.8x tenant-relative violation; k communicators do not); b3 — small
+transfers stay <= 2x, competitor message size irrelevant; A6 — same-node laws reproduce on NVLink (copy engines fair,
+processes 1/(k+1) vs streams 1/2, NCCL P2P 4–6x median / 11x p99); Phase D round 1 — a 12.2 GB/s NCCL competitor leaves
+the 0.5B KV path unharmed, a heavy co-tenant causes 21 % delta=250 ms violations through prefill queueing. Defects found
+and fixed: prefix cache across conditions (per-run nonce in the trace client), prefill/decode join by `bootstrap_room`
+and selectable baseline in `pd_fairness.py`, NIC-delta awk fields, `run_phase2.py` survives a hung run, `a6_samenode`
+re-runnable, `fig_phase2`/`drift_check` skip aborted or cross-node runs. Submitted: 18326333 (A6 remainder), 18326437
+(8B fairness), 18326438/18326439 (0.5B fairness reruns with `nic1h`, `nicburst`).
+
 **Phase B block b1 (job 18320004, 21:01)**: cross-node GPUDirect, one continuous competitor: victim 1.90–1.99x uncontended =
 measured paced fair share (ratio 0.995–1.02) for 64 MB–1 GB; `DELLA_REPORT.md` §3.1. Negative for the hypothesis.
 

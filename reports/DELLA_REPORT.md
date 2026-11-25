@@ -139,8 +139,119 @@ class): blocks b2 (k flows / k queue pairs) and b5 (chunk size) test this. **Lim
 (both SXM nodes), GPUDirect only; the host-staged repetition is block b1h (job 18320545). **Next.** b2–b3 (job 18320544),
 b4–b6 and the host-staged blocks (18320545).
 
-## 4. Same-node reproduction (Phase A6) — *pending* (job 18320009; fallback 18320013)
-## 5. Disaggregated inference under contention and per-token fairness (Phase D) — *pending*
+
+### 3.2 One competitor with several flows or several queue pairs (block b2, job 18320544, della-l09g6 -> della-l09g7, exclusive nodes)
+
+**Hypothesis.** A tenant that opens k connections or k InfiniBand queue pairs (QPs) takes k/(k+1) of the link, so the
+victim gets 1/(k+1) instead of its per-tenant share 1/2. **Result: supported for queue pairs, not for flows.** Victim:
+256 MB every 0.5 s (30 arrivals). Competitor: continuous 1 GB transfers, either as k NCCL communicators ("flows", one
+QP each by default) or as one communicator with `NCCL_IB_QPS_PER_CONNECTION=k`.
+
+| competitor | victim median (p99) | slowdown vs uncontended (21.9 ms) | ratio to per-tenant fair share (measured paced 1/2, 43.5 ms) | measured paced 1/(k+1) run | competitor GB/s |
+|---|---|---|---|---|---|
+| 1 flow, 1 QP (b1) | 43.5 ms (44.3) | 1.98 | 1.00 | — | 10.5 |
+| 2 flows | 44.1 ms (44.4) | 2.01 | 1.01 | 64.9 ms | 10.2 |
+| 4 flows | 32.4 ms (34.3) | 1.48 | 0.75 | 108 ms | 6.5 |
+| 8 flows | 54.8 ms (127) | 2.50 (p99 4.34) | 1.26 | 194 ms | 2.9 |
+| 1 flow, 2 QPs | 63.5 ms (64.2) | 2.89 | 1.46 | 64.9 ms | 11.8 |
+| 1 flow, 4 QPs | 101 ms (103) | 4.60 | 2.32 | 108 ms | 11.7 |
+| 1 flow, 8 QPs | 166 ms (168) | 7.56 | 3.82 | 194 ms | 11.7 |
+
+With k QPs the victim's completion time lands on the measured 1/(k+1) paced run (within 2–14 %): **the HCA arbitrates per
+queue pair, not per tenant**, and the only difference from the b1 run is the environment variable. This is a tenant-relative
+violation of 1.5x, 2.3x and 3.8x beyond the per-tenant fair share, with the competitor's own throughput unchanged
+(11.7–11.8 GB/s). Opening k communicators in one process does *not* achieve this: the competitor's throughput collapses
+(10.2 -> 6.5 -> 2.9 GB/s for 2, 4, 8 flows; NCCL's per-communicator proxy threads contend) and the victim is at or below
+its fair share in the median, but with 8 flows the victim's tail grows to 4.3x (p99 127 ms) although the competitor gains
+nothing. **Evidence.** All runs `NET/IB/0/GDRDMA`; NIC counters match the harness bytes to within 1 %; no other job on
+either node (exclusive allocation). **Alternatives.** The 1/(k+1) law could be an artefact of NCCL's striping across QPs
+rather than NIC arbitration; the host-staged repetition (b1h, job 18320545) and a Mooncake/NIXL competitor (Phase D reruns)
+test whether the engine matters. **Limitation.** One repetition; one competitor tenant; QPs on the same HCA port.
+
+### 3.3 Small victim transfers under a bulk competitor (block b3, job 18320544)
+
+**Hypothesis.** Small transfers (1, 4, 16 MB every 0.2 s, 60 arrivals) issued while a bulk competitor (continuous 1 GB or
+8 GB) holds the link see more than 2x, because a whole competitor message is ahead of them. **Result: not supported.**
+
+| victim | uncontended median (p99) | paced 1/2 | with B 1 GB | with B 8 GB | slowdown (median / p99) |
+|---|---|---|---|---|---|
+| 16 MB | 1.39 ms (1.50) | 2.30 ms | 2.55 ms (2.71) | 2.55 ms (2.71) | 1.84 / 1.81 |
+| 4 MB | 0.332 ms (0.361) | 0.333 ms* | 0.479 ms (0.561) | 0.520 ms (0.679) | 1.44–1.57 / 1.55–1.88 |
+| 1 MB | 0.172 ms (0.217) | 0.167 ms* | 0.155 ms (0.194) | 0.118 ms (0.133) | 0.90–0.69 (faster) |
+
+\* The software pacer works in 4 MB chunks, so for transfers of at most 4 MB the paced run equals the uncontended run and
+is not a fair-share baseline; the model N x alone applies. Competitor message size (1 GB vs 8 GB) does not matter, so the
+victim is not waiting behind whole competitor messages: the HCA interleaves at a much finer granularity. Sub-millisecond
+transfers are dominated by fixed costs (~0.1 ms) and are slightly *faster* when the link is busy (warm GPU/NIC state).
+Competitor throughput 12.2–12.6 GB/s throughout.
+
+## 4. Same-node reproduction (Phase A6, job 18320009, della-l08g1 GPU 0 -> GPU 1, NV4 NVLink 94 GB/s)
+
+The Adroit sweep drivers ran unchanged (`rq2`, `rq3`, `rq7`, `rq4b`, NCCL phase 2); tables `processed_results/rq2_summary.csv`,
+`rq3_summary.csv`, `rq7_direction.csv`, `rq4b_queue_summary.csv`, `phase2_summary.csv`; figures `figures/della/`. Baseline drift over
+the 40-minute job: 256 MB medians within 1.9 %, 1 GB within 5.5 % (`drift_baselines.csv`). Another user's single-GPU job was
+on the node (recorded in `logs/job_18320009_env.txt`); the pair's NVLink is private to it.
+
+* **One competitor (RQ2), copy engines.** Continuous 1/4/8 GB competitor: 64 MB victim 1.57–1.68x, 256 MB 1.88–1.93x,
+  1 GB 1.95–1.96x; competitor started before the victim 1.9–2.0x; 25 % / 50 % duty cycles: median 1.0x, p99 1.7–2.3x.
+  Nothing above 2x: the copy-engine path shares an NVLink pair fairly, as on Adroit's PCIe path.
+* **Streams vs processes (RQ3).** k competing *processes* leave the victim exactly 1/(k+1) of the link (0.500, 0.333,
+  0.200, 0.111 for k = 1, 2, 4, 8); k *streams* inside one competing process leave it 0.48–0.50 whatever k. The same
+  structure as the queue-pair result across nodes (§3.2): the fabric arbitrates per endpoint (process/context, queue
+  pair), not per tenant, and a tenant multiplies its share by multiplying endpoints.
+* **Direction (RQ7).** Competitor in the same direction 1.89–1.95x; reverse direction 1.00x (NVLink is full duplex);
+  both directions 1.87–1.96x.
+* **Head-of-line blocking and chunking (RQ4b).** 64 MB victim behind an 8 GB bulk transfer on one engine: 73.6 ms
+  (99x its 0.74 ms); a second stream does not help (62.7 ms, 85x); chunking the bulk transfer does: 64 MB chunks 1.17 ms
+  (1.57x) at 2 % cost to the bulk tenant, 16 MB chunks 0.83 ms (1.12x) at 9 %, 4 MB 1.03x at 34 %.
+* **NCCL P2P transport (phase 2, SM kernels over NVLink).** One continuous 1 GB competitor: 256 MB victim 4.09x median,
+  11.1x p99; 1 GB victim 5.71x median, 11.5x p99; competitor in the *reverse* direction still 2.29x / 4.22x although the
+  link is full duplex, so the interference is in the SMs and NCCL's channel scheduling, not on the link. This is the one
+  same-node mechanism that exceeds the per-tenant fair share, reproducing the Adroit finding. The `shm` and `ib`
+  transports and the four-tenant run did not complete: one of the five tenant processes of `p2p_A256MB_B4tenants` never
+  finished and the 600 s timeout aborted the driver (fixed: the driver now kills and continues; remainder resubmitted as
+  job 18326333).
+## 5. Disaggregated inference under contention and per-token fairness (Phase D) — *first round done, reruns queued*
+
+Stack: SGLang 0.5.23, prefill on della-l09g6 GPU 0, decode on della-l09g7 GPU 0, router on the batch host, exclusive
+nodes; Qwen2.5-0.5B (12 KiB of KV per token), triton attention backend. Tenant A: Poisson 1 req/s, prompts 512 / 2048 /
+8192 tokens cycled, 48 output tokens, 90 s (86 requests). Conditions: `alone`, `nic1` / `nic4` (1 or 4 NCCL flows between
+GPU 1 of the two nodes, same direction as the KV traffic), `tenantB` (B: Poisson 2 req/s, 16 k-token prompts, 8 output
+tokens through the same stack), `alone2`. Jobs 18320542 (Mooncake, RDMA, GPU memory registered) and 18320543 (NIXL/UCX,
+sender host-staged). Analysis `analysis/pd_fairness.py` (prefill and decode logs joined through `bootstrap_room`: the
+router gives the two halves of a request different rids); tables `pd_fair_*` and `pd_fair_nixl_*`; figures
+`pd_fair_first_token_cdf.png`, `pd_fair_nixl_first_token_cdf.png`.
+
+**Two defects of this first round, both now fixed for the reruns.** (1) The conditions replayed the *same* trace, so from
+the second condition on every request of A was served from the prefill's radix cache (`cached_input_len = input_len - 1`
+for 100 % of A's requests in `nic1`, `nic4`, `tenantB`, `alone2`; 0 % in `alone`). `alone` therefore measures uncached
+prefill (8 k tokens: 132 ms first token = 115 ms forward + overlapped KV send) and is not the baseline for the other
+conditions; `alone2` (cached, uncontended) is, and all comparisons below use it. B's requests were new and uncached. The
+trace client now adds a per-run nonce to every prompt. (2) The NIC-delta line printed by the job used wrong fields
+(raw counter files are correct and were used here).
+
+**NIC saturation does not touch the KV path of a tenant below its share (negative result).** With one competitor flow
+sustaining 12.24 GB/s over GPUDirect for the whole 130 s window (1.6 TB on the wire, counters on both nodes), A's first-token
+time for 8 k-token prompts is 39.1 ms median / 48.7 ms p99 (Mooncake) against 40.8 / 50.3 ms uncontended; 512- and
+2 k-token prompts likewise unchanged; later tokens unchanged (violation rate 0.2 % at delta = 0, 0 % at delta >= 50 ms).
+Four competitor flows (9.9 GB/s in the Mooncake run; only 4.2 GB/s in the NIXL run, the multi-communicator collapse of
+§3.2) give the same picture. NIXL shows a small effect for 8 k prompts under `nic1`: 42.5 vs 39.5 ms median (1.08x), its
+transfer tail 5.5 vs 2.1 ms. Interpretation: in the cached regime the 96 MB KV send takes ~21 ms (4.6 GB/s effective,
+layer-wise pipelined), below the 6 GB/s fair share, so per-QP arbitration leaves it unharmed; this is consistent with §3.1
+and does not yet test a tenant whose transfer demand approaches its share (the 8B rerun does: 1.15 GB per 8 k prompt).
+
+**A heavy inference co-tenant produces large per-token violations through the prefill scheduler, not the network.**
+B's 16 k-token uncached prefills take 405 ms median (triton backend) at 2 req/s, i.e. the prefill GPU is busy most of the
+time; A's median first-token time is unchanged for 512- and 8 k-token prompts (40 ms) but its p99 is 850–970 ms, its
+prefill queueing p99 350–520 ms, and the four 2 k-token requests that were co-batched with a B chunk took 236 ms (9.2x).
+Violation rates of A (baseline alone2 + (N-1) x transfer_alone, N = 2): delta = 0: 42 %; 25 ms: 40 %; 50 ms: 34 %;
+100 ms: 32 %; 250 ms: 21 %; 500 ms: 8–9 %; 1000 ms: 1.2 % (both backends within 2 points). KV bytes on the wire during
+`tenantB`: 39 GB in 90 s = 0.43 GB/s, 3.5 % of the link. This is the FairInference "non-delta-fair scheduler" case (FCFS
+chunked prefill), not communication interference; the extended (transfer-stage) contract is not exercised by it.
+
+**Reruns queued** (exclusive nodes, unique prompts, two extra conditions: `nic1h` host-staged competitor and `nicburst`
+50 ms on / 50 ms off bursts): 18326438 Mooncake 0.5B, 18326439 NIXL 0.5B, 18326437 Mooncake Qwen3-8B (144 KiB/token;
+B at 0.5 req/s with 8 k prompts).
 ## 6. Existing mechanisms as baselines (Phase E) — *not started*
 
 ## 7. Limitations specific to Della so far

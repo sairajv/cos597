@@ -13,7 +13,7 @@ for tr in ("p2p", "shm", "ib"):
         for cond in ("alone", "Bcont1GB", "Breverse1GB", "B4tenants"):
             p = f"{D}/{tr}_A{an}_{cond}_A.csv" if cond != "B4tenants" else f"{D}/{tr}_A256MB_B4tenants_A.csv"
             if cond == "B4tenants" and an != "256MB": continue
-            if not os.path.exists(p): continue
+            if not os.path.exists(p) or not os.path.exists(p.replace("_A.csv", "_meta.json")): continue   # run missing or aborted (Della: B4tenants timed out)
             a = pd.read_csv(p); a = a[(a["i"] > 0)]; n_late = int((a.late_ms.abs() >= LATE_MS).sum()); x = a.host_ms.values; s = summ(x); meta = json.load(open(p.replace("_A.csv", "_meta.json")))
             # NOTE: all trials kept (FCT is measured from the actual issue time); n_late = arrivals issued >5 ms after schedule because the previous transfer was still in flight
             bbw = 0.0

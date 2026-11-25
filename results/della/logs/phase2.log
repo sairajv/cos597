@@ -1,0 +1,42 @@
+24 runs
+[1/24] 22:00:33 p2p_A256MB_alone: NCCL/p2p: A=256MB alone
+    {"out": "/home/sv4318/cos597/results/della/raw_results/phase2_nccl/p2p_A256MB_alone", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}}, "transports": ["P2P/CUMEM/read"], "exit": [0, 0]} (31s)
+[2/24] 22:01:05 p2p_A256MB_Bcont1GB: NCCL/p2p: A=256MB, B continuous 1GB
+    lts/della/raw_results/phase2_nccl/p2p_A256MB_Bcont1GB", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 1325, "integrity_ok": true}, "B:0": {"rows": 1325, "integrity_ok": true}}, "transports": ["P2P/CUMEM/read"], "exit": [0, 0, 0, 0]} (33s)
+[3/24] 22:01:38 p2p_A256MB_Breverse1GB: NCCL/p2p: A=256MB, B continuous 1GB reverse (1->0)
+    /della/raw_results/phase2_nccl/p2p_A256MB_Breverse1GB", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 1349, "integrity_ok": true}, "B:0": {"rows": 1349, "integrity_ok": true}}, "transports": ["P2P/CUMEM/read"], "exit": [0, 0, 0, 0]} (33s)
+[4/24] 22:02:11 p2p_A1GB_alone: NCCL/p2p: A=1GB alone
+    {"out": "/home/sv4318/cos597/results/della/raw_results/phase2_nccl/p2p_A1GB_alone", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}}, "transports": ["P2P/CUMEM/read"], "exit": [0, 0]} (32s)
+[5/24] 22:02:43 p2p_A1GB_Bcont1GB: NCCL/p2p: A=1GB, B continuous 1GB
+    sults/della/raw_results/phase2_nccl/p2p_A1GB_Bcont1GB", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 1214, "integrity_ok": true}, "B:0": {"rows": 1214, "integrity_ok": true}}, "transports": ["P2P/CUMEM/read"], "exit": [0, 0, 0, 0]} (33s)
+[6/24] 22:03:16 p2p_A1GB_Breverse1GB: NCCL/p2p: A=1GB, B continuous 1GB reverse (1->0)
+    ts/della/raw_results/phase2_nccl/p2p_A1GB_Breverse1GB", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 1232, "integrity_ok": true}, "B:0": {"rows": 1232, "integrity_ok": true}}, "transports": ["P2P/CUMEM/read"], "exit": [0, 0, 0, 0]} (33s)
+[7/24] 22:03:49 p2p_B1GB_alone: NCCL/p2p: B continuous 1GB alone
+    {"out": "/home/sv4318/cos597/results/della/raw_results/phase2_nccl/p2p_B1GB_alone", "results": {"B:1": {"rows": 816, "integrity_ok": true}, "B:0": {"rows": 816, "integrity_ok": true}}, "transports": ["P2P/CUMEM/read"], "exit": [0, 0]} (26s)
+[8/24] 22:04:15 p2p_A256MB_B4tenants: NCCL/p2p: A=256MB, B = 4 tenants (4 communicators) continuous 1GB
+Traceback (most recent call last):
+  File "/home/sv4318/cos597/benchmarks/nccl/run_phase2.py", line 45, in <module>
+    if __name__ == "__main__": main()
+  File "/home/sv4318/cos597/benchmarks/nccl/run_phase2.py", line 40, in main
+    r = subprocess.run([PY, paths.NCCL_TENANTS, "--config", cp, "--out", out], capture_output=True, text=True, timeout=600)
+  File "/usr/lib64/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1996, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/usr/lib64/python3.9/subprocess.py", line 1178, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python', '/home/sv4318/cos597/benchmarks/nccl/nccl_tenants.py', '--config', '/home/sv4318/cos597/results/della/raw_results/phase2_nccl/p2p_A256MB_B4tenants_cfg.json', '--out', '/home/sv4318/cos597/results/della/raw_results/phase2_nccl/p2p_A256MB_B4tenants']' timed out after 600 seconds
+24 runs
+[8/24] 22:24:24 p2p_A256MB_B4tenants: NCCL/p2p: A=256MB, B = 4 tenants (4 communicators) continuous 1GB
+     "B1:1": {"rows": 138, "integrity_ok": true}, "B1:0": {"rows": 138, "integrity_ok": true}, "B3:1": {"rows": 201, "integrity_ok": true}, "B2:1": {"rows": 132, "integrity_ok": true}, "B2:0": {"rows": 132, "integrity_ok": true}}, "transports": ["P2P/CUMEM/read"], "exit": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]} (34s)
+[9/24] 22:24:58 shm_A256MB_alone: NCCL/shm: A=256MB alone
+    {"out": "/home/sv4318/cos597/results/della/raw_results/phase2_nccl/shm_A256MB_alone", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0]} (32s)
+[10/24] 22:25:29 shm_A256MB_Bcont1GB: NCCL/shm: A=256MB, B continuous 1GB
+    ults/della/raw_results/phase2_nccl/shm_A256MB_Bcont1GB", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 35, "integrity_ok": true}, "B:0": {"rows": 35, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0, 0, 0]} (33s)
+[11/24] 22:26:02 shm_A256MB_Breverse1GB: NCCL/shm: A=256MB, B continuous 1GB reverse (1->0)
+    s/della/raw_results/phase2_nccl/shm_A256MB_Breverse1GB", "results": {"A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 63, "integrity_ok": true}, "B:0": {"rows": 63, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0, 0, 0]} (33s)
+[12/24] 22:26:36 shm_A1GB_alone: NCCL/shm: A=1GB alone
+    {"out": "/home/sv4318/cos597/results/della/raw_results/phase2_nccl/shm_A1GB_alone", "results": {"A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0]} (32s)
+[13/24] 22:27:07 shm_A1GB_Bcont1GB: NCCL/shm: A=1GB, B continuous 1GB

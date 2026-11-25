@@ -1,0 +1,37 @@
+{
+ "label": "NCCL/p2p: A=1GB alone",
+ "config": {
+  "A": {
+   "pattern": "arrivals",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "period_s": 0.5,
+   "n": 30,
+   "warm_s": 1.0
+  }
+ },
+ "env": {
+  "NCCL_P2P_LEVEL": "SYS"
+ },
+ "duration_s": 17.0,
+ "wall_start": 1795575731.6710742,
+ "wall_end": 1795575763.3014643,
+ "results": {
+  "A:1": {
+   "rows": 30,
+   "integrity_ok": true
+  },
+  "A:0": {
+   "rows": 30,
+   "integrity_ok": true
+  }
+ },
+ "exit_codes": [
+  0,
+  0
+ ],
+ "nccl_transports_seen": [
+  "P2P/CUMEM/read"
+ ]
+}

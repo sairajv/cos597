@@ -16,6 +16,7 @@ earlier ones are still running (open loop), up to concurrency_cap.
   python tenant_trace_client.py --url http://host:8000 --tokenizer <snapshot> --tenants tenants.json --tag nocomp --out <csv>
 Output: <out> (one row per request), <out>.tokens.csv (one row per token), <out>.meta.json.
 """
+RUN_NONCE = __import__('time').strftime('%H%M%S') + str(__import__('os').getpid() % 1000)
 import os
 os.environ.setdefault("CUDA_VISIBLE_DEVICES", "")
 import argparse, csv, json, random, socket, sys, threading, time
@@ -44,7 +45,10 @@ def build_trace(t, pb):
         # Every request gets a unique leading clause so that the prefill's radix (prefix) cache cannot serve it: the
         # 2026-11-24 probe with identical prompts hit the cache (cached_input_len = input_len - 1) and measured no prefill
         # compute at all.  Real tenants do not share prompts.  The unique words shift the shared text by ~8 tokens.
-        uid = f"Ticket {t['name']}-{r['idx']:04d} opened at {int(1000 * r['t_sched'])} ms. "
+        # RUN_NONCE makes the prompts unique per client invocation as well: on 2026-11-24 (jobs 18320542/3) the conditions
+        # replayed the same trace and every condition after the first was served from the radix cache (cached_input_len
+        # = input_len - 1), so only the first condition measured prefill compute.
+        uid = f"Ticket {t['name']}-{r['idx']:04d} opened at {int(1000 * r['t_sched'])} ms, case {RUN_NONCE}. "
         r["text"], r["local_tokens"], r["target"] = uid + text, ntok + len(pb.tok(uid, add_special_tokens=False)["input_ids"]), tgt
     return out
 

@@ -37,7 +37,12 @@ def main():
         if os.path.exists(out + "_meta.json"): continue
         cp = out + "_cfg.json"; json.dump(cfg, open(cp, "w"), indent=1)
         print(f"[{i+1}/{len(runs)}] {time.strftime('%H:%M:%S')} {name}: {cfg['_label']}", flush=True); t0 = time.time()
-        r = subprocess.run([PY, paths.NCCL_TENANTS, "--config", cp, "--out", out], capture_output=True, text=True, timeout=600)
+        try:
+            r = subprocess.run([PY, paths.NCCL_TENANTS, "--config", cp, "--out", out], capture_output=True, text=True, timeout=600)
+        except subprocess.TimeoutExpired as e:   # Della job 18320009: one of five tenant processes hung in p2p_A256MB_B4tenants and the whole sweep died
+            print(f"  TIMEOUT after 600 s (partial outputs kept under {out}*); killing stray tenant processes and continuing", flush=True)
+            subprocess.run(["pkill", "-u", os.environ.get("USER", ""), "-f", "nccl_tenants.py"]); subprocess.run(["pkill", "-u", os.environ.get("USER", ""), "-f", "multiprocessing.spawn"])
+            open(out + "_TIMEOUT.txt", "w").write(f"timed out after 600 s\n{e}\n"); continue
         if r.returncode != 0 or not os.path.exists(out + "_meta.json"):
             print("   FAILED", r.returncode, r.stderr[-1500:], flush=True); open(out + "_FAILED.log", "w").write(r.stdout + "\n" + r.stderr)
         else: print("   ", r.stdout.strip()[-300:], f"({time.time()-t0:.0f}s)", flush=True)

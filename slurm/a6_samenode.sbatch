@@ -24,7 +24,7 @@ if [ ! -f "$ROOT/raw_results/smoke_meta.json" ]; then step smoke "$N0" "$DNF_PYT
 [ -f "$ROOT/raw_results/rq1_baseline.csv" ] || step rq1_baseline "$N0" bash -c "$DNF_PYTHON benchmarks/cuda_p2p/rq1_baseline.py --rounds 40 2>&1 | tee $ROOT/logs/rq1_baseline.log | tail -45"
 step sweep_rq2_rq3_rq7 "$N0" bash -c "$DNF_PYTHON benchmarks/contention/run_sweep.py --reps 1 --only rq2,rq3,rq7 2>&1 | tee -a $ROOT/logs/sweep.log | tail -5"
 mkdir -p "$ROOT/raw_results/rq4b"
-step rq4b_64MB "$N0" bash -c "$DNF_PYTHON benchmarks/chunking/queue_engine.py --trials 20 --a_bytes 67108864 --out $ROOT/raw_results/rq4b/queue_A64MB.csv 2>&1 | tail -3"
+[ -f "$ROOT/raw_results/rq4b/queue_A64MB_meta.json" ] || step rq4b_64MB "$N0" bash -c "$DNF_PYTHON benchmarks/chunking/queue_engine.py --trials 20 --a_bytes 67108864 --out $ROOT/raw_results/rq4b/queue_A64MB.csv 2>&1 | tail -3"
 step phase2_nccl "$N0" bash -c "$DNF_PYTHON benchmarks/nccl/run_phase2.py 2>&1 | tee -a $ROOT/logs/phase2.log | tail -5"
 on_node "$N0" nvidia-smi --query-compute-apps=pid,process_name --format=csv,noheader | sed 's/^/stray GPU app: /'
 log "a6_samenode done"

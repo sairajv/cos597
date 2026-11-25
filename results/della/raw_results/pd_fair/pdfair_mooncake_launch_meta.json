@@ -1,0 +1,29 @@
+{
+  "time": "2026-11-24 21:45:13",
+  "launcher_host": "della-l09g6",
+  "backend": "mooncake",
+  "model": "/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775",
+  "prefill_node": "della-l09g6",
+  "prefill_ip": "172.28.6.6",
+  "prefill_gpu": "0",
+  "decode_node": "della-l09g7",
+  "decode_ip": "172.28.6.7",
+  "decode_gpu": "0",
+  "ib_device": "mlx5_0",
+  "lb_url": "http://della-l09g6:8000",
+  "backend_env": "MOONCAKE_PROTOCOL=rdma",
+  "backend_args": "--disaggregation-transfer-backend mooncake --disaggregation-ib-device mlx5_0",
+  "extra": "--mem-fraction-static 0.7 --attention-backend triton --sampling-backend pytorch",
+  "prefill_extra": "",
+  "decode_extra": "",
+  "versions": {
+    "sglang": "0.5.23",
+    "torch": "2.14.1",
+    "sglang_router": "0.3.2",
+    "nixl": "1.5.2",
+    "nixl_cu13": "1.5.2",
+    "mooncake": "0.3.14",
+    "flashinfer": "0.7.2",
+    "transformers": "5.19.0"
+  }
+}

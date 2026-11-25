@@ -1,0 +1,23 @@
+{
+ "_duration_s": 17.5,
+ "_label": "A=256MB alone paced to 1/5 of link (fair share vs a 4-flow tenant counted as one)",
+ "_env": {
+  "NCCL_NET_GDR_LEVEL": "SYS",
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SHM_DISABLE": "1",
+  "NCCL_IB_HCA": "mlx5_0"
+ },
+ "A": {
+  "pattern": "arrivals",
+  "bytes": 268435456,
+  "period_s": 0.5,
+  "n": 30,
+  "jitter_s": 0.0,
+  "warm_s": 1.0,
+  "seed": 7,
+  "src_gpu": 0,
+  "dst_gpu": 0,
+  "direction": "ab",
+  "pace_gbps": 2.4541578147116594
+ }
+}

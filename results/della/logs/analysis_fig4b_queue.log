@@ -1,0 +1,16 @@
+/home/sv4318/cos597/analysis/fig4b_queue.py:30: UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.
+  ax.set_yscale("log"); ax.set_xlabel("B slowdown = B flow time / B alone"); ax.set_ylabel(f"A FCT from arrival, {an} (ms)\nfilled = median, hollow = max"); ax.set_title(f"({'ab'[p]}) Shared engine, A = {an}"); ax.legend(fontsize=6.5); ax.axvline(1, color=PS.AXIS, lw=0.8)
+A_size      policy chunk  n  A_alone_ms  A_fct_median_ms  A_fct_p90_ms  A_fct_max_ms  B_alone_ms  B_fct_median_ms  B_GBps  total_median_ms  B_slowdown  A_slowdown_median  A_slowdown_max
+  64MB   bulk_fifo  bulk 20        0.74            73.58         86.89         87.71       91.92            92.59   92.78            92.59        1.01              99.19          118.25
+  64MB  chunk_fifo   1GB 20        0.74             4.77         10.48         11.94       91.92            92.22   93.15            92.22        1.00               6.43           16.09
+  64MB  chunk_fifo 256MB 20        0.74             2.11          3.55          3.61       91.92            92.62   92.75            92.62        1.01               2.85            4.86
+  64MB  chunk_fifo  64MB 20        0.74             1.17          1.41          1.46       91.92            94.16   91.22            94.16        1.02               1.57            1.97
+  64MB  chunk_fifo  16MB 20        0.74             0.83          0.89          0.93       91.92           100.22   85.71           100.22        1.09               1.12            1.25
+  64MB  chunk_fifo   4MB 20        0.74             0.76          0.78          0.79       91.92           123.48   69.56           123.48        1.34               1.03            1.07
+  64MB  chunk_prio   1GB 20        0.74             6.13          9.85         11.47       91.92            92.22   93.15            92.22        1.00               8.26           15.46
+  64MB  chunk_prio 256MB 20        0.74             2.37          3.13          4.37       91.92            92.63   92.74            92.63        1.01               3.20            5.89
+  64MB  chunk_prio  64MB 20        0.74             1.14          1.38          1.45       91.92            94.17   91.22            94.17        1.02               1.54            1.95
+  64MB  chunk_prio  16MB 20        0.74             0.81          0.89          0.92       91.92           100.27   85.67           100.27        1.09               1.09            1.24
+  64MB  chunk_prio   4MB 20        0.74             0.76          0.79          0.80       91.92           123.52   69.55           123.52        1.34               1.03            1.08
+  64MB two_streams  bulk 20        0.74            62.72         81.80         84.14       91.92            92.59   92.78            92.59        1.01              84.56          113.43
+fig4b written
