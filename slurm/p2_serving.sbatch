@@ -8,6 +8,7 @@
 #SBATCH --gres=gpu:2
 #SBATCH --mem=160G
 #SBATCH --time=00:55:00
+#SBATCH --requeue
 #SBATCH --output=/scratch/gpfs/MPMILANO/sv4318/dnf_runs/slurm-%x-%j.out
 # Phase II serving jobs (2026-11-25).  Two exclusive nodes: prefill N0 GPU 0 -> decode N1 GPU 0 (Qwen3-8B, Mooncake over
 # RDMA); synthetic network neighbour on GPU 1 of both nodes (xnode_tenants.py, NCCL GPUDirect, same direction as the KV).
@@ -19,6 +20,14 @@
 #   DNF_P2_SUFFIX results go to $DNF_RESULTS_DIR/raw_results/p2_<plan><suffix>/
 source "$(dirname "$(scontrol show job "$SLURM_JOB_ID" | awk -F= '/Command=/{print $2}' | head -1)")/common.sh"
 cd "$REPO"; cancel_twins; ENVF=$(record_job_env); log "allocation: $N0 $N1 ($ENVF)"
+# Non-exclusive allocations (2026-11-25): if another job of mine is already running on one of these nodes (its NCCL neighbour
+# would share the NIC with this job's measurements), exclude these nodes and requeue instead of measuring a contaminated run.
+MINE=$(squeue -h -u "$USER" -t RUNNING -w "$SLURM_JOB_NODELIST" -o "%i" 2>/dev/null | grep -v "^$SLURM_JOB_ID$" | tr "\n" " ")
+if [ -n "$MINE" ]; then
+  log "another job of mine ($MINE) is running on $SLURM_JOB_NODELIST: excluding these nodes and requeueing"
+  manifest self_requeue "$N0,$N1" "$(date +%F' '%T)" 0 "co-located own jobs: $MINE"
+  scontrol update JobId="$SLURM_JOB_ID" ExcNodeList="$SLURM_JOB_NODELIST" 2>&1 | head -2; sleep 5; scontrol requeue "$SLURM_JOB_ID" 2>&1 | head -2; sleep 30; exit 0
+fi
 export DNF_PYTHON DNF_SGLANG_PYTHON
 PLAN=${DNF_P2_PLAN:-validate}
 HCA=$(grep -h -oE 'mlx5_[0-9]+' "environment/della/$N0/rdma-link.txt" 2>/dev/null | sort | uniq -c | sort -rn | awk 'NR==1{print $2}')
