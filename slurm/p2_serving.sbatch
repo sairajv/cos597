@@ -18,7 +18,7 @@
 #   DNF_P2_PLAN   validate | main | mech | fairshare | sched      (sequence of stacks and conditions, see below)
 #   DNF_P2_SUFFIX results go to $DNF_RESULTS_DIR/raw_results/p2_<plan><suffix>/
 source "$(dirname "$(scontrol show job "$SLURM_JOB_ID" | awk -F= '/Command=/{print $2}' | head -1)")/common.sh"
-cd "$REPO"; ENVF=$(record_job_env); log "allocation: $N0 $N1 ($ENVF)"
+cd "$REPO"; cancel_twins; ENVF=$(record_job_env); log "allocation: $N0 $N1 ($ENVF)"
 export DNF_PYTHON DNF_SGLANG_PYTHON
 PLAN=${DNF_P2_PLAN:-validate}
 HCA=$(grep -h -oE 'mlx5_[0-9]+' "environment/della/$N0/rdma-link.txt" 2>/dev/null | sort | uniq -c | sort -rn | awk 'NR==1{print $2}')
