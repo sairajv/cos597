@@ -58,7 +58,9 @@ and a path record around every SGLang condition; cross-block reference resolutio
 Cancelled and resubmitted as sub-hour `gpu-test` jobs (18320004/18320006 sweep pieces b1–b3 and b4–b6+host-staged,
 18320005 fairness Mooncake, 18320007 fairness NIXL, 18320009 A6) plus full-length `gpu-short` fallbacks
 (18320010–18320013). `common.sh` gained `cancel_twins` (whichever twin starts first cancels the other); the sweep's
-calibration file is now per job. See `slurm/README.md`, "Queue strategy".
+calibration file is now per job. See `slurm/README.md`, "Queue strategy". **Correction 20:55:** `--export` splits on
+commas, so 18320004 received only `b1`; 18320006 cancelled, blocks b2–b3 resubmitted as 18320450, b4–b6/b1h/b4h as 18320451
+(`+`-separated lists, translated in the script), fallback 18320452.
 
 ## 2026-11-24 — Repository organised for handoff (no new GPU experiments)
 

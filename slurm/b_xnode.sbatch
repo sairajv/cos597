@@ -24,6 +24,7 @@ export DNF_XNODE_LINK_GBPS=${DNF_XNODE_LINK_GBPS:-0}   # 0 = calibrate in-job
 mkdir -p "$ROOT/raw_results/a3_ucx"
 on_node "$N0" bash -c "UCX_LOG_LEVEL=debug ucx_perftest -t tag_bw -m cuda -s 1048576 -n 50 -l 2>&1 | grep -iE 'module|cuda|perftest|Unsupported|error|libcudart|Final|bandwidth' | head -40; echo; ldd /usr/lib64/ucx/libucx_perftest_cuda.so.0 2>&1 | grep -iE 'cuda|not found'; ls -d /usr/local/cuda* 2>&1" > "$ROOT/raw_results/a3_ucx/ucx_cuda_loopback_debug_$JOB.log" 2>&1; tail -12 "$ROOT/raw_results/a3_ucx/ucx_cuda_loopback_debug_$JOB.log"
 export DNF_XNODE_A_GPU=${DNF_XNODE_A_GPU:-0} DNF_XNODE_B_GPU=${DNF_XNODE_B_GPU:-1}
+DNF_XNODE_ONLY=${DNF_XNODE_ONLY//[+:]/,}   # sbatch --export splits on commas: pass block lists as b1+b2+b3
 log "HCA=$DNF_IB_HCA link_gbps=$DNF_XNODE_LINK_GBPS blocks=${DNF_XNODE_ONLY:-all} A_gpu=$DNF_XNODE_A_GPU B_gpu=$DNF_XNODE_B_GPU"
 t0=$(date +%F' '%T)
 "$DNF_PYTHON" benchmarks/xnode/run_xnode_sweep.py --reps "${DNF_XNODE_REPS:-1}" ${DNF_XNODE_ONLY:+--only $DNF_XNODE_ONLY} 2>&1 | tee -a "$ROOT/logs/xnode_sweep_$JOB.log"

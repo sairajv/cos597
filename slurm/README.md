@@ -21,13 +21,13 @@ time per node; the manifest and the `*_meta.json` files are the provenance.
 **Queue strategy (2026-11-24 evening).** Jobs under one hour run under `gpu-test` and started after 44–97 min; jobs
 above one hour fall to `gpu-short`, where ~1,200 higher-priority jobs were queued. Every remaining experiment is
 therefore submitted twice: as sub-hour `gpu-test` pieces (`--time=00:55:00`, the cross-node sweep split with
-`DNF_XNODE_ONLY=b1,b2,b3` and `b4,b5,b6,b1h,b4h`) and once more at its full length under `gpu-short` as a fallback.
+`DNF_XNODE_ONLY=b1+b2+b3` and `b4+b5+b6+b1h+b4h`; `+` because `--export` splits on commas) and once more at its full length under `gpu-short` as a fallback.
 `cancel_twins` in `common.sh` reads `results/della/.twins/<DNF_TWIN_GROUP>` (`<job_id> short|long`, written by the
 submitter) and, when a job starts, cancels the other role, so one results directory is never written by two jobs at
 once. The sweep's in-job calibration file carries the job ID for the same reason. Example:
 
 ```bash
-X1=$(sbatch --parsable --time=00:55:00 --job-name=dnf-b-xnode-p1 --export=ALL,DNF_XNODE_ONLY=b1,b2,b3,DNF_TWIN_GROUP=xnode slurm/b_xnode.sbatch)
+X1=$(sbatch --parsable --time=00:55:00 --job-name=dnf-b-xnode-p1 --export=ALL,DNF_XNODE_ONLY=b1+b2+b3,DNF_TWIN_GROUP=xnode slurm/b_xnode.sbatch)
 XL=$(sbatch --parsable --export=ALL,DNF_TWIN_GROUP=xnode slurm/b_xnode.sbatch)
 printf '%s short\n%s long\n' "$X1" "$XL" > results/della/.twins/xnode
 ```
