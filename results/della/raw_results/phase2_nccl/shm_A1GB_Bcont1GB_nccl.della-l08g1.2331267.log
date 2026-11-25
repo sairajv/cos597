@@ -59,3 +59,5 @@ della-l08g1:2331267:2331517 [0] NCCL INFO Channel 01 : 0[0] -> 1[1] via SHM/dire
 della-l08g1:2331267:2331517 [0] NCCL INFO Channel 02 : 0[0] -> 1[1] via SHM/direct/direct
 della-l08g1:2331267:2331517 [0] NCCL INFO Channel 03 : 0[0] -> 1[1] via SHM/direct/direct
 della-l08g1:2331267:2331517 [0] NCCL INFO Connected all rings, use ring PXN 0 GDR 1
+della-l08g1:2331267:2331267 [0] NCCL INFO comm 0x563353ee6800 rank 0 nranks 2 cudaDev 0 busId 81000 - Destroy COMPLETE
+della-l08g1:2331267:2331267 [0] NCCL INFO comm 0x563353c60120 rank 0 nranks 2 cudaDev 0 busId 81000 - Destroy COMPLETE

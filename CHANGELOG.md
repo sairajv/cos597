@@ -53,6 +53,9 @@ and a path record around every SGLang condition; cross-block reference resolutio
 **Jobs submitted** (see `slurm_manifest.csv` and `EXPERIMENT_STATUS.md` for outcomes): 18306577 Phase A validation;
 18307355 same-node A6 and 18307356 SGLang two-node check, both chained after it.
 
+**22:34** A6 remainder (18326333) complete: SHM and IB-loopback NCCL transports 7.5x / 6.0x with one competitor, four tenants
+27x on P2P (fair share 5x); §4 table.
+
 **Results 21:45–22:25** (`DELLA_REPORT.md` §3.2–3.3, §4, §5): b2 — k queue pairs per connection give the competitor
 k/(k+1) of the link (victim 2.9x/4.6x/7.6x, a 1.5–3.8x tenant-relative violation; k communicators do not); b3 — small
 transfers stay <= 2x, competitor message size irrelevant; A6 — same-node laws reproduce on NVLink (copy engines fair,

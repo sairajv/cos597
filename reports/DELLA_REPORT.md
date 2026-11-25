@@ -204,13 +204,23 @@ on the node (recorded in `logs/job_18320009_env.txt`); the pair's NVLink is priv
 * **Head-of-line blocking and chunking (RQ4b).** 64 MB victim behind an 8 GB bulk transfer on one engine: 73.6 ms
   (99x its 0.74 ms); a second stream does not help (62.7 ms, 85x); chunking the bulk transfer does: 64 MB chunks 1.17 ms
   (1.57x) at 2 % cost to the bulk tenant, 16 MB chunks 0.83 ms (1.12x) at 9 %, 4 MB 1.03x at 34 %.
-* **NCCL P2P transport (phase 2, SM kernels over NVLink).** One continuous 1 GB competitor: 256 MB victim 4.09x median,
-  11.1x p99; 1 GB victim 5.71x median, 11.5x p99; competitor in the *reverse* direction still 2.29x / 4.22x although the
-  link is full duplex, so the interference is in the SMs and NCCL's channel scheduling, not on the link. This is the one
-  same-node mechanism that exceeds the per-tenant fair share, reproducing the Adroit finding. The `shm` and `ib`
-  transports and the four-tenant run did not complete: one of the five tenant processes of `p2p_A256MB_B4tenants` never
-  finished and the 600 s timeout aborted the driver (fixed: the driver now kills and continues; remainder resubmitted as
-  job 18326333).
+* **NCCL transports (phase 2; jobs 18320009 and 18326333, `processed_results/phase2_summary.csv`).** Victim 256 MB / 1 GB every
+  0.5 s against one continuous 1 GB competitor on a second communicator, three transports forced by environment:
+
+  | transport (log line) | alone 256 MB / 1 GB | one competitor, same direction | reverse direction | 4 competing tenants (256 MB; fair share 1/5 = 5x) |
+  |---|---|---|---|---|
+  | `P2P/CUMEM/read` (SM kernels, NVLink) | 2.9 / 12.1 ms | **4.09x / 5.71x** (p99 11.1x / 11.5x) | 2.29x / 4.22x | **27.5x** (p99 30.8x), competitors 42 GB/s |
+  | `SHM/direct/direct` (host memory) | 50.8 / 205 ms (5.3 GB/s) | 7.5x / 2.2x (p99 11.4x / 11.3x) | 3.6x / 2.2x | 5.8x (p99 27x) |
+  | `NET/IB/0/GDRDMA` (HCA loopback, same node) | 33.5 / 117 ms (8–9 GB/s) | 6.0x / 2.0x (p99 8.3x / 7.9x) | 6.1x / 2.4x | 16.9x (p99 39x) |
+
+  Every NCCL transport exceeds the per-tenant fair share with a single competitor, and the reverse direction is not free
+  although NVLink and the HCA are full duplex: the contention is in NCCL's kernels and proxy threads, not on the link. Four
+  competing tenants push the victim far beyond 1/(N) (27x on P2P against a 5x fair share). The copy-engine path in the
+  bullets above and the cross-node single-QP path (§3.1) are fair; the kernel-driven transport is the same-node mechanism
+  that violates isolation, reproducing Adroit. (Many `shm`/`ib` arrivals were issued late because the previous transfer was
+  still in flight; medians are over all trials, `n_late` in the table. The first attempt at the 4-tenant P2P run hung and
+  was rerun.)
+
 ## 5. Disaggregated inference under contention and per-token fairness (Phase D) — *first round done, reruns queued*
 
 Stack: SGLang 0.5.23, prefill on della-l09g6 GPU 0, decode on della-l09g7 GPU 0, router on the batch host, exclusive

@@ -40,3 +40,27 @@ subprocess.TimeoutExpired: Command '['/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-be
 [12/24] 22:26:36 shm_A1GB_alone: NCCL/shm: A=1GB alone
     {"out": "/home/sv4318/cos597/results/della/raw_results/phase2_nccl/shm_A1GB_alone", "results": {"A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0]} (32s)
 [13/24] 22:27:07 shm_A1GB_Bcont1GB: NCCL/shm: A=1GB, B continuous 1GB
+    esults/della/raw_results/phase2_nccl/shm_A1GB_Bcont1GB", "results": {"B:1": {"rows": 21, "integrity_ok": true}, "B:0": {"rows": 21, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0, 0, 0]} (37s)
+[14/24] 22:27:44 shm_A1GB_Breverse1GB: NCCL/shm: A=1GB, B continuous 1GB reverse (1->0)
+    lts/della/raw_results/phase2_nccl/shm_A1GB_Breverse1GB", "results": {"A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 42, "integrity_ok": true}, "B:0": {"rows": 42, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0, 0, 0]} (33s)
+[15/24] 22:28:17 shm_B1GB_alone: NCCL/shm: B continuous 1GB alone
+    {"out": "/home/sv4318/cos597/results/della/raw_results/phase2_nccl/shm_B1GB_alone", "results": {"B:1": {"rows": 50, "integrity_ok": true}, "B:0": {"rows": 50, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0]} (26s)
+[16/24] 22:28:43 shm_A256MB_B4tenants: NCCL/shm: A=256MB, B = 4 tenants (4 communicators) continuous 1GB
+    rue}, "B1:0": {"rows": 7, "integrity_ok": true}, "B0:0": {"rows": 6, "integrity_ok": true}, "B0:1": {"rows": 6, "integrity_ok": true}, "B2:1": {"rows": 10, "integrity_ok": true}, "B2:0": {"rows": 10, "integrity_ok": true}}, "transports": ["SHM/direct/direct"], "exit": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]} (34s)
+[17/24] 22:29:17 ib_A256MB_alone: NCCL/ib: A=256MB alone
+    {"out": "/home/sv4318/cos597/results/della/raw_results/phase2_nccl/ib_A256MB_alone", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}}, "transports": [], "exit": [0, 0]} (32s)
+[18/24] 22:29:49 ib_A256MB_Bcont1GB: NCCL/ib: A=256MB, B continuous 1GB
+    /sv4318/cos597/results/della/raw_results/phase2_nccl/ib_A256MB_Bcont1GB", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 105, "integrity_ok": true}, "B:0": {"rows": 105, "integrity_ok": true}}, "transports": [], "exit": [0, 0, 0, 0]} (33s)
+[19/24] 22:30:22 ib_A256MB_Breverse1GB: NCCL/ib: A=256MB, B continuous 1GB reverse (1->0)
+    4318/cos597/results/della/raw_results/phase2_nccl/ib_A256MB_Breverse1GB", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}, "B:1": {"rows": 100, "integrity_ok": true}, "B:0": {"rows": 100, "integrity_ok": true}}, "transports": [], "exit": [0, 0, 0, 0]} (33s)
+[20/24] 22:30:55 ib_A1GB_alone: NCCL/ib: A=1GB alone
+    {"out": "/home/sv4318/cos597/results/della/raw_results/phase2_nccl/ib_A1GB_alone", "results": {"A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}}, "transports": [], "exit": [0, 0]} (32s)
+[21/24] 22:31:27 ib_A1GB_Bcont1GB: NCCL/ib: A=1GB, B continuous 1GB
+    home/sv4318/cos597/results/della/raw_results/phase2_nccl/ib_A1GB_Bcont1GB", "results": {"A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}, "B:0": {"rows": 60, "integrity_ok": true}, "B:1": {"rows": 60, "integrity_ok": true}}, "transports": [], "exit": [0, 0, 0, 0]} (33s)
+[22/24] 22:31:59 ib_A1GB_Breverse1GB: NCCL/ib: A=1GB, B continuous 1GB reverse (1->0)
+    e/sv4318/cos597/results/della/raw_results/phase2_nccl/ib_A1GB_Breverse1GB", "results": {"B:0": {"rows": 39, "integrity_ok": true}, "B:1": {"rows": 39, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}}, "transports": [], "exit": [0, 0, 0, 0]} (34s)
+[23/24] 22:32:33 ib_B1GB_alone: NCCL/ib: B continuous 1GB alone
+    {"out": "/home/sv4318/cos597/results/della/raw_results/phase2_nccl/ib_B1GB_alone", "results": {"B:1": {"rows": 90, "integrity_ok": true}, "B:0": {"rows": 90, "integrity_ok": true}}, "transports": [], "exit": [0, 0]} (26s)
+[24/24] 22:33:00 ib_A256MB_B4tenants: NCCL/ib: A=256MB, B = 4 tenants (4 communicators) continuous 1GB
+     "integrity_ok": true}, "B1:1": {"rows": 10, "integrity_ok": true}, "B2:0": {"rows": 14, "integrity_ok": true}, "B1:0": {"rows": 10, "integrity_ok": true}, "A:1": {"rows": 30, "integrity_ok": true}, "A:0": {"rows": 30, "integrity_ok": true}}, "transports": [], "exit": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]} (34s)
+PHASE2 DONE

@@ -1,0 +1,38 @@
+{
+ "label": "NCCL/ib: A=256MB alone",
+ "config": {
+  "A": {
+   "pattern": "arrivals",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "period_s": 0.5,
+   "n": 30,
+   "warm_s": 1.0
+  }
+ },
+ "env": {
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SHM_DISABLE": "1",
+  "NCCL_IB_HCA": "mlx5_0",
+  "NCCL_NET_GDR_LEVEL": "SYS"
+ },
+ "duration_s": 17.0,
+ "wall_start": 1795577357.7829447,
+ "wall_end": 1795577389.2307806,
+ "results": {
+  "A:1": {
+   "rows": 30,
+   "integrity_ok": true
+  },
+  "A:0": {
+   "rows": 30,
+   "integrity_ok": true
+  }
+ },
+ "exit_codes": [
+  0,
+  0
+ ],
+ "nccl_transports_seen": []
+}

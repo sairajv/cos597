@@ -1,0 +1,47 @@
+{
+ "_duration_s": 17.0,
+ "_label": "NCCL/ib: A=256MB, B = 4 tenants (4 communicators) continuous 1GB",
+ "_env": {
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SHM_DISABLE": "1",
+  "NCCL_IB_HCA": "mlx5_0",
+  "NCCL_NET_GDR_LEVEL": "SYS"
+ },
+ "A": {
+  "pattern": "arrivals",
+  "src": 0,
+  "dst": 1,
+  "bytes": 268435456,
+  "period_s": 0.5,
+  "n": 30,
+  "warm_s": 1.0
+ },
+ "B0": {
+  "pattern": "continuous",
+  "src": 0,
+  "dst": 1,
+  "bytes": 1073741824,
+  "start_offset_s": 0.0
+ },
+ "B1": {
+  "pattern": "continuous",
+  "src": 0,
+  "dst": 1,
+  "bytes": 1073741824,
+  "start_offset_s": 0.0
+ },
+ "B2": {
+  "pattern": "continuous",
+  "src": 0,
+  "dst": 1,
+  "bytes": 1073741824,
+  "start_offset_s": 0.0
+ },
+ "B3": {
+  "pattern": "continuous",
+  "src": 0,
+  "dst": 1,
+  "bytes": 1073741824,
+  "start_offset_s": 0.0
+ }
+}
