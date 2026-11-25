@@ -221,7 +221,7 @@ on the node (recorded in `logs/job_18320009_env.txt`); the pair's NVLink is priv
   still in flight; medians are over all trials, `n_late` in the table. The first attempt at the 4-tenant P2P run hung and
   was rerun.)
 
-## 5. Disaggregated inference under contention and per-token fairness (Phase D) — *first round done, reruns queued*
+## 5. Disaggregated inference under contention and per-token fairness (Phase D) — *0.5B x2 and 8B done, NIXL rerun queued*
 
 Stack: SGLang 0.5.23, prefill on della-l09g6 GPU 0, decode on della-l09g7 GPU 0, router on the batch host, exclusive
 nodes; Qwen2.5-0.5B (12 KiB of KV per token), triton attention backend. Tenant A: Poisson 1 req/s, prompts 512 / 2048 /
@@ -303,8 +303,56 @@ GB/s of KV) push 33 % of A's tokens more than 250 ms and 19 % more than 1 s beyo
 queueing (A's queue p99 0.5–0.8 s); A's exposed KV tail also doubles (130 vs 68 ms for 8 k) because B's 1.15 GB sends
 share the HCA. B itself: first token 1.4 s median, 3.1 s p99.
 
-**Reruns of the 0.5B round** with unique prompts and the two extra conditions are queued: 18326438 (Mooncake), 18326439
-(NIXL).
+**Reruns of the 0.5B round** with unique prompts and the two extra conditions: 18326438 (Mooncake, §5.3), 18326439 (NIXL,
+queued).
+
+### 5.3 Qwen2.5-0.5B rerun with unique prompts, Mooncake (job 18326438, della-l09g6 prefill -> della-l09g7 decode, exclusive nodes)
+
+Same seven conditions as §5.2 (`alone`, `nic1`, `nic1h`, `nicburst`, `nic4`, `tenantB` with B at 2 req/s and 16 k-token
+prompts as in round 1, `alone2`); every request of every condition uncached (`cached` = 0), 3.8 GB of KV on the wire in each
+A-only window (6 / 24 / 96 MB per 512 / 2 k / 8 k prompt), no co-tenant job on either node (`logs/job_18326438_env.txt`).
+`alone` and `alone2` agree to 1 ms at every prompt length (17.3 / 32.4 / 133 ms vs 18.1 / 33.1 / 136 ms), so this job has no
+first-condition artefact and `alone` is the baseline; `alone2` against it still shows 59 % "violations" at delta = 0 and 1.2 %
+at 50–100 ms, which is the noise floor of the metric (one or two late requests in 86). Tables `pd_fair_v2_*`, figure
+`pd_fair_v2_first_token_cdf.png`.
+
+| A's prompt (KV) | uncontended: first token = prefill forward + exposed KV tail | `nic1` 12 GB/s GPUDirect | `nic1h` 5.5 GB/s host-staged | `nicburst` | `nic4` | `tenantB` |
+|---|---|---|---|---|---|---|
+| 512 tok (6 MB) | 17.8 ms = 10.3 + 2.9 | 17.4 = 10.3 + 3.1 (0.99x) | 17.8 (1.00x) | 18.0 (1.02x) | 18.0 (1.01x) | 119 (6.7x, p99 869) |
+| 2 k tok (24 MB) | 32.4 ms = 23.7 + 4.7 | 33.3 = 25.1 + 6.3 (1.03x) | 33.9 (1.04x) | 34.6 (1.04x) | 34.4 (1.04x) | 65 (2.0x, p99 926) |
+| 8 k tok (96 MB) | 132.8 ms = 115.9 + 2.7 | 132.6 (0.99x) | 132.9 (1.00x) | 132.5 (1.00x) | 132.0 (0.99x) | 205 (1.5x, p99 985) |
+
+(Medians of the 25-request bucket at each length; the 1–4 requests whose nonce tokenised to one token less are listed
+separately in the tables. The 8 k exposed tail is *smaller* than the 2 k one because the layer-wise pipeline hides more of
+the send when each layer's compute is longer.)
+
+**Network competitors: nothing beyond the fair-share allowance, in every form tested (negative result, now with uncached
+transfers).** The exposed KV tail grows by 0.2–2 ms (1.1x–1.4x of a 3–5 ms stage), i.e. less than the one-neighbour
+allowance of one extra transfer time, and the first token moves by at most 2 ms at the median. Violation rates of A against
+T^ISO = T^alone + (N-1) x exposed tail are **0 % at every delta >= 25 ms for `nic1`, `nic1h`, `nicburst` and `nic4`**
+(first and later tokens); at delta = 0 they are 2–12 % (51–62 % against the uncontended run, which is what millisecond-scale
+jitter looks like against a reference measured once). This confirms the round-1 negative result without the prefix-cache
+defect, and it is the cleanest statement so far of the condition under which simple fair sharing suffices: when a tenant's
+transfer stage is a few milliseconds and well below its share, a saturating neighbour on the same HCA — GPUDirect or
+host-staged, continuous or 50 ms bursts, one flow or four — is invisible to its tokens.
+
+**The contrast with the 8B run is the open question of Phase D.** The same competitor costs the 8B tenant 80–90 ms per
+request (§5.2) and the 0.5B tenant at most 2 ms, although the 0.5B request with 96 MB of KV moves more bytes than the 8B
+request with 78 MB (+86 ms). The per-request cost therefore does not scale with the bytes transferred. It scales with
+something that differs between the two deployments: 36 vs 24 layers, a 12x larger per-layer send, and — most likely — the
+number and size of RDMA operations Mooncake issues per layer (the KV pool pages of a 144 KiB-per-token model are allocated
+less contiguously, so each layer's send is more descriptors). Settling this needs the transfer-engine's per-request
+operation count and sizes, which the current logs do not record; the plan is to log them (Mooncake `transfer_engine`
+verbose logging) and to run an intermediate model (Qwen2.5-3B/7B) under `nic1` so that layers, bytes and descriptor count
+vary separately. Until then the §5.2 result stands as measured but its mechanism is a hypothesis.
+
+**Inference co-tenant: larger violations than in round 1, because A's own prefills are now real.** B's 16 k-token uncached
+prefills (405 ms each at 2 req/s, prefill GPU ~80 % busy) queue A's prefills behind them: A's prefill queueing p99 is
+510 ms at every prompt length, co-batched requests see their forward pass stretched 3–5x (54 ms instead of 10 ms for 512
+tokens), and A's first-token p99 is 0.87–0.98 s. Violation rates of A: delta = 0: 56 %; 25 ms: 52 %; 50 ms: 49 %; 100 ms:
+41 %; 250 ms: 29 %; 500 ms: 13 %; 1000 ms: 1.2 % (round 1 with cached prefills: 21 % at 250 ms). KV bytes of both tenants on
+the wire: 39 GB in 90 s = 0.43 GB/s, 3.5 % of the link; the network is not the mechanism, FCFS chunked prefill is.
+
 ## 6. Existing mechanisms as baselines (Phase E) — *not started*
 
 ## 7. Limitations specific to Della so far

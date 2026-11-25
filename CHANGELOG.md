@@ -4,6 +4,7 @@ Newest first. Record every change of substance: new experiments, changed code, c
 
 ## 2026-11-25 — Della, night runs
 
+* 05:46–06:03 **0.5B fairness rerun, Mooncake, unique prompts (18326438)**: every condition uncached (3.8 GB of KV per window); `alone` and `alone2` agree to 1 ms; one or four saturating NCCL flows, host-staged or GPUDirect, continuous or bursty, change A's first token by <= 2 ms and its exposed KV tail by <= 2 ms — 0 % violations at delta >= 25 ms; co-tenant B gives 29 % violations at 250 ms (round 1: 21 %) through prefill queueing. Contrast with the 8B run (+80–90 ms) recorded as the open question of Phase D. `DELLA_REPORT.md` §5.3, tables `pd_fair_v2_*`.
 * 00:33–00:51 **8B fairness (18326437)**: unique prompts confirmed uncached in every condition; a 12 GB/s neighbour costs the
   tenant 80–90 ms per request regardless of KV size, so a 78 MB KV set is slowed ~9x in its communication stage (beyond the
   2x share) and a 1.15 GB set ~2.3x; a host-staged neighbour at 45 % of the link does nearly the same; co-tenant prefills
