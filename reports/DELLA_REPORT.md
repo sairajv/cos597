@@ -102,7 +102,7 @@ metric is not comparable between them (76 GB/s Mooncake vs 4.6 GB/s NIXL for the
 *Not established*: the rate at other sizes without the cache, the NIXL split (same method, pending), and whether the
 remaining 25 % is the cross-socket GPU-to-NIC path or per-page descriptor overhead (page size 1).
 
-## 3. Cross-node contention (Phase B) — *blocks b1–b6, b1h, b4h done*
+## 3. Cross-node contention (Phase B) — *blocks b1–b7, b1h, b4h done*
 
 Harness: `benchmarks/xnode/xnode_tenants.py` driven by `run_xnode_sweep.py`; victim A on GPU 0 and competitor B on GPU 1 of
 each node, both using the node's single HDR100 NIC (`mlx5_0`, NUMA 0; GPUs on NUMA 0/1). One NCCL communicator per flow,
@@ -234,7 +234,51 @@ baseline is therefore the share of the *wire*, not of the tenant's own uncontend
 (`fairshare_model_ms` uses the wire rate) and the host-staged rows above are the case where they differ. **Evidence.** 15
 runs, 29–39 arrivals each, `NET/IB/0` (no GDRDMA) in every run, counters on both nodes, exclusive nodes. **Limitation.** One
 repetition; the mixed case (GPUDirect victim vs host-staged competitor, and the reverse) is not in the NCCL harness yet and
-is the natural next block. **Next.** b7: mixed transports; §6 mechanisms.
+is block b7 (§3.6). **Next.** §6 mechanisms.
+
+### 3.6 Mixed transports and remedies (block b7, job 18349948, della-l09g6 -> della-l09g7, exclusive nodes)
+
+**Hypotheses.** (i) A host-staged neighbour, although capped at 5.3 GB/s by its own pipeline, takes its full per-QP share
+from a GPUDirect victim; a GPUDirect neighbour conversely cannot take from a host-staged victim what that victim does not
+demand. (ii) The 1/(k+1) loss to a k-QP neighbour (§3.2) is removed by giving the victim the same number of QPs (QP
+parity) and only reduced by bounding the neighbour's message size. **Result: both supported.** Victim 256 MB every 0.4 s,
+uncontended 21.9 ms (GPUDirect) / 49.8 ms (host-staged); transports and QP counts verified per process in the NCCL logs
+(the mixed runs show `NET/IB/0/GDRDMA` in the victim's processes and `NET/IB/0` in the neighbour's, or the reverse).
+
+| victim | neighbour (continuous) | victim median (p99) | slowdown | ratio to measured fair share (1/2 of the victim's own rate) |
+|---|---|---|---|---|
+| GPUDirect | 1 GB GPUDirect, 1 QP (reference) | 43.4 ms (43.9) | 1.99x | 1.00 |
+| GPUDirect | 1 GB **host-staged** (5.45 GB/s) | 39.0 ms (39.5) | **1.78x** | 0.90 |
+| GPUDirect | 4 MB transfers, GPUDirect | 38.7 ms (39.4) | 1.77x | 0.89 |
+| GPUDirect | 1 GB GPUDirect, **4 QPs** | 100.7 ms (102.8) | **4.60x** | 2.32 |
+| GPUDirect | 4 QPs, 1 GB in 4 MB chunks | 86.0 ms (88.3) | 3.93x | 1.99 |
+| GPUDirect **with 4 QPs** | 1 GB GPUDirect, 4 QPs | 43.6 ms (44.0) | **1.99x** | 1.01 |
+| GPUDirect with 4 QPs | none | 21.8 ms (22.3) | 1.00x (vs 1 QP alone) | — |
+| host-staged | 1 GB **GPUDirect**, 1 QP | 51.6 ms (66.0) | **1.04x** (p99 1.10x) | 0.52 |
+| host-staged | 1 GB GPUDirect, **4 QPs** | 101.3 ms (102.6) | **2.04x** | 1.01 |
+
+**A per-QP max-min model explains every row.** The HCA serves active queue pairs round-robin; a QP whose demand is below
+its round-robin share keeps its demand, and the rest is shared by the others. A host-staged flow demands 5.3 GB/s, less
+than half of the 12.3 GB/s wire, so it keeps 5.3 GB/s and the GPUDirect victim gets the remaining ~7 GB/s: 256 MB in
+38–39 ms, as measured (1.78x). The same asymmetry protects a host-staged victim from a saturating GPUDirect neighbour
+(1.04x): its 5 GB/s is below its per-QP share, so it is served in full and the neighbour absorbs the loss. That protection
+ends exactly when the share falls below the demand: against a 4-QP neighbour the victim's single QP is one of five, 12.3/5
+= 2.45 GB/s (predicted 109 ms, measured 101 ms, i.e. 2.65 GB/s), and the host-staged victim is slowed 2.04x, the
+GPUDirect one 4.60x. A neighbour sending 4 MB messages costs the GPUDirect victim 1.77x: bounded messages reduce the
+neighbour's own throughput more than the victim's loss, so message size is not what the victim pays for at this scale.
+
+**Remedies.** *QP parity* — giving the victim the same four QPs — restores the victim to exactly its paced fair share
+(1.99x, ratio 1.01) at no uncontended cost (21.8 vs 21.9 ms alone). *Bounding the multi-QP neighbour's messages* to 4 MB
+reduces the loss from 4.60x to 3.93x only (the victim still holds one QP in five; chunking just adds per-message
+overhead to the neighbour). So the mechanism that suffices against lane multiplication on this fabric is one that equalises
+the number of arbitration lanes per tenant — or, equivalently, makes the HCA arbitrate per tenant rather than per QP — not
+one that shapes message sizes. **Evidence.** 13 runs, 29 arrivals each, exclusive nodes, per-process NCCL logs, counters
+on both nodes; calibration in this job 12.27 GB/s GPUDirect, 5.32 GB/s host-staged. **Alternatives considered.** The
+host-staged neighbour's smaller cost (1.78x vs 1.99x) could be the lower load rather than the max-min effect; the §3.4
+bidirectional run (1.53x at ~7 GB/s same-direction demand) and this row fall on the same max-min curve (victim rate =
+wire minus the neighbour's demand), which the load-only reading does not predict for the host-staged *victim* (1.04x).
+**Limitation.** One repetition; QP parity tested only at k = 4. **Next.** The same remedies in the serving system
+(Mooncake / NIXL QP counts) once the 8B diagnostic (job 18349950) has located where its 80–90 ms per request arise.
 
 ## 4. Same-node reproduction (Phase A6, job 18320009, della-l08g1 GPU 0 -> GPU 1, NV4 NVLink 94 GB/s)
 

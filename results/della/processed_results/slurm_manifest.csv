@@ -69,3 +69,4 @@ job_id,job_name,step,node,start,end,rc,note
 18326439,dnf-d-fairness-nixl-v2,cond_alone2,della-l08g3,della-l09g6,2026-11-25 07:27:09,2026-11-25 07:28:46,0,"[{"name":"A","rate_rps":1.0,"duration_s":90,"prompt_tokens":[512,2048,8192],"max_tokens":48,"seed":11,"concurrency_cap":16}]"
 18334217,dnf-b-xnode-p4,topology,della-l08g3,2026-11-25 07:29:10,2026-11-25 07:29:17,0,"bash scripts/discover_topology.sh environment/della/della-l08g3"
 18334217,dnf-b-xnode-p4,xnode_sweep,della-l08g3,della-l09g6,2026-11-25 07:29:17,2026-11-25 07:41:56,0,"run_xnode_sweep.py --only b6,b1h,b4h"
+18349948,dnf-b-xnode-b7,xnode_sweep,della-l09g6,della-l09g7,2026-11-25 07:50:25,2026-11-25 07:59:02,0,"run_xnode_sweep.py --only b7"
