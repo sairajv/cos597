@@ -30,6 +30,7 @@ BASE = os.environ.get("DNF_P2_BASE", "B_half")
 TAG = os.environ.get("DNF_P2_TAG", f"p2_{PLAN}")
 NB = int(os.environ.get("DNF_P2_BOOT", "1000"))
 from p2_common import parse_stats, parse_finish, parse_kvlog, load_condition as _load_condition, TS
+WIRE = json.load(open(f"{D}/wire.json")) if os.path.exists(f"{D}/wire.json") else {}
 def load_condition(cond): return _load_condition(cond, D, WIRE)
 
 conds = sorted(os.path.basename(p)[:-4] for p in glob.glob(f"{D}/*.csv") if not p.endswith(".tokens.csv") and "/bg_" not in p and "/warm" not in p and "nicsample" not in p and "calib" not in p)
