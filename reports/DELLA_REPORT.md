@@ -46,7 +46,7 @@ Smoke test (A = 256 MB every 100 ms, B = continuous 4 GB, separate processes;
 [raw](../results/della/raw_results/smoke_A.csv)): A median **5.48 ms, p99 6.04 ms** (n = 39) against 2.87 ms alone
 (RQ1) = **1.91x**; B ran at 92.2 GB/s. Adroit: 1.98–2.02x on PCIe. *Proposed explanation*: the same per-context
 round-robin of copy-engine work, now on NVLink. *Not established*: anything beyond one competitor (the same-node sweep
-is queued as job 18307355).
+is queued as job 18320009).
 
 ### 2.3 Cross-node path: 11.6 GB/s host RDMA; NCCL host-staged by default (5.5 GB/s), 10.7 GB/s with GPUDirect forced (measured)
 *Host memory, `ucx_perftest ucp_put_bw/lat`, della-l07g6 → della-l09g7, job 18312279*
@@ -102,8 +102,8 @@ metric is not comparable between them (76 GB/s Mooncake vs 4.6 GB/s NIXL for the
 *Not established*: the rate at other sizes without the cache, the NIXL split (same method, pending), and whether the
 remaining 25 % is the cross-socket GPU-to-NIC path or per-page descriptor overhead (page size 1).
 
-## 3. Cross-node contention (Phase B) — *pending* (job 18311970)
-## 4. Same-node reproduction (Phase A6) — *pending* (job 18307355)
+## 3. Cross-node contention (Phase B) — *pending* (jobs 18320004, 18320006; fallback 18320010)
+## 4. Same-node reproduction (Phase A6) — *pending* (job 18320009; fallback 18320013)
 ## 5. Disaggregated inference under contention and per-token fairness (Phase D) — *pending*
 ## 6. Existing mechanisms as baselines (Phase E) — *not started*
 
@@ -118,5 +118,5 @@ remaining 25 % is the cross-socket GPU-to-NIC path or per-page descriptor overhe
    (l09g5/6, l07g6/l09g7), so the path may differ in hop count between runs.
 5. `ucx_perftest` refuses cuda<->cuda memory on the compute nodes for both the put and the tag tests ("Unsupported
    memory types", jobs 18312279 and 18314076) although its CUDA module loads on the login node; a loopback diagnostic
-   is attached to job 18311970. GPU-memory RDMA bandwidth is therefore established with NCCL (`GDRDMA`, 10.7 GB/s)
+   is attached to jobs 18320004 and 18320006. GPU-memory RDMA bandwidth is therefore established with NCCL (`GDRDMA`, 10.7 GB/s)
    and with the SGLang/Mooncake transfer itself (9.1 GB/s), not with UCX.

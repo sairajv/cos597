@@ -20,7 +20,7 @@
 # Server logs with --enable-request-time-stats-logging are copied per condition so that analysis/pd_fairness.py can
 # split TTFT into prefill / KV transfer / decode per request.  DNF_PD_MODEL=8b uses Qwen3-8B (default: Qwen2.5-0.5B).
 source "$(dirname "$(scontrol show job "$SLURM_JOB_ID" | awk -F= '/Command=/{print $2}' | head -1)")/common.sh"
-cd "$REPO"; ENVF=$(record_job_env); log "allocation: $N0 $N1 ($ENVF)"
+cd "$REPO"; cancel_twins; ENVF=$(record_job_env); log "allocation: $N0 $N1 ($ENVF)"
 export DNF_PYTHON DNF_SGLANG_PYTHON
 HCA=$(grep -h -oE 'mlx5_[0-9]+' "environment/della/$N0/rdma-link.txt" 2>/dev/null | sort | uniq -c | sort -rn | awk 'NR==1{print $2}')
 export DNF_IB_HCA=${DNF_IB_HCA_OVERRIDE:-${HCA:-$DNF_IB_HCA}}

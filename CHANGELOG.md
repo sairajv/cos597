@@ -53,6 +53,13 @@ and a path record around every SGLang condition; cross-block reference resolutio
 **Jobs submitted** (see `slurm_manifest.csv` and `EXPERIMENT_STATUS.md` for outcomes): 18306577 Phase A validation;
 18307355 same-node A6 and 18307356 SGLang two-node check, both chained after it.
 
+**Queue resubmission (20:50 EST).** The four remaining jobs (18307355 A6, 18311970 cross-node sweep, 18312056 and
+18314268 fairness Mooncake/NIXL) had fallen to `gpu-short` behind ~1,200 higher-priority jobs with no start estimate.
+Cancelled and resubmitted as sub-hour `gpu-test` jobs (18320004/18320006 sweep pieces b1–b3 and b4–b6+host-staged,
+18320005 fairness Mooncake, 18320007 fairness NIXL, 18320009 A6) plus full-length `gpu-short` fallbacks
+(18320010–18320013). `common.sh` gained `cancel_twins` (whichever twin starts first cancels the other); the sweep's
+calibration file is now per job. See `slurm/README.md`, "Queue strategy".
+
 ## 2026-11-24 — Repository organised for handoff (no new GPU experiments)
 
 **Added**

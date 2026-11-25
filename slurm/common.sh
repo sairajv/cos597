@@ -31,3 +31,15 @@ record_job_env() {  # Slurm view of the allocation, saved beside the results
     scontrol show job "$JOB" 2>/dev/null; echo; env | grep -E '^(DNF_|RQ10_|SLURM_|CUDA_|NCCL_|UCX_)' | sort; } > "$f"
   echo "$f"
 }
+# Twin jobs: the same work submitted once under gpu-test (<1 h, role "short") and once under gpu-short (role "long",
+# fallback).  The submitter records "<job_id> <role>" lines in $ROOT/.twins/<group>; whichever job starts first cancels
+# the other role so the same results directory is never written by two jobs at once.  Two "short" jobs of one group
+# (disjoint block subsets) never cancel each other.
+cancel_twins() {
+  local group=${DNF_TWIN_GROUP:-}; local f=$ROOT/.twins/$group; [ -n "$group" ] && [ -f "$f" ] || return 0
+  local me_role; me_role=$(awk -v j="$JOB" '$1==j{print $2}' "$f"); me_role=${me_role:-short}
+  while read -r id role; do
+    [ "$id" = "$JOB" ] && continue
+    if [ "$me_role" = long ] || [ "$role" = long ]; then scancel "$id" 2>/dev/null && log "twin $id ($role) cancelled by $JOB ($me_role)"; fi
+  done < "$f"
+}

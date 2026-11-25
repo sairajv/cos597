@@ -14,7 +14,7 @@
 # rq7 (direction), then the shared-engine blocking experiment (rq4b) and the NCCL transport comparison (phase 2).
 # Which pair we get (PCIe-only or NVLink-bridged) is read from the topology record, not assumed.
 source "$(dirname "$(scontrol show job "$SLURM_JOB_ID" | awk -F= '/Command=/{print $2}' | head -1)")/common.sh"
-cd "$REPO"; ENVF=$(record_job_env); log "allocation: $N0 ($ENVF)"
+cd "$REPO"; cancel_twins; ENVF=$(record_job_env); log "allocation: $N0 ($ENVF)"
 export DNF_PYTHON
 step topology "$N0" bash scripts/discover_topology.sh "environment/della/${N0}_job$JOB"
 grep -A6 "GPU0" "environment/della/${N0}_job$JOB/nvidia-smi-topo.txt" | head -8

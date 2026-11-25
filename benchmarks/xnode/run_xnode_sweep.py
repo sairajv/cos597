@@ -127,7 +127,7 @@ def main():
         import pandas as pd
         rates = {}
         for tag, env in (("gdr", BASE_ENV), ("host", HOST_ENV)):
-            cdir = f"{ROOT}/raw_results/xnode_calib"; os.makedirs(cdir, exist_ok=True); cout = f"{cdir}/calib_1GB_cont_{tag}"
+            cdir = f"{ROOT}/raw_results/xnode_calib"; os.makedirs(cdir, exist_ok=True); cout = f"{cdir}/calib_1GB_cont_{tag}_job{os.environ.get('SLURM_JOB_ID', 'nojob')}"
             if not os.path.exists(cout + "_meta.A.json"):
                 cfg = {"_duration_s": 10, "_label": f"calibration ({tag}): A continuous 1GB alone", "_env": env, "A": dict(B_cont(GB), src_gpu=GA, dst_gpu=GA)}
                 json.dump(cfg, open(cout + "_cfg.json", "w"), indent=1)
