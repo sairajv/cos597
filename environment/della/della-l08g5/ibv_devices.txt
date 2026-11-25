@@ -1,0 +1,3 @@
+$ ibv_devices
+scripts/discover_topology.sh: line 12: ibv_devices: command not found
+[exit 127]

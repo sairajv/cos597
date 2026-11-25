@@ -563,7 +563,7 @@ violations), `nic1`, `alone2`; paired per-request differences to `alone` (`pd_fa
 | bounded messages (neighbour sends 4 MB) | NCCL harness, §3.6 | 3.93x | 1.77x | — |
 | IB service level of its own (`NCCL_IB_SL=1`) | NCCL harness, §3.7 | **2.11x** | 1.99x | none |
 | IB service level in the KV engine (`MC_IB_SL=1`, job 18355671) | serving | **+93 ms, 14 % > 50 ms, 1.2 % > 250 ms** (= the 1-QP neighbour) | +93 ms (unchanged) | none |
-| Mooncake TENT runtime (`MC_USE_TENT=1`, default tier, job 18355672) | serving | *queued* | | |
+| Mooncake TENT runtime (`MC_USE_TENT=1`, job 18355672) | serving | **no effect**: +332 ms, 72 % > 50 ms, 42 % > 250 ms (the wheel has no TENT code; §6.3) | +86 ms (unchanged) | none |
 | chunk interleaving of the sender (RQ4b) | same-node harness, §4 | removes the small-behind-large head-of-line wait | | |
 
 ### 6.1 QP parity inside the KV transfer engine (job 18355670, della-l08g4 prefill -> della-l08g6 decode, exclusive nodes)
@@ -595,6 +595,33 @@ class against another class but not tenants inside one class against each other 
 arbitration), and it does nothing about the intra-tenant head-of-line wait of §5.4 or the compute co-tenant of §5.2.
 **Evidence.** `MC_IB_SL=1` recorded in `path_record.txt` and the job environment; NCCL neighbour at SL 0 (default); 4 x 86
 requests; counters on both nodes.
+
+### 6.3 Mooncake's TENT runtime (job 18355672, `MC_USE_TENT=1`, della-l08g5 prefill -> della-l09g7 decode, exclusive nodes) — negative result
+
+**Hypothesis.** Switching the KV engine to Mooncake's TENT runtime (Transfer Engine NEXT: its own transport scheduler
+with three priority tiers and optional deadlines) changes how the tenant's KV slices are queued at the HCA, and so changes
+its exposure to a lane-multiplying neighbour even at the default tier. **Result.** The switch did nothing, because it could
+not: the installed wheel (`mooncake-transfer-engine` 0.3.14, the version SGLang 0.5.23 pins) recognises the variable
+(`MC_USE_TENT` and `MC_USE_TEV1` are in `engine.so`'s string table next to "initialization failed") but contains no TENT
+code — not one `tent` symbol or source path in any of the package's shared objects — and the engine start-up log is
+line-for-line the classic engine's (`transfer_engine_impl.cpp` topology discovery, `rdma_transport.cpp` with
+`workers_per_ctx=2`, "Using RDMA transport"), identical to the §6.1/§6.2 runs. The measurements are accordingly a third
+repetition of §5.4's two network neighbours with the untreated engine: the 1-QP neighbour costs +86 / +22 / +6 ms per 8 k /
+2 k / 512-token request at the median (§5.4: +89 / +21 / +8; p90 +92 / +35 / +92), the 4-QP neighbour +332 / +87 / +239
+(§5.4: +332 / +89 / +236; p90 +355 / +333 / +368); first-token violations 14 % > 50 ms and 1.2 % > 250 ms against one QP,
+72 % and 42 % against four (§5.4: 71 % / 44 %). Uncontended first tokens 600 / 205 / 823 ms (`alone2`; `alone` within 1 ms
+per request), within the run-to-run spread of the della-l08g4 -> della-l08g6 pair of §6.1–6.2 (585–589 / 202–203 / 820–826
+ms) although this job's nodes are in different name groups (l08 / l09); whether that means extra switch hops is unknown
+(§7.4), but if it does they add nothing measurable to a 1.15 GB transfer at 12 GB/s.
+**Reading.** TENT's priority tiers and deadlines remain untested in this campaign, and they could only be tested by building
+Mooncake from source with TENT enabled *and* changing SGLang's connector to issue prioritised transfers (the connector
+calls the classic batch-transfer API). The reproducibility of the neighbour costs across three jobs and two node pairs
+(within 3 ms at the median) is itself a result: the per-QP max-min cost is a property of the HCA arbitration, not of a
+particular pair of nodes or a particular hour. **Evidence.** `MC_USE_TENT=1` in `path_record.txt` and
+`job_18355672_env.txt`; engine log `results/della/logs/pdfair_mooncake_8b_tent_prefill.log` lines 10–23; `strings` of
+`engine.so` (0 matches for `tent::`, `_ZN4tent`, `tent/`); tables `pd_fair_8b_tent_{violations,ttft_split,paired}.csv`;
+figure `pd_fair_8b_tent_first_token_cdf.png`. **Limitation.** A flag that is parsed but has nothing behind it fails
+silently; the launch script now cannot tell the difference, so TENT must stay "not tested" rather than "tested, no effect".
 
 ## 7. Limitations specific to Della so far
 1. Jobs up to 18320004 shared their nodes with other jobs (PCIe root, NIC, host memory): an uncontrolled background, which
@@ -661,13 +688,14 @@ one-QP neighbour (§3.6, §6.1). (c) *Bounded messages*: no (4.60x -> 3.93x; the
 what the victim pays for). (d) *Neighbour pacing*: works through max-min (a 3 GB/s neighbour costs +30 ms) but is the
 neighbour's choice, not the victim's. (e) *Chunk interleaving in the sender*: the remedy for the within-tenant head-of-line
 wait, shown on NVLink (RQ4b, §4), not yet in the KV engine. (f) Nothing tested touches the compute co-tenant (a scheduler
-problem, FairInference's domain). TENT as a backend: §6.3 (pending).
+problem, FairInference's domain). (g) *TENT as a backend*: not testable — the pinned Mooncake wheel parses `MC_USE_TENT` but ships no TENT code, so the run reproduced the untreated engine to within 3 ms (§6.3).
 
 **Q6. What remains after Nuska, Justitia and TENT?** Justitia's end-host pacing and per-tenant tokens would address lane
 multiplication at the sender; this campaign did not run Justitia, but shows that the fabric's own classes already do the
 same at zero cost when the operator maps tenants to service levels. Nuska orders a tenant's flows by laxity against an SLO
 and would remove the within-tenant head-of-line wait, but with an SLO objective rather than a share. TENT offers three
-priority tiers and optional deadlines through its own API (not reachable from SGLang 0.5.23). What none of them provides,
+priority tiers and optional deadlines through its own API (not reachable from SGLang 0.5.23, and absent from the pinned
+wheel, §6.3), and in any case orders a tenant's *own* transfers — it has no notion of a neighbouring tenant. What none of them provides,
 and what the measurements call for, is *per-tenant* sharing inside a class: two tenants on the same service level are back
 to per-QP arbitration, and a tenant that defends itself with more lanes becomes the aggressor towards the next one.
 
