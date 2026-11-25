@@ -102,7 +102,43 @@ metric is not comparable between them (76 GB/s Mooncake vs 4.6 GB/s NIXL for the
 *Not established*: the rate at other sizes without the cache, the NIXL split (same method, pending), and whether the
 remaining 25 % is the cross-socket GPU-to-NIC path or per-page descriptor overhead (page size 1).
 
-## 3. Cross-node contention (Phase B) — *pending* (jobs 18320004, 18320544, 18320545; fallback 18320548)
+## 3. Cross-node contention (Phase B) — *in progress*
+
+Harness: `benchmarks/xnode/xnode_tenants.py` driven by `run_xnode_sweep.py`; victim A on GPU 0 and competitor B on GPU 1 of
+each node, both using the node's single HDR100 NIC (`mlx5_0`, NUMA 0; GPUs on NUMA 0/1). One NCCL communicator per flow,
+`NCCL_P2P_DISABLE=1`, `NCCL_SHM_DISABLE=1`. Transport taken from the NCCL log of every run. In-job calibration of the
+uncontended rate with a 10 s continuous 1 GB stream: 12.2 GB/s with GPUDirect (`NET/IB/0/GDRDMA`), 5.5 GB/s host-staged
+(`NET/IB/0`). Three configurations per victim schedule: uncontended, paced to 1/2 of the calibrated rate (measured
+fair-share baseline), and with the competitor. Tables: `processed_results/xnode_summary.csv`, `xnode_manifest.csv`
+(per-run transport, NIC counter deltas); figure `figures/della/xnode_slowdown.png`.
+
+### 3.1 One continuous competitor, GPUDirect transport (block b1, job 18320004, della-l08g1 -> della-l09g6)
+
+**Hypothesis.** A single continuous competitor on the shared NIC slows the victim's transfers by more than the fair share
+(2x) on the InfiniBand path. **Result: not supported.** For 64 MB, 256 MB and 1 GB victim transfers arriving every 0.5 s,
+median completion time with one continuous 1 GB or 8 GB competitor is 1.90–1.99x the uncontended time, and within 2 %
+of the *measured* paced fair-share baseline (ratio 0.995–1.02). The competitor's chunk size (1 GB vs 8 GB transfers) does
+not matter at this granularity.
+
+| victim | uncontended median (p99) | paced 1/2 link (config B) | with B continuous 1 GB | with B continuous 8 GB | ratio to measured fair share |
+|---|---|---|---|---|---|
+| 64 MB | 5.67 ms (7.78) | 10.5 ms | 10.8 ms (p99 11.7) | 10.8 ms (p99 12.3) | 1.02 / 1.02 |
+| 256 MB | 21.9 ms (29.3) | 43.5 ms | 43.5 ms (p99 44.3) | 43.6 ms (p99 44.3) | 1.00 / 1.00 |
+| 1 GB | 87.7 ms (96.6) | 175 ms | 174 ms (p99 175) | 175 ms (p99 176) | 0.995 / 0.997 |
+
+The competitor received 9.5–11.6 GB/s while the victim was active (the victim occupies the link only part of the time),
+and 12.2 GB/s alone. Tail latency under contention is *tighter* than uncontended (p99/median 1.01 vs 1.37 for 64 MB): the
+uncontended tail is dominated by start-up jitter of the first transfers, the contended time by deterministic sharing.
+
+**Evidence.** 13 runs, 29 clean arrivals each; all runs report `NET/IB/0/GDRDMA` (GPUDirect confirmed per run); NIC
+counters on both nodes match the harness bytes to within 1 % for the competitor runs and show at most 0.08 GB/s of
+traffic from other jobs (the first five runs overlapped the warm-up of fairness job 18320005 on della-l09g6 and other
+users' jobs on the remaining GPUs; the nodes were not exclusive for this job). **Alternatives considered.** The 2x could be
+the artefact of the victim and competitor having identical NCCL configurations (same QP count, same message size
+class): blocks b2 (k flows / k queue pairs) and b5 (chunk size) test this. **Limitation.** One repetition, one node pair
+(both SXM nodes), GPUDirect only; the host-staged repetition is block b1h (job 18320545). **Next.** b2–b3 (job 18320544),
+b4–b6 and the host-staged blocks (18320545).
+
 ## 4. Same-node reproduction (Phase A6) — *pending* (job 18320009; fallback 18320013)
 ## 5. Disaggregated inference under contention and per-token fairness (Phase D) — *pending*
 ## 6. Existing mechanisms as baselines (Phase E) — *not started*

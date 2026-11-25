@@ -1,0 +1,20 @@
+{
+ "_duration_s": 12,
+ "_label": "B continuous 1GB alone (throughput reference)",
+ "_env": {
+  "NCCL_NET_GDR_LEVEL": "SYS",
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SHM_DISABLE": "1",
+  "NCCL_IB_HCA": "mlx5_0"
+ },
+ "B": {
+  "pattern": "continuous",
+  "bytes": 1073741824,
+  "chunk": 0,
+  "flows": 1,
+  "direction": "ab",
+  "src_gpu": 1,
+  "dst_gpu": 1,
+  "start_offset_s": 0.0
+ }
+}

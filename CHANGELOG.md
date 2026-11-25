@@ -53,6 +53,9 @@ and a path record around every SGLang condition; cross-block reference resolutio
 **Jobs submitted** (see `slurm_manifest.csv` and `EXPERIMENT_STATUS.md` for outcomes): 18306577 Phase A validation;
 18307355 same-node A6 and 18307356 SGLang two-node check, both chained after it.
 
+**Phase B block b1 (job 18320004, 21:01)**: cross-node GPUDirect, one continuous competitor: victim 1.90–1.99x uncontended =
+measured paced fair share (ratio 0.995–1.02) for 64 MB–1 GB; `DELLA_REPORT.md` §3.1. Negative for the hypothesis.
+
 **Queue resubmission (20:50 EST).** The four remaining jobs (18307355 A6, 18311970 cross-node sweep, 18312056 and
 18314268 fairness Mooncake/NIXL) had fallen to `gpu-short` behind ~1,200 higher-priority jobs with no start estimate.
 Cancelled and resubmitted as sub-hour `gpu-test` jobs (18320004/18320006 sweep pieces b1–b3 and b4–b6+host-staged,

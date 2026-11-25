@@ -1,0 +1,22 @@
+{
+ "_duration_s": 17.5,
+ "_label": "A=64MB alone (uncontended, config A)",
+ "_env": {
+  "NCCL_NET_GDR_LEVEL": "SYS",
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SHM_DISABLE": "1",
+  "NCCL_IB_HCA": "mlx5_0"
+ },
+ "A": {
+  "pattern": "arrivals",
+  "bytes": 67108864,
+  "period_s": 0.5,
+  "n": 30,
+  "jitter_s": 0.0,
+  "warm_s": 1.0,
+  "seed": 7,
+  "src_gpu": 0,
+  "dst_gpu": 0,
+  "direction": "ab"
+ }
+}
