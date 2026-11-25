@@ -562,7 +562,7 @@ violations), `nic1`, `alone2`; paired per-request differences to `alone` (`pd_fa
 | QP parity in the KV engine (`MC_NUM_QP_PER_EP=4`, job 18355670) | serving | **+172 ms**, 50 % > 50 ms, **3.5 % > 250 ms** | **+37 ms** (was +89) | none (585 vs 590 ms for 512 tok) |
 | bounded messages (neighbour sends 4 MB) | NCCL harness, §3.6 | 3.93x | 1.77x | — |
 | IB service level of its own (`NCCL_IB_SL=1`) | NCCL harness, §3.7 | **2.11x** | 1.99x | none |
-| IB service level in the KV engine (`MC_IB_SL=1`, job 18355671) | serving | *running* | | |
+| IB service level in the KV engine (`MC_IB_SL=1`, job 18355671) | serving | **+93 ms, 14 % > 50 ms, 1.2 % > 250 ms** (= the 1-QP neighbour) | +93 ms (unchanged) | none |
 | Mooncake TENT runtime (`MC_USE_TENT=1`, default tier, job 18355672) | serving | *queued* | | |
 | chunk interleaving of the sender (RQ4b) | same-node harness, §4 | removes the small-behind-large head-of-line wait | | |
 
@@ -578,6 +578,23 @@ remedy is itself lane multiplication seen from the neighbour. Uncontended first-
 ms). **Reading.** End-host lane parity works only as *parity*: a tenant that adds lanes to defend itself against one
 neighbour becomes the aggressor towards another, which is why per-QP arbitration cannot be fixed by end-host configuration
 alone — it needs either a per-tenant lane budget enforced for everyone or a per-tenant/per-class arbiter (§3.7).
+
+### 6.2 An InfiniBand service level for the KV engine (job 18355671, `MC_IB_SL=1`, della-l08g4 -> della-l08g6, exclusive nodes)
+
+With Mooncake's QPs on service level 1 and the neighbour on service level 0, the 4-QP neighbour costs the tenant exactly
+what the 1-QP neighbour costs: +93 / +24 / +7 ms per 8 k / 2 k / 512-token request at the median (1-QP neighbour in the same
+job: +93 / +23 / +7; 4-QP neighbour without the service level, §5.4: +332 / +89 / +236), p90 +102 / +37 / +99 for both
+neighbours, first-token violations 14 % > 50 ms, 3.5 % > 100 ms, 1.2 % > 250 ms for both (§5.4 without SL: 71 / 54 / 44 %).
+The remaining cost is the per-class half of the wire for the tenant's 1.15 GB transfer (+95 ms predicted), i.e. the fair
+share by construction. Uncontended first-token times are unchanged (589 / 202 / 826 ms; `alone2` within 1 ms per request),
+so the service level costs nothing when there is no neighbour. **Reading.** On this fabric the subnet manager's SL-to-VL
+mapping already provides a per-class fair share that end-host lane multiplication cannot dilute; a KV engine only has to
+mark its QPs. The limits are those of §3.7: it is a per-class, not per-tenant, abstraction (at most 15 SLs, and the
+arbitration weights and the number of VLs actually configured are the operator's choice, not the tenant's), it protects a
+class against another class but not tenants inside one class against each other (two tenants on SL 1 are back to per-QP
+arbitration), and it does nothing about the intra-tenant head-of-line wait of §5.4 or the compute co-tenant of §5.2.
+**Evidence.** `MC_IB_SL=1` recorded in `path_record.txt` and the job environment; NCCL neighbour at SL 0 (default); 4 x 86
+requests; counters on both nodes.
 
 ## 7. Limitations specific to Della so far
 1. The two GPUs of our allocation share the node with two GPUs of other jobs (PCIe root, NIC, host memory): an
