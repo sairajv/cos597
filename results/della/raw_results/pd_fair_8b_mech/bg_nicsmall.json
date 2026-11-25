@@ -1,0 +1,1 @@
+{"_duration_s":130,"_label":"1 flow continuous 4 MB transfers (neighbour with bounded messages)","_env":{"NCCL_NET_GDR_LEVEL":"SYS","NCCL_P2P_DISABLE":"1","NCCL_SHM_DISABLE":"1","NCCL_IB_HCA":"mlx5_0"},"B":{"pattern":"continuous","bytes":4194304,"src_gpu":1,"dst_gpu":1}}

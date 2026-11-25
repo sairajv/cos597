@@ -316,7 +316,7 @@ on the node (recorded in `logs/job_18320009_env.txt`); the pair's NVLink is priv
   still in flight; medians are over all trials, `n_late` in the table. The first attempt at the 4-tenant P2P run hung and
   was rerun.)
 
-## 5. Disaggregated inference under contention and per-token fairness (Phase D) — *complete for two nodes*
+## 5. Disaggregated inference under contention and per-token fairness (Phase D) — *complete for two nodes, incl. neighbour diagnostic*
 
 Stack: SGLang 0.5.23, prefill on della-l09g6 GPU 0, decode on della-l09g7 GPU 0, router on the batch host, exclusive
 nodes; Qwen2.5-0.5B (12 KiB of KV per token), triton attention backend. Tenant A: Poisson 1 req/s, prompts 512 / 2048 /
@@ -382,16 +382,7 @@ T^ISO = T^alone2 + (N-1) x exposed tail (first token / later tokens):
 | 250 ms | 1.2 % / 0.9 % | 1.2 % / 0.9 % | 1.2 % / 0.9 % | 1.2 % / 0.9 % | 33 % / 28 % |
 | 1000 ms | 0 | 0 | 0 | 0 | 19 % / 15 % |
 
-**What the network competitor does (positive, bounded).** A saturating single-QP competitor costs A 80–90 ms per request
-regardless of A's transfer size: 1.11x on an 8 k prompt but 1.28x on a 512-token prompt, whose 78 MB would take 13 ms at
-half the link. The small KV set is slowed ~9x in its communication stage, far beyond the 2x bandwidth share, while the 1.15 GB
-set is slowed ~2.3x (157 vs 68 ms exposed tail), close to it. The host-staged competitor, which uses only 45 % of the link,
-inflicts almost the same cost (+72 / +69 ms), and 50 ms bursts do not help: the damage is per-operation latency inflation at
-the HCA (the competitor's large messages ahead of A's descriptors), not bandwidth starvation. This is the mechanism the
-NCCL harness could not show (its small transfers kept enough work in flight, §3.3): **a KV transfer engine that issues many
-small, dependent RDMA operations loses more than its fair share to a bulk neighbour, whichever transport the neighbour
-uses.** The per-token consequence is modest at this scale (14 % of A's tokens more than 50 ms late, 2 % more than 100 ms)
-because prefill compute dominates the first token for an 8B model.
+**What the network competitor does (corrected by §5.4).** A saturating single-QP competitor costs A's 8 k-token requests +86 ms (paired per-request difference, median; p90 +90), its 2 k requests +22 ms and its 512-token requests +6 ms at the median but +88 ms at p90. The medians in the table above are of bimodal distributions for the 512- and 2 k-token rows (a short request whose KV send waits behind a long one of the same tenant, §5.4), so the row "+86 ms, 1.28x" for 512 tokens and the "~9x in the communication stage" drawn from it in the first version of this section were artefacts of comparing mixture medians; the paired table `pd_fair_8b_paired.csv` replaces them. The costs are what per-QP max-min sharing of the *largest* transfer predicts (1.15 GB at half the wire = +95 ms; 300 MB = +24 ms; 78 MB = +6 ms), inherited by the short requests queued behind it. The host-staged competitor at 5.5 GB/s costs +69 ms (predicted +75 for a 6.8 GB/s remainder), 50 ms bursts +81 ms, four communicators +84 ms. The per-token consequence: 14 % of A's tokens more than 50 ms late, 2 % more than 100 ms.
 
 **What the inference co-tenant does (large, compute-side).** B's 790 ms prefills at 0.5 req/s (prefill GPU ~40 % busy, 0.6
 GB/s of KV) push 33 % of A's tokens more than 250 ms and 19 % more than 1 s beyond the baseline, through prefill
@@ -431,15 +422,7 @@ defect, and it is the cleanest statement so far of the condition under which sim
 transfer stage is a few milliseconds and well below its share, a saturating neighbour on the same HCA — GPUDirect or
 host-staged, continuous or 50 ms bursts, one flow or four — is invisible to its tokens.
 
-**The contrast with the 8B run is the open question of Phase D.** The same competitor costs the 8B tenant 80–90 ms per
-request (§5.2) and the 0.5B tenant at most 2 ms, although the 0.5B request with 96 MB of KV moves more bytes than the 8B
-request with 78 MB (+86 ms). The per-request cost therefore does not scale with the bytes transferred. It scales with
-something that differs between the two deployments: 36 vs 24 layers, a 12x larger per-layer send, and — most likely — the
-number and size of RDMA operations Mooncake issues per layer (the KV pool pages of a 144 KiB-per-token model are allocated
-less contiguously, so each layer's send is more descriptors). Settling this needs the transfer-engine's per-request
-operation count and sizes, which the current logs do not record; the plan is to log them (Mooncake `transfer_engine`
-verbose logging) and to run an intermediate model (Qwen2.5-3B/7B) under `nic1` so that layers, bytes and descriptor count
-vary separately. Until then the §5.2 result stands as measured but its mechanism is a hypothesis.
+**The contrast with the 8B run (resolved in §5.4).** The same competitor costs the 8B tenant 80–90 ms per 8 k request and the 0.5B tenant at most 2 ms because the cost is the bandwidth share of the tenant's largest transfer: 1.15 GB at half the wire is +95 ms and is only partly hidden behind 790 ms of prefill compute, 96 MB at half the wire is +8 ms and is hidden entirely behind 116 ms of compute by the layer-wise pipeline (per layer 4 MB in 0.66 ms against 4.8 ms of compute).
 
 **Inference co-tenant: larger violations than in round 1, because A's own prefills are now real.** B's 16 k-token uncached
 prefills (405 ms each at 2 req/s, prefill GPU ~80 % busy) queue A's prefills behind them: A's prefill queueing p99 is
@@ -469,6 +452,56 @@ at all for 8 k prompts, so of the two KV engines the UCX one is the more exposed
 one-neighbour allowance. Co-tenant B (NIXL): first-token medians 3.4x / 5.3x / 1.5x, p99 0.9–1.0 s, queueing p99 515–521 ms,
 violations 54 % at 25 ms, 50 % at 50 ms, 42 % at 100 ms, 29 % at 250 ms, 15 % at 500 ms, 1.2 % at 1 s — within 3 points
 of the Mooncake run at every delta, as expected for a scheduler-side mechanism.
+
+### 5.4 Qwen3-8B diagnostic: load, message size and queue pairs of the neighbour (job 18349950, della-l09g6 prefill -> della-l09g7 decode, exclusive nodes)
+
+Conditions `alone`, `nic1` (12 GB/s GPUDirect, 1 QP), `nicpaced3` (same flow paced to 3.15 GB/s in 64 MB messages: large
+messages, 26 % load), `nicsmall` (4 MB messages back to back, 9.8 GB/s), `nicqp4` (1 flow with `NCCL_IB_QPS_PER_CONNECTION=4`,
+11.9 GB/s), `alone2`; all uncached, 45.9 GB of KV per A-only window; `alone` and `alone2` agree per request to 1 ms at
+the median and 2 ms at p90, so `alone` is the baseline. Tables `pd_fair_8b_mech_*`; the new `pd_fair*_paired.csv` tables
+hold the per-request differences used below.
+
+**Why per-request pairing is needed (and what it reveals about the tenant alone).** The trace is deterministic per seed, so
+request k is the same prompt at the same arrival time in every condition. The first-token time of A's 512-token prompts is
+bimodal *uncontended*: 63–81 ms when the request arrives more than ~0.8 s after the previous 8 k-token request, but
+600–920 ms when it arrives within 0.25 s of one (idx 12: 0.10 s after an 8 k request, 715 ms; idx 15: 0.04 s, 768 ms;
+idx 6: 0.20 s, 609 ms; idx 3: 0.63 s, 210 ms), and the same requests are slow in `alone2`, in the earlier 8B job, and in
+every condition. The short request's own prefill forward ends after ~109 ms (it is co-batched with the long one), but the
+decode receives its 78 MB of KV only when the long request's 1.15 GB has arrived: **inside one tenant, a small KV transfer
+waits behind a large one of the same tenant for up to 0.7 s** (FIFO in the KV sender; 13 of 25 short requests, and the 2 k
+requests likewise, p75 456 ms against 190 ms). This is the head-of-line effect of RQ4b (§4) in the serving system itself,
+not a cross-tenant one, but it means the *median* of a condition's 512-token row is a mixture, and §5.2's "+86 ms for 512
+tokens" compared two medians of such mixtures. The table below uses paired differences to the baseline request instead.
+
+| A's prompt (KV) | `nic1` 12 GB/s, 1 QP | `nicpaced3` 3.15 GB/s | `nicsmall` 9.8 GB/s, 4 MB msgs | `nicqp4` 12 GB/s, 4 QPs | `nic1h` 5.5 GB/s host-staged (job 18326437) |
+|---|---|---|---|---|---|
+| 512 tok (78 MB): median / p90 of the paired extra first-token time | +8 / +92 ms | +4 / +37 | +5 / +72 | **+236 / +362** | +5 / +70 |
+| 2 k tok (300 MB) | +21 / +29 | +8 / +15 | +17 / +27 | **+89 / +321** | +16 / +27 |
+| 8 k tok (1.15 GB) | +89 / +95 | +30 / +38 | +70 / +79 | **+332 / +346** | +69 / +79 |
+| 8 k: predicted by per-QP max-min (victim rate = wire minus neighbour's demand, or wire / #QPs) | +95 (6.1 GB/s) | +32 (9.1 GB/s) | +95 (6.1 GB/s) | +375 (2.45 GB/s) | +75 (6.8 GB/s) |
+| first-token violations > 50 / 100 / 250 ms | 14 % / 3.5 % / 1.2 % | 0 / 0 / 0 | 4.7 % / 3.5 % / 1.2 % | **71 % / 54 % / 44 %** | 3.5 % / 2.3 % / 1.2 % |
+
+**The cost is bandwidth sharing of the tenant's largest transfer, not per-operation latency (correction of §5.2).** The
+per-QP max-min model of §3.6 predicts the 8 k-token cost of every neighbour within 10–25 % (and the 2 k cost: +24 predicted
+vs +21 measured for `nic1`, +8.5 vs +8 for `nicpaced3`, +98 vs +89 for `nicqp4`), including the paced neighbour: at 3.15
+GB/s it keeps its demand and the KV path gets the remaining 9.1 GB/s, so the 1.15 GB transfer costs +32 ms (measured +30).
+The 4 MB-message neighbour costs less than the model (+70 vs +95) because its per-message gaps are filled by the victim, and
+the host-staged neighbour behaves as a 5.5 GB/s demand (+69 vs +75 predicted). The 512-token requests pay +6 ms at the
+median, exactly 78 MB at half the wire, and +92 ms at p90: those are the requests waiting behind an 8 k transfer, which
+inherit its +90 ms. Nothing in these numbers requires a per-operation penalty; the "9x in the communication stage" of §5.2
+was the ratio of two mixture medians. The 0.5B tenant (§5.3) is unharmed for the same reason: its largest transfer is 96 MB
+(+8 ms at half the wire), hidden behind 116 ms of prefill compute by the layer-wise pipeline.
+
+**Lane multiplication by the neighbour is the one network mechanism that produces violations at the level of a compute
+co-tenant.** With four QPs the neighbour reduces the KV path to one lane in five (2.7 GB/s measured, 2.45 predicted): 1.15 GB
+takes 0.43 s longer, and 71 % of A's first tokens are more than 50 ms late, 44 % more than 250 ms — against 14 % / 1.2 % for
+the same neighbour with one QP and 33–40 % / 28–33 % for the inference co-tenant of §5.2. Later tokens follow the first
+(79 % / 43 %). **Evidence.** Per-process NCCL logs confirm `NET/IB/0/GDRDMA` and `QPS_PER_CONNECTION=4` for `nicqp4`; the
+neighbour's own CSVs give 11.92 / 3.15 / 9.84 / 11.93 GB/s for the four conditions; NIC counters on both nodes; no co-tenant
+jobs. **Alternatives considered.** The `nicsmall` gap-filling could instead be lower neighbour load (9.8 GB/s); both readings
+give the same prediction direction. **Limitations.** One repetition; one QP count; Mooncake only (NIXL's exposed tail reacted
+more strongly in §5.3). **Next.** QP parity for the KV engine (Mooncake's QP count per connection) as the serving-side
+remedy, and chunk interleaving in the KV sender for the intra-tenant head-of-line wait.
 
 ## 6. Existing mechanisms as baselines (Phase E) — *not started*
 

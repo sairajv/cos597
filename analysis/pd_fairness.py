@@ -121,6 +121,25 @@ if len(V):
     T = R.groupby(["cond", "tenant", "prompt_tokens"]).agg(n=("ttft_ms", "size"), cached=("prefix_cached", "mean"), ttft_med=("ttft_ms", "median"), ttft_p99=("ttft_ms", lambda s: q(s, 99)), ttft_alone_med=("ttft_alone_ms", "median"), slowdown_med=("ttft_slowdown", "median"), transfer_med=("transfer_ms", "median"), transfer_alone_med=("transfer_alone_ms", "median"), p_compute_med=("p_compute_ms", "median"), p_forward_med=("p_forward_ms", "median"), p_queue_med=("p_queue_ms", "median"), p_queue_p99=("p_queue_ms", lambda s: q(s, 99)), d_queue_med=("d_queue_ms", "median"), extra_fair_med=("extra_fairshare_ms", "median"), delta0_med=("delta0_first_ms", "median"), delta0_p99=("delta0_first_ms", lambda s: q(s, 99)), later_max_med=("delta_later_max_ms", "median")).reset_index()
     md.append("## TTFT and its server-side split per condition / tenant / prompt length (ms)\n"); md.append(T.to_string(index=False, float_format=lambda x: f"{x:.1f}")); md.append("")
     T.to_csv(f"{PROC}/pd_fair{SUF}_ttft_split.csv", index=False)
+    # paired per-request comparison against the baseline request with the same idx (the trace is deterministic per seed, so
+    # request idx k is the same prompt at the same arrival time in every condition and sees the same co-batching): the
+    # first-token distribution of short prompts is bimodal (a short prefill whose KV send waits behind a long one of the
+    # same tenant), so medians of conditions are not comparable, differences per request are.
+    def bucket(p): return 512 if p < 1000 else (2048 if p < 5000 else (8192 if p < 12000 else 16384))
+    R["bucket"] = R["prompt_tokens"].map(bucket)
+    A0 = R[R["cond"] == BASE].set_index(["tenant", "idx"])
+    prow = []
+    for cond, g in R[R["cond"] != BASE].groupby("cond"):
+        x = g.set_index(["tenant", "idx"]).join(A0[["ttft_ms", "transfer_ms", "p_forward_ms", "p_queue_ms"]], rsuffix="_base")
+        for (ten, b), h in x.groupby(["tenant", "bucket"]):
+            dT = h["ttft_ms"] - h["ttft_ms_base"]; dX = h["transfer_ms"] - h["transfer_ms_base"]; dF = h["p_forward_ms"] - h["p_forward_ms_base"]; dQ = h["p_queue_ms"] - h["p_queue_ms_base"]
+            prow.append({"cond": cond, "tenant": ten, "bucket": b, "n": len(h), "d_ttft_med": dT.median(), "d_ttft_p90": dT.quantile(.9), "d_ttft_max": dT.max(),
+                         "d_transfer_med": dX.median(), "d_transfer_p90": dX.quantile(.9), "d_forward_med": dF.median(), "d_forward_p90": dF.quantile(.9), "d_queue_med": dQ.median(), "d_queue_p90": dQ.quantile(.9),
+                         "transfer_base_med": h["transfer_ms_base"].median(), "ttft_base_med": h["ttft_ms_base"].median()})
+    P = pd.DataFrame(prow)
+    if len(P):
+        P.to_csv(f"{PROC}/pd_fair{SUF}_paired.csv", index=False)
+        md.append(f"## Paired per-request differences to the baseline request with the same idx (ms; baseline {BASE})\n"); md.append(P.to_string(index=False, float_format=lambda x: f"{x:.1f}")); md.append("")
     open(f"{PROC}/pd_fair{SUF}_summary.md", "w").write("\n".join(md)); print("\n".join(md))
     # figure: CDF of first-token excess over the fair-share baseline per condition
     fig, ax = plt.subplots(figsize=(7, 4.5))
