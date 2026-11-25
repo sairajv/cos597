@@ -190,6 +190,14 @@ def build(rep, link_gbps, link_gbps_host=None):
     add2("b12", "A256MB_Bqp4_burst250ms", dur(A), "[RQ3] A vs B 4 QPs bursts 250 ms on / 250 ms off at full rate", A=A, B=B_burst(GB, 0.25, 0.25, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}))
     add2("b12", "Apaced_Bqp4_paced_half", dur(A), f"[RQ3] A paced to 1/2 vs B 4 QPs paced to 1/2 (static split, no borrowing)", A=A_arr(256 * MB, 0.25, 44, jitter=0.15, pace=half), B=dict(B_cont(GB, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}), pace_gbps=half))
     add2("b12", "A256MB_Bqp4_paced_3of4", dur(A), f"[RQ3] A vs B 4 QPs paced to 3/4 link (over its entitlement, under the wire)", A=A, B=dict(B_cont(GB, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}), pace_gbps=0.75 * link_gbps))
+    # b11b: the 50 ms burst patterns re-done with 256 MB messages (a 1 GB message takes 87 ms, so the 50 ms on/off runs of b4/b4h/b11/b12
+    # and the serving 'nicburst' condition were 93-99 % busy, not 50 %: found 2026-11-25 from the busy fraction of the neighbour's rows).
+    add2("b11b", "A256MB_Bburst50ms_256MB", dur(A), "[RQ4] A vs B bursts 50 ms on / 50 ms off with 256 MB messages (true 50 % load)", A=A, B=B_burst(256 * MB, 0.05, 0.05))
+    add2("b11b", "A256MB_Bqp4_burst50ms_256MB", dur(A), "[RQ3] A vs B 4 QPs bursts 50 ms on / 50 ms off with 256 MB messages", A=A, B=B_burst(256 * MB, 0.05, 0.05, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}))
+    add2("b11b", "A256MB_Bburst20ms_64MB", dur(A), "[RQ4] A vs B bursts 20 ms on / 20 ms off with 64 MB messages", A=A, B=B_burst(64 * MB, 0.02, 0.02))
+    add2("b11b", "A256MB_Bqp4_burst20ms_64MB", dur(A), "[RQ3] A vs B 4 QPs bursts 20 ms on / 20 ms off with 64 MB messages", A=A, B=B_burst(64 * MB, 0.02, 0.02, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}))
+    add2("b11b", "A256MB_alone", dur(A), "[RQ4] A alone (reference for b11b)", A=A)
+    add2("b11b", "A256MB_paced_half", dur(A), f"[RQ4] A alone paced to 1/2 link = {half:.1f} GB/s", A=A_arr(256 * MB, 0.25, 44, jitter=0.15, pace=half))
     # b13 (RQ7, three nodes): incast.  Victim A sends N0 -> N2; neighbour B sends N1 -> N2 (contention at the receiver N2 or in
     # the fabric, NOT at a shared sender NIC); control Bs: the same neighbour sending from N0 (shared sender NIC, as in b1-b12).
     # Needs --nodes=3; one process per GPU: A on GPU 0, B on GPU 0 of N1 (its own node) or GPU 1 of N0 (control).

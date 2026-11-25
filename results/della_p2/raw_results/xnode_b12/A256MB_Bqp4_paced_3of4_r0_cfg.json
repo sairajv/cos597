@@ -1,0 +1,37 @@
+{
+ "_duration_s": 13.65,
+ "_label": "[RQ3] A vs B 4 QPs paced to 3/4 link (over its entitlement, under the wire)",
+ "_env": {
+  "NCCL_NET_GDR_LEVEL": "SYS",
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SHM_DISABLE": "1",
+  "NCCL_IB_HCA": "mlx5_0"
+ },
+ "_nic_sample_ms": 5,
+ "A": {
+  "pattern": "arrivals",
+  "bytes": 268435456,
+  "period_s": 0.25,
+  "n": 44,
+  "jitter_s": 0.15,
+  "warm_s": 1.0,
+  "seed": 7,
+  "src_gpu": 0,
+  "dst_gpu": 0,
+  "direction": "ab"
+ },
+ "B": {
+  "pattern": "continuous",
+  "bytes": 1073741824,
+  "chunk": 0,
+  "flows": 1,
+  "direction": "ab",
+  "src_gpu": 1,
+  "dst_gpu": 1,
+  "start_offset_s": 0.0,
+  "env": {
+   "NCCL_IB_QPS_PER_CONNECTION": "4"
+  },
+  "pace_gbps": 8.655897978557602
+ }
+}

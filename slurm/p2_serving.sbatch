@@ -99,8 +99,9 @@ BG_QP8=$(bg "1 flow 1GB continuous, 8 QPs" '"pattern":"continuous","bytes":'$GB'
 BG_QP4_HALF=$(bg "4 QPs paced to C/2 aggregate (tenant entitlement)" '"pattern":"continuous","bytes":'$GB',"pace_gbps":'$HALF',"chunk":33554432,'$QP4)
 BG_QP8_HALF=$(bg "8 QPs paced to C/2 aggregate" '"pattern":"continuous","bytes":'$GB',"pace_gbps":'$HALF',"chunk":33554432,'$QP8)
 BG_NIC1_HALF=$(bg "1 QP paced to C/2 (smooth 50 % load)" '"pattern":"continuous","bytes":'$GB',"pace_gbps":'$HALF',"chunk":33554432')
-BG_QP4_B50=$(bg "4 QPs bursts 50 ms on / 50 ms off (50 % average)" '"pattern":"burst","burst_s":0.05,"idle_s":0.05,"bytes":'$GB','$QP4)
-BG_B50=$(bg "1 QP bursts 50 ms on / 50 ms off (50 % average)" '"pattern":"burst","burst_s":0.05,"idle_s":0.05,"bytes":'$GB)
+# 50 ms bursts need messages shorter than the burst: a 1 GB message takes 87 ms, which made the first campaign's "50 ms" conditions ~95 % busy (b11, 2026-11-25). 256 MB = 21 ms.
+BG_QP4_B50=$(bg "4 QPs bursts 50 ms on / 50 ms off (50 % average), 256 MB messages" '"pattern":"burst","burst_s":0.05,"idle_s":0.05,"bytes":'$((GB/4))','$QP4)
+BG_B50=$(bg "1 QP bursts 50 ms on / 50 ms off (50 % average), 256 MB messages" '"pattern":"burst","burst_s":0.05,"idle_s":0.05,"bytes":'$((GB/4)))
 BG_B250=$(bg "1 QP bursts 250 ms on / 250 ms off (50 % average)" '"pattern":"burst","burst_s":0.25,"idle_s":0.25,"bytes":'$GB)
 BG_B1S=$(bg "1 QP bursts 1 s on / 1 s off (50 % average)" '"pattern":"burst","burst_s":1.0,"idle_s":1.0,"bytes":'$GB)
 read -r P2GB N2GB P4GB N4GB <<< "$("$DNF_ANALYSIS_PYTHON" -c "p2=2*$GB/($HALF*1e9); p4=4*$GB/($HALF*1e9); print(round(p2,3), int(($DUR+40)/p2)+1, round(p4,3), int(($DUR+40)/p4)+1)")"
