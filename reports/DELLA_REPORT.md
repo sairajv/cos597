@@ -1,10 +1,10 @@
-# Della campaign report (in progress)
+# Della campaign report (complete for two nodes, 2026-11-25)
 
 **Question.** Does communication interference between tenants violate tenant-relative performance isolation on a real
 cross-node GPU network, and if so through which resource and by how much?
 
-**Status.** Started 2026-11-24. This file is rewritten as results arrive; every number links to its raw data. Sections
-marked *pending* have no data yet. Companion: [EXPERIMENT_STATUS.md](../EXPERIMENT_STATUS.md) §C,
+**Status.** Started 2026-11-24, two-node campaign closed 2026-11-25 (results frozen: `results/della/FROZEN`). Every number
+links to its raw data. Open items that need more than two nodes are listed in §7 and §8. Companion: [EXPERIMENT_STATUS.md](../EXPERIMENT_STATUS.md) §C,
 [LIMITATIONS.md](LIMITATIONS.md) (Adroit; a Della limitations list is at the end of this file).
 
 Each experiment is reported as: hypothesis · configuration · baseline · measured result · evidence · alternative
@@ -102,7 +102,7 @@ metric is not comparable between them (76 GB/s Mooncake vs 4.6 GB/s NIXL for the
 *Not established*: the rate at other sizes without the cache, the NIXL split (same method, pending), and whether the
 remaining 25 % is the cross-socket GPU-to-NIC path or per-page descriptor overhead (page size 1).
 
-## 3. Cross-node contention (Phase B) — *blocks b1–b8, b1h, b4h done*
+## 3. Cross-node contention (Phase B) — *blocks b1–b10, b1h, b4h done*
 
 Harness: `benchmarks/xnode/xnode_tenants.py` driven by `run_xnode_sweep.py`; victim A on GPU 0 and competitor B on GPU 1 of
 each node, both using the node's single HDR100 NIC (`mlx5_0`, NUMA 0; GPUs on NUMA 0/1). One NCCL communicator per flow,
@@ -320,47 +320,72 @@ lanes on this fabric, and both are per-tenant arbitration in disguise: equalisin
 to distinct service levels (fabric, limited to the SL/VL classes the subnet manager provides, at most 15 — a per-class, not a
 per-tenant, abstraction). Bounded messages and traffic classes do not. **Evidence.** 10 runs, 29 arrivals each, exclusive
 nodes, per-process NCCL logs, counters on both nodes; LIDs 0xd2 / 0xd4, SM LID 0xba, 100 Gb/s 2X HDR. **Limitation.** One
-repetition; SL 1 only (whether more SLs map to distinct VLs, and with what arbitration weights, is not known); the serving-side
+repetition; SL 1 only here — block b10 (§3.8) adds SL 2 and finds it arbitrated together with SL 0, so this fabric exposes two
+usable classes among SL 0–2; the serving-side
 counterpart (`MC_IB_SL=1` for the KV engine, job 18355671) is in §6. **Next.** §6.
 
-### 3.8 Two tenants inside one service-level class against a lane-multiplying third (block b9, job 18358312, della-l08g5 -> della-l09g7, exclusive nodes) — confounded, repeated as b10
+### 3.8 Two tenants inside one service-level class against a lane-multiplying third (blocks b9 and b10, jobs 18358312 and 18364699, exclusive nodes)
 
 **Hypothesis (the discriminating test of §8 Q7).** With tenants A and A2 on service level 1 and a 4-QP tenant B on service
 level 0, the class protects A against B (§3.7) but not against A2: inside the class the HCA is back to per-QP arbitration,
 so A2 adding lanes should cost A as much as B's lanes did without classes. Predictions from per-QP / per-class max-min for
-A's 256 MB (12.27 GB/s wire, 21.9 ms alone, 29 arrivals every 0.3 s): all on SL 0 with B at 4 QPs, A at 1/6 of the wire
-(131 ms); A + A2 on SL 1, A at 1/4 (87 ms); A2 with 4 QPs inside the class, A at 1/10 (219 ms); equal lane budget (4 QPs
-each), 1/3 (65 ms); one class per tenant (SL 1 / SL 2 / SL 0), 1/3 if SL 2 is a lane of its own.
+A's 256 MB (12.27 GB/s wire, 21.9 ms alone): three tenants with one lane each, A at 1/3 of the wire (65 ms); all on SL 0 with
+B at 4 QPs, 1/6 (131 ms); A + A2 on SL 1, 1/4 (87 ms); A2 with 4 QPs inside the class, 1/10 (219 ms); equal lane budget
+(4 QPs each), 1/3; one class per tenant (SL 1 / SL 2 / SL 0), 1/3 if SL 2 is a class of its own.
 
-**Result.** The ordering is as predicted, the magnitudes are not, and the reason is a confound in the design that the raw
-data exposes. The allocation had two GPUs per node (`--gres=gpu:2`), so A2 and B both ran on GPU 1 as two processes. In
-the GPU's default compute mode two processes are *time-sliced*, and a NCCL send pipeline whose kernel is paused half the
-time cannot keep the wire busy: in every three-tenant run A2 and B each moved 5.2–5.5 GB/s (5.8 each, 11.6 together, while
-A was idle) whatever their QP count or service level, where the same continuous tenant alone on its GPU moves 12.27 GB/s
-(`A_A2`: A2 at 12.26 GB/s between A's bursts). Each competitor's *demand* was capped at about half the wire, so no
-configuration could push A below roughly the three-way share, and B's four lanes could not express themselves against A2.
-Measured (median; p90; slowdown vs alone; predicted): `A_A2` 43.4 ms (1.99x: the exact two-tenant share, as in §3.1);
-`A_A2_Bqp4` 58.7 ms (59.1; **2.69x**; 6x predicted); `Asl1_A2sl1_Bqp4` 45.2 ms (52.9; **2.07x**; 4x); `Asl1_A2sl1qp4_Bqp4`
-60.6 ms (72.9; **2.77x**; 10x); `Aqp4_A2qp4_Bqp4` 42.8 ms (43.1; **1.96x**; 3x); `Asl1_A2sl2_Bqp4` 44.3 ms (44.9; **2.03x**;
-3x). Paced references: 1/2 of the wire 43.3 ms (1.98x), 1/3 64.9 ms (2.97x). The predicted order 1/3 = 1/3 < 1/4 < 1/6 <
-1/10 appears as 1.96 ≈ 2.03 < 2.07 < 2.69 < 2.77, compressed into 1.96–2.77x instead of 3–10x. **What survives the
-confound.** (i) Inside a shared class, a class-mate that multiplies lanes costs the victim more (2.77x, p90 72.9 ms) than
-having no classes at all (2.69x) — the class protection against B is undone from within, qualitatively the Q7 answer. (ii) A
-class of one's own per tenant (2.03x) and an equal lane budget for everyone (1.96x) are the two configurations that put A
-at or above its share, as predicted. (iii) Two tenants in one class with equal lanes (2.07x) sit between. The magnitudes
-cannot be compared with the 1/3 fair-share reference, and the within-class lane effect (2.07x -> 2.77x) is a lower bound on
-what unconstrained competitors would do. **Reinterpretation of §3.2's multi-communicator collapse.** The harness runs each
-"flow" of a tenant as its own process on the tenant's GPU, so the k-flow competitor of §3.2 (10.2 -> 6.5 -> 2.9 GB/s for 2,
-4, 8 flows) and the four host-staged flows of §3.5 (2.3 GB/s) were k time-sliced processes on one GPU; the collapse is the
-GPU's time slicing of their send kernels, not a NIC or proxy-thread effect, and its run-to-run variability (§3.2 repetition)
-is the variability of the slice schedule. It does not affect any single-process result (every per-QP, service-level,
-transport and direction measurement in §3.1–3.7), and the k-QP competitor is the right model of a lane-multiplying tenant.
-**Evidence.** Per-process NCCL logs confirm the settings per tenant (`NCCL_IB_SL set by environment to 1/2`,
-`NCCL_IB_QPS_PER_CONNECTION set by environment to 4` in exactly the intended processes; `xnode_b9/*_nccl.*.log`); per-message
-timings of A2 and B (`*_A2.csv`, `*_B.csv`); `nvidia-smi -q` in `environment/della/della-l08g5`: compute mode Default; 9
-runs, 29 arrivals each; counters on both nodes. **Next.** Block b10 (job 18364699, `--gres=gpu:4`) repeats the five
-three-tenant configurations with A2 on GPU 2 (one process per GPU), adds the three-tenant 1-QP reference (`A_A2g2_B`, 1/3
-predicted) and the same-GPU pair with one QP each (`A_A2g1_B`) as the direct test of the time-slicing explanation.
+**Configuration (b10).** Three tenants, one process per GPU: A (victim, GPU 0, 256 MB every 0.25 s, 29 arrivals), A2
+(continuous 1 GB, GPU 2 — the other socket; the job took all four GPUs, `--gres=gpu:4`) and B (continuous 1 GB, GPU 1); SL
+and QP count per process verified in the NCCL logs (`NCCL_IB_SL set by environment to 1/2`, `NCCL_IB_QPS_PER_CONNECTION
+set by environment to 4` in exactly the intended processes). della-l09g4 -> della-l09g7. Paced references: 1/2 of the wire
+43.3 ms (1.98x), 1/3 64.9 ms (2.97x). A2 alone on GPU 2 moves 10.6 GB/s (cross-socket GPUDirect; 12.27 from GPU 0/1), enough
+to take any share up to that.
+
+| configuration (b10) | A median (p90) ms | slowdown | predicted | A2 / B GB/s while A sends |
+|---|---|---|---|---|
+| A vs A2, 1 QP each (N = 2 reference) | 43.4 (44.0) | **1.98x** | 2x | 9.5 / — |
+| A, A2, B: 1 QP each | 65.4 (65.8) | **2.99x** | 3x | 5.4 / 5.5 |
+| no classes, B with 4 QPs | 124.8 (125.5) | **5.71x** | 6x | 2.4 / 8.8 |
+| A + A2 on SL 1 (1 QP each), B 4 QPs on SL 0 | 85.9 (86.2) | **3.93x** | 4x | 4.8 / 6.3 |
+| A (1 QP) + A2 (4 QPs) on SL 1, B 4 QPs on SL 0 | 193.9 (196.0) | **8.87x** | 10x | 5.1 / 6.1 |
+| A, A2, B: 4 QPs each (equal lane budget) | 65.1 (65.8) | **2.98x** | 3x | 5.5 / 5.5 |
+| A on SL 1, A2 on SL 2, B 4 QPs on SL 0 | 45.6 (46.0) | **2.08x** | 3x if SL 2 is a class | 2.3 / 8.1 |
+| control: A2 and B as two processes on GPU 1, 1 QP each (b9 layout) | 44.0 (44.3) | **2.01x** | 3x | 5.3 / 5.3 |
+
+**Result.** (i) *Per-QP max-min holds for three tenants*: one lane each gives exactly 1/3 (2.99x), four lanes each exactly
+1/3 (2.98x), and a 4-lane third tenant pushes the 1-lane victim to 1/6 (5.71x, 0.95 of the prediction) while taking 3.7x
+the throughput of the other 1-lane tenant (8.8 vs 2.4 GB/s) — the lane rule applies between continuous flows as well as to
+the bursty victim. (ii) *A class protects against the other class only.* A and A2 on SL 1 receive the class half (B is held
+at 6.3 GB/s) and split it per lane: 1/4 exactly (3.93x). When A2 brings four lanes into the class, B is still held at 6.1
+GB/s but A falls to **1/10 of the wire (8.87x, 0.89 of the prediction)**: the class protection against B is undone from
+within, and a victim on a shared service level is worse off than with no classes at all (5.71x). This is the measured
+answer to Q7: inside a class the arbiter's key is the lane, and nothing represents the tenant. (iii) *One class per tenant
+runs out of classes.* SL 2 is not a class of its own on this fabric: A2 on SL 2 received 2.3 GB/s against B's 8.1 (the 1:4
+lane ratio of a shared class), i.e. SL 2 is arbitrated together with SL 0, while A alone on SL 1 took the whole SL 1 half
+(2.08x — more than its 1/3, at A2's expense). The subnet manager's SL-to-VL map decides how many classes exist (two among
+SL 0–2 here) and the class share is fair per class, not per tenant. (iv) *An equal lane budget* restores the exact share
+(2.98x), but only because every tenant was configured to it. (v) *The b9 control*: with A2 and B as two processes on one
+GPU the victim gets 1/2 (2.01x) instead of 1/3 — the GPU time-slices the two processes and together they present about one
+tenant's demand (5.3 GB/s each, 11.9 together when A is idle; 12.27 for one process alone), which is the confound of b9.
+
+**b9 (job 18358312, della-l08g5 -> della-l09g7): the first attempt, confounded.** The allocation had two GPUs per node, so A2
+and B shared GPU 1 and each was capped at 5.2–5.8 GB/s whatever its QP count or service level; every three-tenant result was
+compressed towards the 1/3 share — `A_A2_Bqp4` 2.69x, `Asl1_A2sl1_Bqp4` 2.07x, `Asl1_A2sl1qp4_Bqp4` 2.77x, `Aqp4_A2qp4_Bqp4`
+1.96x, `Asl1_A2sl2_Bqp4` 2.03x (victim period 0.3 s; references 1.98x / 2.97x). The predicted order survived (1/3 = 1/3 <
+1/4 < 1/6 < 1/10 appeared as 1.96 ≈ 2.03 < 2.07 < 2.69 < 2.77), the magnitudes did not; b10 reproduces the order with the
+predicted magnitudes. **Reinterpretation of §3.2's multi-communicator collapse.** The harness runs each "flow" of a tenant
+as its own process on the tenant's GPU, so the k-flow competitor of §3.2 (10.2 -> 6.5 -> 2.9 GB/s for 2, 4, 8 flows) and the
+four host-staged flows of §3.5 (2.3 GB/s) were k time-sliced processes on one GPU; the collapse is the GPU's time slicing of
+their send kernels, not a NIC or proxy-thread effect, and its run-to-run variability (§3.2 repetition) is the variability of
+the slice schedule. It does not affect any single-process result (every per-QP, service-level, transport and direction
+measurement in §3.1–3.7), and the k-QP competitor is the right model of a lane-multiplying tenant.
+
+**Evidence.** Per-process NCCL logs (`xnode_b9/`, `xnode_b10/*_nccl.*.log`); per-message timings of A2 and B (`*_A2.csv`,
+`*_B.csv`); `nvidia-smi topo -m` with four GPUs in the b10 job log (GPU 2/3 on NUMA 1; `job_18364699_env.txt`); compute
+mode Default (`environment/della/della-l08g5`); 9 + 11 runs, 29 arrivals each; counters on both nodes. **Alternatives.** A2's
+cross-socket path (10.6 GB/s ceiling) could lower A2's demand below its share only above 10.6 GB/s, which no configuration
+reaches; the 5–11 % shortfall from the 1/6 and 1/10 predictions is in the direction of the victim getting slightly more than
+its lane share, as in §3.2 (0.92–0.96 of 1/(k+1)). **Limitations.** One repetition of each block; SL 2's behaviour is known
+only as observed arbitration (the SM's map is not visible, §7.7); two nodes, so no fan-in. **Next.** Incast (>= 3 nodes).
 
 ## 4. Same-node reproduction (Phase A6, job 18320009, della-l08g1 GPU 0 -> GPU 1, NV4 NVLink 94 GB/s)
 
@@ -585,7 +610,7 @@ give the same prediction direction. **Limitations.** One repetition; one QP coun
 more strongly in §5.3). **Next.** QP parity for the KV engine (Mooncake's QP count per connection) as the serving-side
 remedy, and chunk interleaving in the KV sender for the intra-tenant head-of-line wait.
 
-## 6. Existing mechanisms as baselines (Phase E) — *in progress*
+## 6. Existing mechanisms as baselines (Phase E)
 
 The mechanisms tested are the simplest ones that the earlier sections point at, applied where they can be applied without
 changing SGLang: in the NCCL harness (§3.6, §3.7) and through Mooncake 0.3.14's environment knobs (`MC_NUM_QP_PER_EP`,
@@ -680,9 +705,10 @@ silently; the launch script now cannot tell the difference, so TENT must stay "n
    is attached to job 18320004. GPU-memory RDMA bandwidth is therefore established with NCCL (`GDRDMA`, 10.7 GB/s)
    and with the SGLang/Mooncake transfer itself (9.1 GB/s), not with UCX.
 6. One repetition for most blocks; b2 and b7 were repeated (per-QP effects to 0.02x; the multi-communicator collapse varies).
-10. Multi-process tenants (k flows, and the second and third tenants of block b9) ran as several processes on one GPU, which the GPU time-slices in its default compute mode; their demand is capped at roughly the wire divided by the number of processes, so those results measure the GPU's slice schedule as much as the NIC (§3.8). Block b10 (`--gres=gpu:4`, one process per GPU) removes the confound for the three-tenant test; the k-flow results of §3.2/§3.5 stand only as "k processes on one GPU do not multiply lanes".
-7. Service level 1 only; the SL-to-VL map and VL arbitration weights of the subnet manager are not visible to us, so §3.7 and
-   §6.2 show what *this* fabric's configuration does, not what InfiniBand QoS does in general.
+10. Multi-process tenants (k flows, and the second and third tenants of block b9) ran as several processes on one GPU, which the GPU time-slices in its default compute mode; their demand is capped at roughly the wire divided by the number of processes, so those results measure the GPU's slice schedule as much as the NIC (§3.8). Block b10 (`--gres=gpu:4`, one process per GPU) removed the confound for the three-tenant test (§3.8); the k-flow results of §3.2/§3.5 stand only as "k processes on one GPU do not multiply lanes".
+7. Service levels 1 and 2 only; the SL-to-VL map and VL arbitration weights of the subnet manager are not visible to us (SL 2
+   was found to share SL 0's arbitration, §3.8), so §3.7, §3.8 and §6.2 show what *this* fabric's configuration does, not what
+   InfiniBand QoS does in general.
 8. Neighbours are NCCL flows (and one SGLang co-tenant); the serving mechanisms were tested on Qwen3-8B with Mooncake only.
    No incast (>= 3 nodes), no cross-node compute co-tenancy, no RoCE.
 9. The first-token time of short prompts is bimodal even uncontended (§5.4); condition medians for 512- and 2 k-token prompts
@@ -698,10 +724,12 @@ reproduced to 0.02x, §3.2, §3.7); on the same node, where every NCCL kernel-le
 for two tenants, 27x for four on P2P, §4); and inside the serving system, where the inflated time of a tenant's *largest*
 KV transfer is paid by every smaller request queued behind it (§5.4). Mixed transports and reverse flows do not add
 interference: a reverse-direction neighbour is free, two host-staged flows do not touch each other, and a GPUDirect/host-
-staged pair shares by per-QP max-min (§3.4–3.6).
+staged pair shares by per-QP max-min (§3.4–3.6). With three tenants the same rule gives 1/3 with equal lanes and 1/6 against a
+4-lane third (§3.8).
 
 **Q2. Fabric or implementation?** The arbitration is a fabric property: the HCA (and VL arbiter) serves active queue pairs
-round-robin with max-min semantics, and classes (service levels) before queue pairs (§3.6, §3.7). What a tenant *presents*
+round-robin with max-min semantics, and classes (service levels) before queue pairs (§3.6, §3.7; reproduced with three tenants to
+5–11 % of the prediction, §3.8). What a tenant *presents*
 to that arbiter — how many queue pairs, which transport and hence what demand, how transfers are issued — is an
 implementation choice, and the interference beyond fair share arises exactly where an implementation choice (more lanes)
 meets per-lane arbitration. The within-tenant head-of-line wait (a 78 MB send waiting 0.7 s behind a 1.15 GB send, §5.4) is
@@ -723,8 +751,9 @@ tenant's own traffic adds, uncontended, a bimodal first-token time for short pro
 
 **Q5. Which mechanisms suffice?** (a) *A fabric service level of its own*: complete against lane multiplication, no
 uncontended cost, in the harness (4.59x -> 2.11x) and in the KV engine (`MC_IB_SL=1`: the 4-QP neighbour costs exactly what
-a 1-QP neighbour costs, 1.2 % > 250 ms instead of 44 %), §3.7, §6.2. (b) *Lane parity*: exact in the harness (1.99x at
-k = 4 and 8), partial in the KV engine (+332 -> +172 ms) and double-edged — the four-QP engine over-takes against a
+a 1-QP neighbour costs, 1.2 % > 250 ms instead of 44 %), §3.7, §6.2 — but a class protects only against *other* classes, the
+fabric has few of them (SL 2 shares SL 0's arbitration here), and the class share is fair per class, not per tenant (§3.8).
+(b) *Lane parity*: exact in the harness (1.99x at k = 4 and 8; an equal budget for three tenants gives exactly 1/3, §3.8), partial in the KV engine (+332 -> +172 ms) and double-edged — the four-QP engine over-takes against a
 one-QP neighbour (§3.6, §6.1). (c) *Bounded messages*: no (4.60x -> 3.93x; the neighbour's load, not its message size, is
 what the victim pays for). (d) *Neighbour pacing*: works through max-min (a 3 GB/s neighbour costs +30 ms) but is the
 neighbour's choice, not the victim's. (e) *Chunk interleaving in the sender*: the remedy for the within-tenant head-of-line
@@ -738,16 +767,18 @@ and would remove the within-tenant head-of-line wait, but with an SLO objective 
 priority tiers and optional deadlines through its own API (not reachable from SGLang 0.5.23, and absent from the pinned
 wheel, §6.3), and in any case orders a tenant's *own* transfers — it has no notion of a neighbouring tenant. What none of them provides,
 and what the measurements call for, is *per-tenant* sharing inside a class: two tenants on the same service level are back
-to per-QP arbitration, and a tenant that defends itself with more lanes becomes the aggressor towards the next one.
+to per-QP arbitration — measured in §3.8, a 4-lane class-mate takes the victim from 1/4 to 1/10 of the wire while the other
+class is untouched — and a tenant that defends itself with more lanes becomes the aggressor towards the next one.
 
 **Q7. Evidence for a new abstraction?** The evidence is for a *tenant key at the arbiter*: today the de facto key is the
-queue pair (end-host configurable, hence gameable: §3.2, §6.1), and the only fabric-level key is the service level (15
-classes, operator-assigned, class-level: §3.7, §6.2). A per-tenant share needs either a budget of lanes per tenant enforced
-for everyone or an arbiter that weighs by tenant rather than by lane or class; the per-request deadlines that the
-within-tenant wait calls for are a second, orthogonal need. Whether that is a new abstraction or a disciplined use of
-service levels plus a lane budget is not settled by two-node experiments; the discriminating test is two or more tenants
-inside one class against a lane-multiplying third — run as block b9 (§3.8): the predicted ordering holds and a 4-lane
-class-mate undoes the class protection from within (2.07x -> 2.77x), but the magnitudes are compressed by a GPU
-time-slicing confound and the clean repetition (b10, job 18364699) is pending — and a fan-in (incast) of several prefill senders into one
-decode node (not yet run, needs >= 3 exclusive nodes).
+queue pair (end-host configurable, hence gameable: §3.2, §6.1), and the only fabric-level key is the service level
+(operator-assigned, class-level, and scarce — two usable classes among SL 0–2 on this fabric: §3.7, §3.8, §6.2). The
+three-tenant test (§3.8) shows both existing keys falling short structurally rather than quantitatively: inside one class a
+4-lane class-mate takes the victim from 1/4 to 1/10 of the wire while the other class keeps its half (the class is fair per
+class, not per tenant); a class per tenant restores the victim's share only until the classes run out, and then at a
+class-mate's expense; an equal lane budget restores exactly 1/3 but only because every tenant was configured to it. A
+per-tenant share therefore needs either a lane budget enforced on everyone or an arbiter that weighs by tenant rather than
+by lane or class; the per-request deadlines that the within-tenant wait (§5.4) calls for are a second, orthogonal need.
+What two nodes cannot settle is the fan-in case — several prefill senders into one decode node (incast, >= 3 exclusive
+nodes, not run) — and whether a RoCE fabric with ECN/PFC behaves like this HDR fabric.
 

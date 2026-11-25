@@ -98,3 +98,4 @@ job_id,job_name,step,node,start,end,rc,note
 18355672,dnf-d-fair-8b-tent,cond_alone2,della-l08g5,della-l09g7,2026-11-25 12:26:30,2026-11-25 12:28:08,0,"[{"name":"A","rate_rps":1.0,"duration_s":90,"prompt_tokens":[512,2048,8192],"max_tokens":48,"seed":11,"concurrency_cap":16}]"
 18358312,dnf-b-xnode-b9,topology,della-l08g5,2026-11-25 12:28:41,2026-11-25 12:28:48,0,"bash scripts/discover_topology.sh environment/della/della-l08g5"
 18358312,dnf-b-xnode-b9,xnode_sweep,della-l08g5,della-l09g7,2026-11-25 12:28:49,2026-11-25 12:34:43,0,"run_xnode_sweep.py --only b9"
+18364699,dnf-b-xnode-b10,xnode_sweep,della-l09g4,della-l09g7,2026-11-25 12:41:33,2026-11-25 12:48:17,0,"run_xnode_sweep.py --only b10"

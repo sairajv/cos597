@@ -118,7 +118,7 @@ Details: [ANOMALIES.md](../results/adroit/processed_results/ANOMALIES.md), ADROI
     Cross-node experiments need new launch code (see [../RESEARCH_PLAN.md](../RESEARCH_PLAN.md)).
 25. **`scripts/discover_topology.sh` is a transcription.** Its commands were run by hand on Adroit; as one script
     it has only been executed on a login node without GPUs.
-26. **Della is unknown.** Nothing in this repository was verified against Della's hardware, scheduler or
+26. **Della is unknown** (written before the Della campaign; superseded by §9 and [DELLA_REPORT.md](DELLA_REPORT.md) §7). Nothing in this repository was verified against Della's hardware, scheduler or
     policies. The cluster's public documentation could not be retrieved when the plan was written (the site
     refused automated requests), so the plan assumes nothing about GPU models, interconnect or NVLink there.
 27. **Related work.** Entries added on 24 Nov 2026 were researched in one pass; anything marked UNVERIFIED in
@@ -134,3 +134,31 @@ Details: [ANOMALIES.md](../results/adroit/processed_results/ANOMALIES.md), ADROI
    be constructed in a disaggregated deployment?
 5. How large is compute–communication coupling when the path is 10–20x faster than PCIe?
 6. Under which conditions is a delta guarantee that includes communication feasible at all?
+
+## 9. Della (added 25 Nov 2026)
+
+The Della campaign (24–25 Nov 2026, branch `della`, results frozen in `results/della/`) answers open questions 1–4 and 6
+above as far as two exclusive A100 nodes on one HDR100 InfiniBand link allow; its own limitations are listed in
+[DELLA_REPORT.md](DELLA_REPORT.md) §7 and are not repeated here. In one paragraph each:
+
+1. *Fair share across RDMA, and the unit of arbitration.* A saturating neighbour with one queue pair costs a victim exactly
+   its fair share (1.90–1.99x of the uncontended time, within 2 % of the paced half-link baseline); the HCA arbitrates per
+   queue pair with max-min semantics, so k queue pairs take k shares (victim at 1/(k+1), reproduced to 0.02x, and with three
+   tenants to 5–11 %). Service levels arbitrate before queue pairs; the fabric exposed two usable classes among SL 0–2.
+2. *The SGLang TTFT increase.* On the GPUDirect KV path (Mooncake, Qwen3-8B) a network neighbour costs a tenant the
+   bandwidth share of its *largest* KV transfer, inherited by every smaller request queued behind it in the sender's FIFO
+   (+86–93 ms per 8 k-token request for a 1-QP neighbour, +332 for a 4-QP one); for Qwen2.5-0.5B the pipeline hides it
+   (0 % violations at delta >= 25 ms). The compute co-tenant, through prefill queueing, remains the largest source of
+   violations.
+3. *Real transfer engines.* Mooncake and NIXL both show the per-QP cost; the within-tenant head-of-line wait (a 78 MB send
+   behind a 1.15 GB one, up to 0.7 s) exists uncontended. TENT could not be tested: the pinned wheel has no TENT code.
+4. *Baseline and violations.* T^ISO = T^alone + (N-1) x transfer_alone with paired per-request differences is the baseline
+   used; per-token violations were constructed for the 8B tenant (14 % of first tokens > 50 ms against one lane, 71 % and
+   44 % > 250 ms against four).
+6. *Feasibility of a delta guarantee including communication.* Feasible against lane-equal neighbours and against other
+   service-level classes; not against lane multiplication inside a class or against a compute co-tenant, with the knobs
+   available to a tenant today.
+
+Remaining, in order: fan-in (incast) of several senders into one node (>= 3 exclusive nodes); RoCE fabrics (ECN/PFC) in
+place of InfiniBand; the SL-to-VL map and arbitration weights (operator-side); a KV engine with per-request deadlines or
+chunk interleaving to remove the within-tenant wait; repetition of the one-shot blocks.

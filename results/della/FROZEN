@@ -1,0 +1,6 @@
+This directory is the frozen Della two-node campaign (branch della, 2026-11-24 / 2026-11-25): every measurement
+taken on the della-l0[1-9]g* A100 nodes, exactly as produced (jobs 18306577 .. 18364699; see slurm_manifest.csv and
+reports/DELLA_REPORT.md).  Benchmark drivers and analysis scripts refuse to write here (slurm/common.sh,
+scripts/dnf_env.sh, benchmarks/common/paths.py) unless DNF_ALLOW_FROZEN_WRITE=1.  New runs belong in
+results/<other-site>/ or a new DNF_RESULTS_DIR; regenerate the Della tables and figures with
+DNF_SITE=della DNF_ANALYSIS_OUT=<dir> or scripts/check_repo.sh.  Integrity: sha256sum -c SHA256SUMS.
