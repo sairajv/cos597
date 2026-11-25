@@ -1,0 +1,1 @@
+job 18320005 (Mooncake fairness, della-l07g6 + della-l09g6) cancelled at Tue Nov 24 08:55:43 PM EST 2026: della-l09g6 was shared with sweep job 18320004 (12 GB/s inbound NCCL stream on the same NIC during the warm-up and 'alone' condition). Kept as a negative/contaminated record; not used for analysis.

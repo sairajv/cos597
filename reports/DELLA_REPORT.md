@@ -102,7 +102,7 @@ metric is not comparable between them (76 GB/s Mooncake vs 4.6 GB/s NIXL for the
 *Not established*: the rate at other sizes without the cache, the NIXL split (same method, pending), and whether the
 remaining 25 % is the cross-socket GPU-to-NIC path or per-page descriptor overhead (page size 1).
 
-## 3. Cross-node contention (Phase B) — *pending* (jobs 18320004, 18320450, 18320451; fallback 18320452)
+## 3. Cross-node contention (Phase B) — *pending* (jobs 18320004, 18320544, 18320545; fallback 18320548)
 ## 4. Same-node reproduction (Phase A6) — *pending* (job 18320009; fallback 18320013)
 ## 5. Disaggregated inference under contention and per-token fairness (Phase D) — *pending*
 ## 6. Existing mechanisms as baselines (Phase E) — *not started*

@@ -18,6 +18,10 @@ under 24 h into `gpu-short`.
 Rules (AGENTS.md): no computation on login nodes; request only the GPUs and time a step needs; one experiment at a
 time per node; the manifest and the `*_meta.json` files are the provenance.
 
+**Exclusive nodes.** Two-node jobs are submitted with `--exclusive`: on a shared 4-GPU node another job (ours or
+another user's) on the remaining GPUs uses the same NIC and contaminates an uncontended baseline (this happened to job
+18320005). `record_job_env` writes the co-located jobs at start so this can be checked post hoc.
+
 **Queue strategy (2026-11-24 evening).** Jobs under one hour run under `gpu-test` and started after 44–97 min; jobs
 above one hour fall to `gpu-short`, where ~1,200 higher-priority jobs were queued. Every remaining experiment is
 therefore submitted twice: as sub-hour `gpu-test` pieces (`--time=00:55:00`, the cross-node sweep split with

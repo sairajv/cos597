@@ -60,7 +60,13 @@ Cancelled and resubmitted as sub-hour `gpu-test` jobs (18320004/18320006 sweep p
 (18320010–18320013). `common.sh` gained `cancel_twins` (whichever twin starts first cancels the other); the sweep's
 calibration file is now per job. See `slurm/README.md`, "Queue strategy". **Correction 20:55:** `--export` splits on
 commas, so 18320004 received only `b1`; 18320006 cancelled, blocks b2–b3 resubmitted as 18320450, b4–b6/b1h/b4h as 18320451
-(`+`-separated lists, translated in the script), fallback 18320452.
+(`+`-separated lists, translated in the script). **Correction 21:00:** the Mooncake fairness job 18320005 and the sweep
+job 18320004 were both given GPUs on della-l09g6, so the sweep's 12 GB/s inbound stream shared the NIC with the decode
+node during the fairness warm-up and `alone` condition. 18320005 cancelled; its partial output kept as
+`raw_results/pd_fair_contaminated_18320005/` (negative record). All two-node jobs resubmitted with `--exclusive` so no
+other job (ours or another user's) shares a node's NIC: fairness Mooncake 18320542 / NIXL 18320543 (fallbacks 18320546 / 18320547),
+sweep pieces 18320544 (b2–b3) / 18320545 (b4–b6, b1h, b4h), fallback 18320548. `record_job_env` now lists other jobs on the
+allocated nodes (NIC co-tenants) for every job.
 
 ## 2026-11-24 — Repository organised for handoff (no new GPU experiments)
 

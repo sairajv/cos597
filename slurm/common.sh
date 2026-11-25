@@ -28,7 +28,7 @@ step() {  # step <name> <node> <cmd...>   runs on_node, records manifest, never 
 record_job_env() {  # Slurm view of the allocation, saved beside the results
   local f=$ROOT/logs/job_${JOB}_env.txt
   { echo "date: $(date)"; echo "job: $JOB name=${SLURM_JOB_NAME:-} nodes=${SLURM_JOB_NODELIST:-} gpus=${SLURM_JOB_GPUS:-} gres=${SLURM_GPUS_ON_NODE:-} cpus=${SLURM_CPUS_PER_TASK:-} partition=${SLURM_JOB_PARTITION:-} account=${SLURM_JOB_ACCOUNT:-} qos=${SLURM_JOB_QOS:-}";
-    scontrol show job "$JOB" 2>/dev/null; echo; env | grep -E '^(DNF_|RQ10_|SLURM_|CUDA_|NCCL_|UCX_)' | sort; } > "$f"
+    scontrol show job "$JOB" 2>/dev/null; echo; echo "other jobs on our nodes (NIC co-tenants):"; squeue -h -w "${SLURM_JOB_NODELIST:-x}" -o "%i %u %j %b %N" 2>/dev/null | grep -v "^$JOB "; echo; env | grep -E '^(DNF_|RQ10_|SLURM_|CUDA_|NCCL_|UCX_)' | sort; } > "$f"
   echo "$f"
 }
 # Twin jobs: the same work submitted once under gpu-test (<1 h, role "short") and once under gpu-short (role "long",
