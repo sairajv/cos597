@@ -259,9 +259,52 @@ Violation rates of A (baseline alone2 + (N-1) x transfer_alone, N = 2): delta = 
 `tenantB`: 39 GB in 90 s = 0.43 GB/s, 3.5 % of the link. This is the FairInference "non-delta-fair scheduler" case (FCFS
 chunked prefill), not communication interference; the extended (transfer-stage) contract is not exercised by it.
 
-**Reruns queued** (exclusive nodes, unique prompts, two extra conditions: `nic1h` host-staged competitor and `nicburst`
-50 ms on / 50 ms off bursts): 18326438 Mooncake 0.5B, 18326439 NIXL 0.5B, 18326437 Mooncake Qwen3-8B (144 KiB/token;
-B at 0.5 req/s with 8 k prompts).
+### 5.2 Qwen3-8B, Mooncake, unique prompts (job 18326437, della-l09g4 prefill -> della-l09g6 decode, exclusive nodes)
+
+Same trace for A (1 req/s, 512 / 2 k / 8 k prompts); KV 144 KiB per token, so 78 MB / 300 MB / 1.15 GB per request
+(45.9 GB on the wire in the 90 s uncontended window). Every request of every condition was uncached (`cached` = 0; the
+per-run nonce works). Conditions in order: `alone`, `nic1` (one GPUDirect NCCL flow, 12.3 GB/s, 1.6 TB in the window),
+`nic1h` (host-staged NCCL flow, 5.5 GB/s, 0.72 TB), `nicburst` (GPUDirect flow, 50 ms on / 50 ms off, 1.42 TB), `nic4`,
+`tenantB` (B: 0.5 req/s, 8 k prompts, 31 requests, prefill 790 ms each), `alone2`. Baseline `alone2`; `alone` agrees with it
+to 2 % at the median but carries a first-condition tail (p99 2.6 s vs 1.4 s, 7 % of its requests > 1 s late even against
+`alone2`), so the first condition of a job is again not used as the baseline. Tables `pd_fair_8b_*`.
+
+| A's prompt | uncontended: first token = prefill forward + exposed KV tail | `nic1` 12 GB/s GPUDirect | `nic1h` 5.5 GB/s host-staged | `nicburst` | `nic4` | `tenantB` |
+|---|---|---|---|---|---|---|
+| 512 tok (78 MB KV) | 304 ms = 110 + 10 | 390 ms = 204 + 16 (**+86 ms, 1.28x**) | 376 = 186 + 14 (+72) | 366 (+62) | 394 (+90) | 612 (+308, queueing) |
+| 2 k tok (300 MB) | 204 ms = 187 + 28 | 222 = 211 + 51 (+18, 1.09x) | 219 (+15) | 222 (+18) | 225 (+21) | 433 (+229) |
+| 8 k tok (1.15 GB) | 816 ms = 787 + 68 | 903 = 876 + 157 (+87, 1.11x) | 885 (+69) | 896 (+80) | 901 (+85) | 926 (+110) |
+
+SGLang sends each layer's KV while the next layer computes, so under contention the cost appears mostly as a longer prefill
+"forward" (the pass waits for its sends) plus a longer exposed tail. Per-token violation rates of A against
+T^ISO = T^alone2 + (N-1) x exposed tail (first token / later tokens):
+
+| delta | `nic1` | `nic1h` | `nicburst` | `nic4` | `tenantB` |
+|---|---|---|---|---|---|
+| 25 ms | 15 % / 13 % | 13 % / 11 % | 15 % / 12 % | 13 % / 11 % | 42 % / 41 % |
+| 50 ms | 14 % / 12 % | 3.5 % / 1.4 % | 8 % / 6 % | 12 % / 10 % | 40 % / 41 % |
+| 100 ms | 2.3 % / 1.2 % | 2.3 % / 1.2 % | 3.5 % / 1.2 % | 2.3 % / 1.2 % | 38 % / 39 % |
+| 250 ms | 1.2 % / 0.9 % | 1.2 % / 0.9 % | 1.2 % / 0.9 % | 1.2 % / 0.9 % | 33 % / 28 % |
+| 1000 ms | 0 | 0 | 0 | 0 | 19 % / 15 % |
+
+**What the network competitor does (positive, bounded).** A saturating single-QP competitor costs A 80–90 ms per request
+regardless of A's transfer size: 1.11x on an 8 k prompt but 1.28x on a 512-token prompt, whose 78 MB would take 13 ms at
+half the link. The small KV set is slowed ~9x in its communication stage, far beyond the 2x bandwidth share, while the 1.15 GB
+set is slowed ~2.3x (157 vs 68 ms exposed tail), close to it. The host-staged competitor, which uses only 45 % of the link,
+inflicts almost the same cost (+72 / +69 ms), and 50 ms bursts do not help: the damage is per-operation latency inflation at
+the HCA (the competitor's large messages ahead of A's descriptors), not bandwidth starvation. This is the mechanism the
+NCCL harness could not show (its small transfers kept enough work in flight, §3.3): **a KV transfer engine that issues many
+small, dependent RDMA operations loses more than its fair share to a bulk neighbour, whichever transport the neighbour
+uses.** The per-token consequence is modest at this scale (14 % of A's tokens more than 50 ms late, 2 % more than 100 ms)
+because prefill compute dominates the first token for an 8B model.
+
+**What the inference co-tenant does (large, compute-side).** B's 790 ms prefills at 0.5 req/s (prefill GPU ~40 % busy, 0.6
+GB/s of KV) push 33 % of A's tokens more than 250 ms and 19 % more than 1 s beyond the baseline, through prefill
+queueing (A's queue p99 0.5–0.8 s); A's exposed KV tail also doubles (130 vs 68 ms for 8 k) because B's 1.15 GB sends
+share the HCA. B itself: first token 1.4 s median, 3.1 s p99.
+
+**Reruns of the 0.5B round** with unique prompts and the two extra conditions are queued: 18326438 (Mooncake), 18326439
+(NIXL).
 ## 6. Existing mechanisms as baselines (Phase E) — *not started*
 
 ## 7. Limitations specific to Della so far

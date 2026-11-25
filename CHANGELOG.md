@@ -2,6 +2,16 @@
 
 Newest first. Record every change of substance: new experiments, changed code, corrected claims.
 
+## 2026-11-25 — Della, night runs
+
+* 00:33–00:51 **8B fairness (18326437)**: unique prompts confirmed uncached in every condition; a 12 GB/s neighbour costs the
+  tenant 80–90 ms per request regardless of KV size, so a 78 MB KV set is slowed ~9x in its communication stage (beyond the
+  2x share) and a 1.15 GB set ~2.3x; a host-staged neighbour at 45 % of the link does nearly the same; co-tenant prefills
+  dominate per-token violations. `DELLA_REPORT.md` §5.2.
+* 00:18–00:32 sweep piece 3 (18320545): b4 bursty competitors and b5 chunk sizes all within fair share; the first
+  reverse-direction run hung (rank 0 hosts the TCP rendezvous, so a "ba" flow must rendezvous at node B; fixed in
+  `xnode_tenants.py`; `run_xnode_sweep.py` now survives a hung run); remainder resubmitted as 18334217.
+
 ## 2026-11-24 — Della phase started (branch `della`; login node della9)
 
 **Environment and access** (details: `configs/sites/della.env`, `slurm/README.md`)
