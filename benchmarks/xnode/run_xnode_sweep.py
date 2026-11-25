@@ -161,6 +161,35 @@ def build(rep, link_gbps, link_gbps_host=None):
     add("b10", "Asl1_A2sl1qp4_Bqp4", dur(A), "A (1 QP) and A2 (4 QPs) on SL 1, B 4 QPs on SL 0: within-class lane multiplication, expect A at 1/10", A=dict(A, env=SL1), A2=B_cont(GB, gpu=G2, env=dict(SL1, **QP4)), B=B_cont(GB, env=QP4))
     add("b10", "Aqp4_A2qp4_Bqp4", dur(A), "A, A2, B all with 4 QPs on SL 0 (equal lane budget): expect A at 1/3", A=dict(A, env=QP4), A2=B_cont(GB, gpu=G2, env=QP4), B=B_cont(GB, env=QP4))
     add("b10", "Asl1_A2sl2_Bqp4", dur(A), "A on SL 1, A2 on SL 2, B 4 QPs on SL 0 (one class per tenant): expect A at 1/3 if SL 2 is its own VL", A=dict(A, env=SL1), A2=B_cont(GB, gpu=G2, env={"NCCL_IB_SL": "2"}), B=B_cont(GB, env=QP4))
+    # ---- Phase II (2026-11-25) ----
+    # b11 (RQ4): equal average offered load, different temporal behaviour, with 5 ms NIC sampling for the service-deficit
+    # model L(s,t) = max(0, r (t-s) - B(s,t)).  Competitor B at 50 % of the wire on average: smooth paced; 50 ms / 250 ms /
+    # 1 s on-off bursts at full rate; synchronised 2 GB batches every 0.33 s (= 50 % load); 4 GB batches every 0.66 s.
+    # Victim A: 256 MB random arrivals (period 0.25 s, jitter 0.15 s, 44 arrivals), own references.
+    SMP = {"_nic_sample_ms": 5}
+    def add2(block, name, duration, label, env=None, **tenants):
+        cfg = {"_duration_s": duration, "_label": label, "_env": env or BASE_ENV}; cfg.update(SMP); cfg.update(tenants); runs.append((block, f"{name}_r{rep}", cfg))
+    A = A_arr(256 * MB, 0.25, 44, jitter=0.15)
+    add2("b11", "A256MB_alone", dur(A), "[RQ4] A=256MB random arrivals alone", A=A)
+    add2("b11", "A256MB_paced_half", dur(A), f"[RQ4] A alone paced to 1/2 link = {half:.1f} GB/s (measured fair share)", A=A_arr(256 * MB, 0.25, 44, jitter=0.15, pace=half))
+    add2("b11", "A256MB_Bcont", dur(A), "[RQ4] A vs B continuous 1GB (100 % load, reference)", A=A, B=B_cont(GB))
+    add2("b11", "A256MB_Bsmooth50", dur(A), f"[RQ4] A vs B continuous paced to 1/2 link ({half:.1f} GB/s, smooth 50 % load)", A=A, B=dict(B_cont(GB), pace_gbps=half))
+    add2("b11", "A256MB_Bburst50ms", dur(A), "[RQ4] A vs B bursts 50 ms on / 50 ms off (50 % load)", A=A, B=B_burst(GB, 0.05, 0.05))
+    add2("b11", "A256MB_Bburst250ms", dur(A), "[RQ4] A vs B bursts 250 ms on / 250 ms off (50 % load)", A=A, B=B_burst(GB, 0.25, 0.25))
+    add2("b11", "A256MB_Bburst1s", dur(A), "[RQ4] A vs B bursts 1 s on / 1 s off (50 % load)", A=A, B=B_burst(GB, 1.0, 1.0))
+    bper2 = 2 * GB / (half * 1e9); bper4 = 4 * GB / (half * 1e9)
+    add2("b11", "A256MB_Bbatch2GB", dur(A), f"[RQ4] A vs B synchronised 2 GB batches every {bper2:.2f} s (50 % load)", A=A, B={"pattern": "arrivals", "bytes": 2 * GB, "period_s": round(bper2, 3), "n": int(dur(A) / bper2) + 1, "warm_s": 0.5, "seed": 3, "src_gpu": GB_, "dst_gpu": GB_})
+    add2("b11", "A256MB_Bbatch4GB", dur(A), f"[RQ4] A vs B synchronised 4 GB batches every {bper4:.2f} s (50 % load)", A=A, B={"pattern": "arrivals", "bytes": 4 * GB, "period_s": round(bper4, 3), "n": int(dur(A) / bper4) + 1, "warm_s": 0.5, "seed": 3, "src_gpu": GB_, "dst_gpu": GB_})
+    # b12 (RQ3, mechanism 2): aggregate pacing of a lane-multiplying competitor.  B with 4 QPs paced (in software, across all its
+    # QPs) to 1/2 of the wire = its tenant entitlement: does the 1-QP victim get its share back?  Also B 4 QPs paced to 1/2 but
+    # bursty (50 ms on/off at full rate, same average), and B 8 QPs paced to 1/2; victim paced too (static split, no borrowing).
+    add2("b12", "A256MB_Bqp4", dur(A), "[RQ3] A vs B 4 QPs unpaced (lane multiplication reference)", A=A, B=B_cont(GB, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}))
+    add2("b12", "A256MB_Bqp4_paced_half", dur(A), f"[RQ3] A vs B 4 QPs paced to 1/2 link ({half:.1f} GB/s aggregate = tenant entitlement)", A=A, B=dict(B_cont(GB, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}), pace_gbps=half))
+    add2("b12", "A256MB_Bqp8_paced_half", dur(A), f"[RQ3] A vs B 8 QPs paced to 1/2 link ({half:.1f} GB/s aggregate)", A=A, B=dict(B_cont(GB, env={"NCCL_IB_QPS_PER_CONNECTION": "8"}), pace_gbps=half))
+    add2("b12", "A256MB_Bqp4_burst50ms", dur(A), "[RQ3] A vs B 4 QPs bursts 50 ms on / 50 ms off at full rate (50 % average, within a 1/2 entitlement on average)", A=A, B=B_burst(GB, 0.05, 0.05, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}))
+    add2("b12", "A256MB_Bqp4_burst250ms", dur(A), "[RQ3] A vs B 4 QPs bursts 250 ms on / 250 ms off at full rate", A=A, B=B_burst(GB, 0.25, 0.25, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}))
+    add2("b12", "Apaced_Bqp4_paced_half", dur(A), f"[RQ3] A paced to 1/2 vs B 4 QPs paced to 1/2 (static split, no borrowing)", A=A_arr(256 * MB, 0.25, 44, jitter=0.15, pace=half), B=dict(B_cont(GB, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}), pace_gbps=half))
+    add2("b12", "A256MB_Bqp4_paced_3of4", dur(A), f"[RQ3] A vs B 4 QPs paced to 3/4 link (over its entitlement, under the wire)", A=A, B=dict(B_cont(GB, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}), pace_gbps=0.75 * link_gbps))
     return runs
 
 def nic_delta(meta_a, meta_b):

@@ -56,6 +56,30 @@ def nic_counters():
         out[dev] = d
     return out
 
+def nic_sampler(path, period_s, stop_evt, t0):
+    """Phase II (2026-11-25): sample the HCA port counters every `period_s` seconds into a CSV (t relative to t0,
+    cumulative bytes on the wire = 4 x port_*_data) so that short-window bandwidth and the service deficit
+    L_i(s,t) = max(0, r_i (t-s) - B_i(s,t)) of a tenant can be computed at 5-10 ms resolution (RQ4)."""
+    import threading
+    ports = sorted(glob.glob("/sys/class/infiniband/*/ports/*"))
+    files = {}
+    for pth in ports:
+        dev = pth.split("/")[4] + ":" + pth.split("/")[6]
+        try: files[dev] = (open(os.path.join(pth, "counters", "port_xmit_data"), "rb"), open(os.path.join(pth, "counters", "port_rcv_data"), "rb"))
+        except Exception: pass
+    with open(path, "w") as f:
+        f.write("t,dev,xmit_bytes,rcv_bytes\n")
+        nxt = time.time()
+        while not stop_evt.is_set():
+            now = time.time()
+            for dev, (fx, fr) in files.items():
+                fx.seek(0); fr.seek(0)
+                f.write(f"{now - t0:.6f},{dev},{int(fx.read()) * 4},{int(fr.read()) * 4}\n")
+            nxt += period_s
+            d = nxt - time.time()
+            if d > 0: time.sleep(d)
+            else: nxt = time.time()
+
 def run_flow(tenant, fidx, cfg, is_sender, master, port, t0, stop_at, out_path, q):
     for k, v in cfg.get("env", {}).items(): os.environ[k] = str(v)
     import torch, torch.distributed as dist
@@ -120,7 +144,7 @@ def main():
     ap.add_argument("--role", default=None, help="A or B; default from SLURM_PROCID (0 = A)")
     args = ap.parse_args()
     cfg = json.load(open(args.config)) if os.path.exists(args.config) else json.loads(args.config)
-    duration = cfg.pop("_duration_s"); label = cfg.pop("_label", ""); env = cfg.pop("_env", {})
+    duration = cfg.pop("_duration_s"); label = cfg.pop("_label", ""); env = cfg.pop("_env", {}); nic_ms = float(cfg.pop("_nic_sample_ms", 0))
     for k, v in env.items(): os.environ[k] = str(v)
     os.environ.setdefault("NCCL_DEBUG", "INFO"); os.environ["NCCL_DEBUG_FILE"] = args.out + "_nccl.%h.%p.log"
     role = args.role or ("A" if int(os.environ.get("SLURM_PROCID", "0")) == 0 else "B")
@@ -133,6 +157,12 @@ def main():
     host = socket.gethostname(); t0 = args.t0; stop_at = t0 + duration
     ctx = mp.get_context("spawn"); q = ctx.Queue(); procs = []; fi = 0
     cnt0 = nic_counters(); wall0 = time.time()
+    sampler = None
+    if nic_ms > 0:
+        import threading
+        stop_evt = threading.Event()
+        sampler = (threading.Thread(target=nic_sampler, args=(f"{args.out}_nic.{role}.csv", nic_ms / 1e3, stop_evt, t0), daemon=True), stop_evt)
+        sampler[0].start()
     for n in names:
         c = cfg[n]; direction = c.get("direction", "ab")
         sender_here = (role == "A") == (direction == "ab")
@@ -141,6 +171,7 @@ def main():
             procs.append(ctx.Process(target=run_flow, args=(n, f, c, sender_here, master if direction == "ab" else master_ba, port, t0, stop_at, f"{args.out}_{n}{'_f%d' % f if c.get('flows', 1) > 1 else ''}.csv", q)))
     for p in procs: p.start()
     for p in procs: p.join()
+    if sampler is not None: sampler[1].set(); sampler[0].join(timeout=5)
     res = {}
     while not q.empty():
         n, r, c_, ok = q.get(); res[f"{n}:{r}"] = {"rows": c_, "integrity_ok": ok}
@@ -151,7 +182,7 @@ def main():
             if m: transports.add(m.group(1))
     meta = {"label": label, "role": role, "host": host, "master": master, "config": cfg, "env": env, "t0": t0, "duration_s": duration, "wall_start": wall0, "wall_end": time.time(),
             "results": res, "exit_codes": [p.exitcode for p in procs], "nccl_transports_seen": sorted(transports), "nic_counters_before": cnt0, "nic_counters_after": nic_counters(),
-            "slurm_job": os.environ.get("SLURM_JOB_ID"), "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES")}
+            "slurm_job": os.environ.get("SLURM_JOB_ID"), "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"), "nic_sample_ms": nic_ms}
     json.dump(meta, open(f"{args.out}_meta.{role}.json", "w"), indent=1)
     print(json.dumps({"out": args.out, "role": role, "host": host, "results": res, "transports": sorted(transports), "exit": [p.exitcode for p in procs]}), flush=True)
 
