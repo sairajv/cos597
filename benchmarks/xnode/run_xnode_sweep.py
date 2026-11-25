@@ -121,6 +121,19 @@ def build(rep, link_gbps, link_gbps_host=None):
     add("b7", "hostA256MB_paced_half", dur(A), f"[host-staged] A=256MB alone paced to 1/2 host-staged rate = {hh:.1f} GB/s", env=HOST_ENV, A=A_arr(256 * MB, 0.4, 30, pace=hh))
     add("b7", "hostA256MB_Bgdr1GB", dur(A), "[host-staged] A=256MB vs B continuous 1GB GPUDirect (mixed transports)", env=HOST_ENV, A=A, B=B_cont(GB, env=GDR_B))
     add("b7", "hostA256MB_Bgdr_qp4", dur(A), "[host-staged] A=256MB vs B GPUDirect 1 flow with 4 QPs", env=HOST_ENV, A=A, B=B_cont(GB, env=dict(GDR_B, **QP4)))
+    # ---- b8: fabric service levels and QP parity at k = 8 (victim period 0.35 s: own references)
+    QP8 = {"NCCL_IB_QPS_PER_CONNECTION": "8"}; SL1 = {"NCCL_IB_SL": "1"}; TC = {"NCCL_IB_TC": "106"}
+    A = A_arr(256 * MB, 0.35, 30)
+    add("b8", "A256MB_alone", dur(A), "A=256MB alone (period 0.35)", A=A)
+    add("b8", "A256MB_paced_half", dur(A), f"A=256MB alone paced to 1/2 link = {half:.1f} GB/s", A=A_arr(256 * MB, 0.35, 30, pace=half))
+    add("b8", "Asl1_alone", dur(A), "A=256MB alone on IB service level 1", A=dict(A, env=SL1))
+    add("b8", "A256MB_Bqp4", dur(A), "A=256MB vs B 1 flow with 4 QPs (reference)", A=A, B=B_cont(GB, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}))
+    add("b8", "Asl1_Bqp4", dur(A), "A=256MB on service level 1 vs B 4 QPs on service level 0 (fabric QoS separation?)", A=dict(A, env=SL1), B=B_cont(GB, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}))
+    add("b8", "Asl1_Bcont1GB", dur(A), "A=256MB on service level 1 vs B 1 QP on service level 0", A=dict(A, env=SL1), B=B_cont(GB))
+    add("b8", "Atc_Bqp4", dur(A), "A=256MB with traffic class 106 vs B 4 QPs (traffic class separation?)", A=dict(A, env=TC), B=B_cont(GB, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}))
+    add("b8", "A256MB_Bqp8", dur(A), "A=256MB vs B 1 flow with 8 QPs (reference)", A=A, B=B_cont(GB, env=QP8))
+    add("b8", "Aqp8_Bqp8", dur(A), "A=256MB with 8 QPs vs B 8 QPs (QP parity at k = 8)", A=dict(A, env=QP8), B=B_cont(GB, env=QP8))
+    add("b8", "Aqp2_Bqp8", dur(A), "A=256MB with 2 QPs vs B 8 QPs (partial parity: expect 2/10 of the wire)", A=dict(A, env={"NCCL_IB_QPS_PER_CONNECTION": "2"}), B=B_cont(GB, env=QP8))
     return runs
 
 def nic_delta(meta_a, meta_b):
