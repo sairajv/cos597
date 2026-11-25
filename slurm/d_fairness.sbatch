@@ -70,13 +70,25 @@ BG4='{"_duration_s":'$BGDUR',"_label":"4 flows 1GB continuous","_env":{"NCCL_NET
 # host-staged competitor (NCCL default on these nodes) and a bursty competitor at 50 % duty: does the competitor's mechanism or burstiness matter?
 BG1H='{"_duration_s":'$BGDUR',"_label":"1 flow 1GB continuous, host-staged","_env":{"NCCL_NET_GDR_LEVEL":"LOC","NCCL_NET_GDR_READ":"0","NCCL_P2P_DISABLE":"1","NCCL_SHM_DISABLE":"1","NCCL_IB_HCA":"'$DNF_IB_HCA'"},"B":{"pattern":"continuous","bytes":'$GB',"src_gpu":1,"dst_gpu":1}}'
 BGBURST='{"_duration_s":'$BGDUR',"_label":"1 flow 1GB bursts 50 ms on / 50 ms off","_env":{"NCCL_NET_GDR_LEVEL":"SYS","NCCL_P2P_DISABLE":"1","NCCL_SHM_DISABLE":"1","NCCL_IB_HCA":"'$DNF_IB_HCA'"},"B":{"pattern":"burst","burst_s":0.05,"idle_s":0.05,"bytes":'$GB',"src_gpu":1,"dst_gpu":1}}'
-run_cond alone   "[$A_SPEC]"
-run_cond nic1    "[$A_SPEC]" "$BG1"
-run_cond nic1h   "[$A_SPEC]" "$BG1H"
-run_cond nicburst "[$A_SPEC]" "$BGBURST"
-run_cond nic4    "[$A_SPEC]" "$BG4"
-run_cond tenantB "[$A_SPEC,$B_SPEC]"
-run_cond alone2  "[$A_SPEC]"
+BGPACED3='{"_duration_s":'$BGDUR',"_label":"1 flow 1GB continuous, paced to 3 GB/s in 64 MB chunks (large messages, 25 % load)","_env":{"NCCL_NET_GDR_LEVEL":"SYS","NCCL_P2P_DISABLE":"1","NCCL_SHM_DISABLE":"1","NCCL_IB_HCA":"'$DNF_IB_HCA'"},"B":{"pattern":"continuous","bytes":'$GB',"pace_gbps":3.0,"chunk":67108864,"src_gpu":1,"dst_gpu":1}}'
+BGSMALL='{"_duration_s":'$BGDUR',"_label":"1 flow continuous 4 MB transfers (neighbour with bounded messages)","_env":{"NCCL_NET_GDR_LEVEL":"SYS","NCCL_P2P_DISABLE":"1","NCCL_SHM_DISABLE":"1","NCCL_IB_HCA":"'$DNF_IB_HCA'"},"B":{"pattern":"continuous","bytes":4194304,"src_gpu":1,"dst_gpu":1}}'
+BGQP4='{"_duration_s":'$BGDUR',"_label":"1 flow 1GB continuous with NCCL_IB_QPS_PER_CONNECTION=4 (lane multiplication)","_env":{"NCCL_NET_GDR_LEVEL":"SYS","NCCL_P2P_DISABLE":"1","NCCL_SHM_DISABLE":"1","NCCL_IB_HCA":"'$DNF_IB_HCA'","NCCL_IB_QPS_PER_CONNECTION":"4"},"B":{"pattern":"continuous","bytes":'$GB',"src_gpu":1,"dst_gpu":1}}'
+# conditions: DNF_PD_CONDS=alone+nic1+... (sbatch --export splits on commas); default = the seven of the 0.5B/8B rounds
+CONDS=${DNF_PD_CONDS:-alone+nic1+nic1h+nicburst+nic4+tenantB+alone2}; CONDS=${CONDS//[+:,]/ }
+for c in $CONDS; do
+  case $c in
+    alone|alone2|alone3) run_cond "$c" "[$A_SPEC]" ;;
+    nic1)     run_cond nic1     "[$A_SPEC]" "$BG1" ;;
+    nic1h)    run_cond nic1h    "[$A_SPEC]" "$BG1H" ;;
+    nicburst) run_cond nicburst "[$A_SPEC]" "$BGBURST" ;;
+    nic4)     run_cond nic4     "[$A_SPEC]" "$BG4" ;;
+    nicpaced3) run_cond nicpaced3 "[$A_SPEC]" "$BGPACED3" ;;
+    nicsmall) run_cond nicsmall "[$A_SPEC]" "$BGSMALL" ;;
+    nicqp4)   run_cond nicqp4   "[$A_SPEC]" "$BGQP4" ;;
+    tenantB)  run_cond tenantB  "[$A_SPEC,$B_SPEC]" ;;
+    *) echo "unknown condition $c" ;;
+  esac
+done
 bash $SG/pd_launch_xnode.sh stop 2>&1 | tail -3
 cp "$ROOT/logs/${PD_TAG}_launch_meta.json" "$OUT/" 2>/dev/null
 log "d_fairness done"

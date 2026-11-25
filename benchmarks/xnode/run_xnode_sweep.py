@@ -104,6 +104,23 @@ def build(rep, link_gbps, link_gbps_host=None):
     add("b4h", "A256MB_Bcont1GB", dur(A), "[host-staged] A=256MB vs B continuous 1GB", env=HOST_ENV, A=A, B=B_cont(GB))
     add("b4h", "A256MB_Bburst50_250ms", dur(A), "[host-staged] A=256MB vs B bursts 250 ms on/off", env=HOST_ENV, A=A, B=B_burst(GB, 0.25, 0.25))
     add("b4h", "A256MB_Bburst50_50ms", dur(A), "[host-staged] A=256MB vs B bursts 50 ms on/off", env=HOST_ENV, A=A, B=B_burst(GB, 0.05, 0.05))
+    # ---- b7: mixed transports and remedies (victim period 0.4 s so that this block's references are its own)
+    GDR_B = {"NCCL_NET_GDR_LEVEL": "SYS", "NCCL_NET_GDR_READ": "1"}; HOST_B = {"NCCL_NET_GDR_LEVEL": "LOC", "NCCL_NET_GDR_READ": "0"}; QP4 = {"NCCL_IB_QPS_PER_CONNECTION": "4"}
+    A = A_arr(256 * MB, 0.4, 30)
+    add("b7", "A256MB_alone", dur(A), "A=256MB alone (period 0.4)", A=A)
+    add("b7", "A256MB_paced_half", dur(A), f"A=256MB alone paced to 1/2 link = {half:.1f} GB/s", A=A_arr(256 * MB, 0.4, 30, pace=half))
+    add("b7", "A256MB_Bcont1GB", dur(A), "A=256MB GPUDirect vs B continuous 1GB GPUDirect (reference)", A=A, B=B_cont(GB))
+    add("b7", "A256MB_Bhost1GB", dur(A), "A=256MB GPUDirect vs B continuous 1GB host-staged (mixed transports)", A=A, B=B_cont(GB, env=HOST_B))
+    add("b7", "A256MB_Bsmall4MB", dur(A), "A=256MB GPUDirect vs B continuous 4MB transfers (neighbour with bounded messages)", A=A, B=B_cont(4 * MB))
+    add("b7", "A256MB_Bqp4", dur(A), "A=256MB GPUDirect vs B 1 flow with 4 QPs (reference for the remedies)", A=A, B=B_cont(GB, env=QP4))
+    add("b7", "A256MB_Bqp4_chunk4MB", dur(A), "A=256MB vs B 4 QPs sending 1GB in 4MB chunks (bounded messages against lane multiplication)", A=A, B=B_cont(GB, chunk=4 * MB, env=QP4))
+    add("b7", "Aqp4_Bqp4", dur(A), "A=256MB with 4 QPs vs B 1 flow with 4 QPs (QP parity remedy)", A=dict(A, env=QP4), B=B_cont(GB, env=QP4))
+    Aq = A_arr(256 * MB, 0.45, 30)
+    add("b7", "Aqp4_alone", dur(Aq), "A=256MB with 4 QPs alone (period 0.45)", A=dict(Aq, env=QP4))
+    add("b7", "hostA256MB_alone", dur(A), "[host-staged] A=256MB alone (period 0.4)", env=HOST_ENV, A=A)
+    add("b7", "hostA256MB_paced_half", dur(A), f"[host-staged] A=256MB alone paced to 1/2 host-staged rate = {hh:.1f} GB/s", env=HOST_ENV, A=A_arr(256 * MB, 0.4, 30, pace=hh))
+    add("b7", "hostA256MB_Bgdr1GB", dur(A), "[host-staged] A=256MB vs B continuous 1GB GPUDirect (mixed transports)", env=HOST_ENV, A=A, B=B_cont(GB, env=GDR_B))
+    add("b7", "hostA256MB_Bgdr_qp4", dur(A), "[host-staged] A=256MB vs B GPUDirect 1 flow with 4 QPs", env=HOST_ENV, A=A, B=B_cont(GB, env=dict(GDR_B, **QP4)))
     return runs
 
 def nic_delta(meta_a, meta_b):

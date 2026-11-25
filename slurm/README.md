@@ -30,6 +30,8 @@ therefore submitted twice: as sub-hour `gpu-test` pieces (`--time=00:55:00`, the
 submitter) and, when a job starts, cancels the other role, so one results directory is never written by two jobs at
 once. The sweep's in-job calibration file carries the job ID for the same reason. Example:
 
+**Follow-up blocks (2026-11-25 morning).** `DNF_XNODE_ONLY=b7` runs the mixed-transport and remedy block (GPUDirect victim vs host-staged neighbour and the reverse, neighbour with 4 QPs, QP parity for the victim, neighbour with bounded 4 MB messages). `slurm/d_fairness.sbatch` takes `DNF_PD_CONDS=alone+nic1+...` (`+`-separated); new conditions `nicpaced3` (neighbour paced to 3 GB/s in 64 MB chunks), `nicsmall` (neighbour sending 4 MB transfers back to back), `nicqp4` (neighbour with 4 queue pairs). Submitted as 18349948 (b7, 25 min) and 18349950 (8B, `_8b_mech`, 40 min), both `--exclusive`.
+
 ```bash
 X1=$(sbatch --parsable --time=00:55:00 --job-name=dnf-b-xnode-p1 --export=ALL,DNF_XNODE_ONLY=b1+b2+b3,DNF_TWIN_GROUP=xnode slurm/b_xnode.sbatch)
 XL=$(sbatch --parsable --export=ALL,DNF_TWIN_GROUP=xnode slurm/b_xnode.sbatch)
