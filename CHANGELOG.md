@@ -2,6 +2,24 @@
 
 Newest first. Record every change of substance: new experiments, changed code, corrected claims.
 
+## 2026-11-25 — Phase II (branch `phase2`, results in `results/della_p2/`)
+
+* 14:30 **RQ5 re-analysis of the frozen uncontended 8B runs** (`analysis/p2_rq5_timeline.py`): the stall of short requests
+  arriving during an 8 k request is 76 % prefill-scheduling wait (bootstrap queue polled between iterations; the 8192-token
+  chunk runs alone, ~0.72 s), 20 % longer forward (co-batched with the long request's remainder), 4 % KV-sender FIFO (+26 ms
+  median). The prefill server's `request_finished_ts` lags the real KV completion by up to one forward pass (polling), which
+  produced the first campaign's "FIFO in the KV sender, 0.7 s" reading (DELLA_REPORT §5.4; corrected in PHASE2_REPORT §1).
+* 13:40–14:00 **New instrumentation and job plans.** `serving/sglang/dnf_patch/` (sitecustomize + `dnf_kv_sched.py`): logs
+  every KV transfer's enqueue / start / sub-batch / end, paces all of a process's transfers with an aggregate leaky bucket
+  (measured fair-share baseline at C/2), and can order active requests' sub-batches by fifo / rr / srtf / edf / slack; a JSON
+  control file switches conditions without relaunch. `slurm/p2_serving.sbatch` plans validate / main / mech / fairshare /
+  sched / chunk (in-job wire calibration, 5 ms NIC sampling, KV logs per condition). Harness: 5 ms NIC sampler, blocks b11
+  (equal-average burst patterns), b12 (aggregate pacing of a multi-QP neighbour), b13 (three-node incast, `src_node` /
+  `dst_node` roles), `slurm/p2_incast.sbatch`. Analysis: `p2_fairness.py`, `p2_xnode_servicelag.py`. Submitted 18367810
+  (b11+b12), 18368794 (validate), 18368795 (main).
+* Related work: `related_work/PHASE2_MECHANISMS.md` — what Justitia / Nuska / TENT / FairInference / Delta Fair Sharing /
+  NetKV / FairBatching already provide for each mechanism under test.
+
 ## 2026-11-25 — Della, night runs
 
 * 12:41–12:48 **sweep block b10 (18364699, four GPUs, one process per GPU)** — the clean three-tenant test: one lane each 1/3 exact (2.99x); 4-lane third tenant 1/6 (5.71x vs 6x); two tenants in one SL class 1/4 exact (3.93x); a 4-lane class-mate inside the class **1/10 (8.87x vs 10x)** while the other class keeps its half; equal lane budget 1/3 exact; SL 2 is **not** a class of its own (arbitrated with SL 0: 2.3 vs 8.1 GB/s), so "a class per tenant" stops at two classes here; the b9 layout (two processes on one GPU) reproduced as control: 1/2 instead of 1/3. Phase E and the Della two-node campaign complete; `DELLA_REPORT.md` §3.8, §8 Q1/Q2/Q5–Q7; results frozen (`results/della/FROZEN`, `SHA256SUMS`).
