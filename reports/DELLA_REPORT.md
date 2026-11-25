@@ -102,7 +102,7 @@ metric is not comparable between them (76 GB/s Mooncake vs 4.6 GB/s NIXL for the
 *Not established*: the rate at other sizes without the cache, the NIXL split (same method, pending), and whether the
 remaining 25 % is the cross-socket GPU-to-NIC path or per-page descriptor overhead (page size 1).
 
-## 3. Cross-node contention (Phase B) — *blocks b1–b7, b1h, b4h done*
+## 3. Cross-node contention (Phase B) — *blocks b1–b8, b1h, b4h done*
 
 Harness: `benchmarks/xnode/xnode_tenants.py` driven by `run_xnode_sweep.py`; victim A on GPU 0 and competitor B on GPU 1 of
 each node, both using the node's single HDR100 NIC (`mlx5_0`, NUMA 0; GPUs on NUMA 0/1). One NCCL communicator per flow,
@@ -283,6 +283,44 @@ wire minus the neighbour's demand), which the load-only reading does not predict
 (Mooncake / NIXL QP counts) once the 8B diagnostic (job 18349950) has located where its 80–90 ms per request arise.
 
 **Repetition (job 18355193).** All 13 b7 runs repeated: every slowdown within 0.06 of the first run (host-staged neighbour 1.72x vs 1.78x; host-staged victim vs GPUDirect neighbour 0.97x vs 1.04x, vs 4-QP neighbour 1.92x vs 2.04x; QP parity 1.99x both times; 4 MB bounds 3.94x vs 3.93x; `Bqp4` 4.60x both times).
+
+### 3.7 Fabric service levels as a per-class fair share; QP parity at k = 8 (block b8, job 18355669, della-l08g4 -> della-l08g6, exclusive nodes)
+
+**Hypotheses.** (i) If the subnet manager maps InfiniBand service levels (SL) to distinct virtual lanes, a victim on SL 1 is
+arbitrated as a class of its own against a neighbour on SL 0, whatever the neighbour's QP count; the traffic class
+field (TC) has no such effect on InfiniBand. (ii) QP parity restores the fair share at k = 8 as it did at k = 4, and
+partial parity gives the victim its QP fraction. **Result: both supported.** Victim 256 MB every 0.35 s, GPUDirect,
+uncontended 21.9 ms (identical on SL 1); settings verified per process in the NCCL logs (`NCCL_IB_SL set by environment
+to 1`, `NCCL_IB_TC ... 106`, `NCCL_IB_QPS_PER_CONNECTION ... 2/4/8`).
+
+| victim | neighbour (continuous 1 GB, SL 0) | victim median (p99) | slowdown | ratio to measured 1/2-link share | predicted by per-QP max-min |
+|---|---|---|---|---|---|
+| SL 0, 1 QP | 4 QPs | 100.3 ms (101.9) | 4.59x | 2.32 | 1/5 of the wire: 4.9x |
+| **SL 1**, 1 QP | 4 QPs | **46.1 ms (47.0)** | **2.11x** | 1.06 | — (per-class: 2x) |
+| SL 1, 1 QP | 1 QP | 43.6 ms (44.1) | 1.99x | 1.01 | 2x |
+| TC 106, 1 QP | 4 QPs | 100.4 ms (102.7) | 4.59x | 2.32 | 4.9x |
+| SL 0, 1 QP | 8 QPs | 166.2 ms (168.2) | 7.60x | 3.84 | 1/9: 8.9x |
+| SL 0, **8 QPs** | 8 QPs | 43.6 ms (44.1) | **1.99x** | 1.01 | 2x |
+| SL 0, 2 QPs | 8 QPs | 97.1 ms (97.9) | 4.44x | 2.24 | 2/10 of the wire: 5x |
+
+**A service level of its own gives the tenant a per-class share that lane multiplication cannot dilute.** Against the 4-QP
+neighbour the SL 1 victim gets 46 ms instead of 100 ms, within 6 % of its paced half-link time; against a 1-QP neighbour it
+gets exactly the same 2x as on SL 0, so the service level does not grant priority, it makes the arbiter share between
+*classes* first (SL 0 and SL 1 at equal weight) and between QPs only inside a class. Whether that arbiter is the sending
+HCA's virtual-lane arbitration on the saturated egress link or the switch's cannot be told from end-host counters; either
+way it is fabric QoS configured by the subnet manager (which evidently maps SL 1 to its own VL here), not an end-host
+mechanism. The TC field is inert on this InfiniBand fabric, as expected (it carries DSCP/ECN meaning on RoCE). QP parity
+is exact at k = 8 as at k = 4, and partial parity gives the victim close to its QP fraction (2 of 10 lanes: 4.44x measured,
+5x predicted; the victim's QPs are slightly favoured, as in every k-QP run).
+
+**Consequence for the fairness question.** Two mechanisms restore a tenant's fair share against a neighbour that multiplies
+lanes on this fabric, and both are per-tenant arbitration in disguise: equalising the number of lanes per tenant
+(end-host, requires knowing the neighbour's QP count, or a per-tenant QP budget enforced for everyone), or mapping tenants
+to distinct service levels (fabric, limited to the SL/VL classes the subnet manager provides, at most 15 — a per-class, not a
+per-tenant, abstraction). Bounded messages and traffic classes do not. **Evidence.** 10 runs, 29 arrivals each, exclusive
+nodes, per-process NCCL logs, counters on both nodes; LIDs 0xd2 / 0xd4, SM LID 0xba, 100 Gb/s 2X HDR. **Limitation.** One
+repetition; SL 1 only (whether more SLs map to distinct VLs, and with what arbitration weights, is not known); the serving-side
+counterpart (`MC_IB_SL=1` for the KV engine, job 18355671) is in §6. **Next.** §6.
 
 ## 4. Same-node reproduction (Phase A6, job 18320009, della-l08g1 GPU 0 -> GPU 1, NV4 NVLink 94 GB/s)
 
