@@ -102,7 +102,7 @@ metric is not comparable between them (76 GB/s Mooncake vs 4.6 GB/s NIXL for the
 *Not established*: the rate at other sizes without the cache, the NIXL split (same method, pending), and whether the
 remaining 25 % is the cross-socket GPU-to-NIC path or per-page descriptor overhead (page size 1).
 
-## 3. Cross-node contention (Phase B) — *in progress*
+## 3. Cross-node contention (Phase B) — *blocks b1–b6, b1h, b4h done*
 
 Harness: `benchmarks/xnode/xnode_tenants.py` driven by `run_xnode_sweep.py`; victim A on GPU 0 and competitor B on GPU 1 of
 each node, both using the node's single HDR100 NIC (`mlx5_0`, NUMA 0; GPUs on NUMA 0/1). One NCCL communicator per flow,
@@ -184,6 +184,57 @@ is not a fair-share baseline; the model N x alone applies. Competitor message si
 victim is not waiting behind whole competitor messages: the HCA interleaves at a much finer granularity. Sub-millisecond
 transfers are dominated by fixed costs (~0.1 ms) and are slightly *faster* when the link is busy (warm GPU/NIC state).
 Competitor throughput 12.2–12.6 GB/s throughout.
+
+### 3.4 Direction of the competitor (block b6, job 18334217, della-l08g3 -> della-l09g6, exclusive nodes)
+
+**Hypothesis.** A competitor sending in the opposite direction over the same HCA does not slow the victim (full-duplex
+link, as RQ7 on NVLink); a competitor sending both ways costs the victim its same-direction share. **Result: supported.**
+Victim 256 MB every 0.5 s, GPUDirect, uncontended 21.9 ms:
+
+| competitor (continuous 4 GB) | victim median (p99) | slowdown | ratio to measured fair share (1/2 link) | competitor rate |
+|---|---|---|---|---|
+| same direction (A -> B) | 43.6 ms (44.2) | 1.99x | 1.00 | 11.6 GB/s |
+| reverse direction (B -> A) | 23.1 ms (24.7) | 1.05x | 0.53 | 11.9 GB/s |
+| both directions (one communicator) | 33.6 ms (34.7) | 1.53x | 0.52 | 14.7 GB/s summed over both directions |
+
+The reverse flow is essentially free (NIC counters: 216 GB received at node A while the victim sent 8.6 GB), so direction
+is a dimension along which "sharing a NIC" is not contention at all. The bidirectional communicator costs the victim less
+than a same-direction one (1.53x against 1.99x) because its send and receive sides are driven by one proxy thread and its
+A -> B half gets less than a dedicated flow would (90.8 GB sent from A, 86.8 GB from B in the window, 7.3 GB/s each way).
+**Evidence.** 4 runs, 29 arrivals each, `NET/IB/0/GDRDMA` in every run, exclusive nodes, counters on both nodes.
+**Limitation.** One repetition. The run of this block in job 18320545 hung because the reverse-direction flow's TCP
+rendezvous was hosted at the wrong node (rank 0 = sender hosts it); fixed in `xnode_tenants.py`, rerun here.
+
+### 3.5 Host-staged transport: a victim and a competitor that both stage through host memory do not contend (blocks b1h, b4h, job 18334217, exclusive nodes)
+
+**Hypothesis.** With the default NCCL transport (`NET/IB/0`, GPU -> pinned host buffer -> RDMA, 5.5 GB/s per flow,
+§2.3) the one-competitor law of §3.1 holds at the host-staged rate: a victim slows to ~2x against a continuous
+competitor. **Result: not supported — the victim is not slowed at all.** Uncontended host-staged victims run at
+4.9–5.2 GB/s (64 MB 13.0 ms, 256 MB 49.7 ms, 1 GB 205 ms); a continuous 1 GB host-staged competitor leaves them at 13.2 /
+49.8 / 198 ms (1.01x / 1.00x / 0.97x, p99 within 2 %), while the competitor itself keeps 5.1–5.4 GB/s. The paced baseline
+(victim alone at half the host-staged rate, 2.7 GB/s) is 1.8–2.0x, so the victim sits at 0.48–0.55 of the "fair share" it
+would be entitled to if the host-staged rate were the shared resource. It is not: two host-staged flows add up to
+10.1–10.5 GB/s on the wire, under the 12.2 GB/s the link carries, so the bottleneck of this transport is each process's own
+staging pipeline (device-to-host copy and proxy thread), a resource the tenants do not share. Four host-staged competitor
+communicators (b1h `B4flows`) collapse to 2.3 GB/s in total (the §3.2 effect, now also at this transport) and cost the victim
+1.07x. Bursty host-staged competitors (b4h, 250 ms and 50 ms on/off) cost 1.01x and 1.03x, the continuous one 1.05x with
+random victim arrivals.
+
+| victim (host-staged) | uncontended median (p99) | paced 1/2 host rate | with B continuous 1 GB host-staged | slowdown | wire total while both active |
+|---|---|---|---|---|---|
+| 64 MB | 13.0 ms (15.4) | 23.8 ms | 13.2 ms (13.2) | 1.01x | 4.9 + 5.2 = 10.1 GB/s |
+| 256 MB | 49.7 ms (54.3) | 97.3 ms | 49.8 ms (51.5) | 1.00x | 5.1 + 5.4 = 10.5 GB/s |
+| 1 GB | 205 ms (209) | 391 ms | 198 ms (201) | 0.97x | 5.0 + 5.1 = 10.1 GB/s |
+
+**Consequence for the fairness question.** Which transport a tenant uses decides whether it is *in* the contention at all:
+on this link a GPUDirect tenant and a GPUDirect neighbour share the wire exactly (§3.1), two host-staged tenants do not touch
+each other, and the mixed cases are the interesting ones — a host-staged neighbour at 5.5 GB/s took almost as much from the
+8B GPUDirect KV path as a saturating one (§5.2), and a GPUDirect neighbour hurt the NIXL path (§5.3). The right fair-share
+baseline is therefore the share of the *wire*, not of the tenant's own uncontended rate; `xnode_analysis.py` reports both
+(`fairshare_model_ms` uses the wire rate) and the host-staged rows above are the case where they differ. **Evidence.** 15
+runs, 29–39 arrivals each, `NET/IB/0` (no GDRDMA) in every run, counters on both nodes, exclusive nodes. **Limitation.** One
+repetition; the mixed case (GPUDirect victim vs host-staged competitor, and the reverse) is not in the NCCL harness yet and
+is the natural next block. **Next.** b7: mixed transports; §6 mechanisms.
 
 ## 4. Same-node reproduction (Phase A6, job 18320009, della-l08g1 GPU 0 -> GPU 1, NV4 NVLink 94 GB/s)
 

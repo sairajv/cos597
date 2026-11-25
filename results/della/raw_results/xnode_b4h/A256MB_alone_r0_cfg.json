@@ -1,0 +1,23 @@
+{
+ "_duration_s": 14.7,
+ "_label": "[host-staged] A=256MB random arrivals alone",
+ "_env": {
+  "NCCL_NET_GDR_LEVEL": "LOC",
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SHM_DISABLE": "1",
+  "NCCL_IB_HCA": "mlx5_0",
+  "NCCL_NET_GDR_READ": "0"
+ },
+ "A": {
+  "pattern": "arrivals",
+  "bytes": 268435456,
+  "period_s": 0.3,
+  "n": 40,
+  "jitter_s": 0.2,
+  "warm_s": 1.0,
+  "seed": 7,
+  "src_gpu": 0,
+  "dst_gpu": 0,
+  "direction": "ab"
+ }
+}

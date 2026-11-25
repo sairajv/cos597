@@ -1,0 +1,24 @@
+{
+ "_duration_s": 17.5,
+ "_label": "[host-staged] A=64MB alone paced to 1/2 of the host-staged rate = 2.7 GB/s",
+ "_env": {
+  "NCCL_NET_GDR_LEVEL": "LOC",
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SHM_DISABLE": "1",
+  "NCCL_IB_HCA": "mlx5_0",
+  "NCCL_NET_GDR_READ": "0"
+ },
+ "A": {
+  "pattern": "arrivals",
+  "bytes": 67108864,
+  "period_s": 0.5,
+  "n": 30,
+  "jitter_s": 0.0,
+  "warm_s": 1.0,
+  "seed": 7,
+  "src_gpu": 0,
+  "dst_gpu": 0,
+  "direction": "ab",
+  "pace_gbps": 2.7385923821280462
+ }
+}
