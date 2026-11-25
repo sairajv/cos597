@@ -146,6 +146,21 @@ def build(rep, link_gbps, link_gbps_host=None):
     add("b9", "Asl1_A2sl1qp4_Bqp4", dur(A), "A (1 QP) and A2 (4 QPs) on SL 1, B 4 QPs on SL 0: within-class lane multiplication, expect A at 1/10", A=dict(A, env=SL1), A2=B_cont(GB, env=dict(SL1, **QP4)), B=B_cont(GB, env=QP4))
     add("b9", "Aqp4_A2qp4_Bqp4", dur(A), "A, A2, B all with 4 QPs on SL 0 (equal lane budget): expect A at 1/3", A=dict(A, env=QP4), A2=B_cont(GB, env=QP4), B=B_cont(GB, env=QP4))
     add("b9", "Asl1_A2sl2_Bqp4", dur(A), "A on SL 1, A2 on SL 2, B 4 QPs on SL 0 (one class per tenant): expect A at 1/3 if SL 2 is its own VL", A=dict(A, env=SL1), A2=B_cont(GB, env={"NCCL_IB_SL": "2"}), B=B_cont(GB, env=QP4))
+    # ---- b10: b9 repeated with the third tenant on its own GPU (needs --gres=gpu:4). In b9 A2 and B shared GPU 1 and the GPU
+    # time-sliced their two processes (compute mode Default): each was capped at ~5.8 GB/s whatever its QP count or SL, which
+    # compressed every three-tenant result towards 1/3 (DELLA_REPORT §3.8). Victim period 0.25 s: own references.
+    A = A_arr(256 * MB, 0.25, 30); G2 = 2
+    add("b10", "A256MB_alone", dur(A), "A=256MB alone (period 0.25)", A=A)
+    add("b10", "A256MB_paced_half", dur(A), f"A=256MB alone paced to 1/2 link = {half:.1f} GB/s", A=A_arr(256 * MB, 0.25, 30, pace=half))
+    add("b10", "A256MB_paced_1of3", dur(A), f"A=256MB alone paced to 1/3 link = {link_gbps/3:.1f} GB/s (fair share among three tenants)", A=A_arr(256 * MB, 0.25, 30, pace=link_gbps / 3))
+    add("b10", "A_A2g2", dur(A), "A=256MB vs A2 continuous 1GB on GPU 2 (other socket), 1 QP each: N = 2 reference and A2's own demand", A=A, A2=B_cont(GB, gpu=G2))
+    add("b10", "A_A2g2_B", dur(A), "A, A2 (GPU 2) and B (GPU 1), 1 QP each, one process per GPU: expect A at 1/3 of the wire", A=A, A2=B_cont(GB, gpu=G2), B=B_cont(GB))
+    add("b10", "A_A2g1_B", dur(A), "A vs A2 and B both on GPU 1 (two processes time-sliced on one GPU), 1 QP each: the b9 layout, time-slicing check", A=A, A2=B_cont(GB), B=B_cont(GB))
+    add("b10", "A_A2_Bqp4", dur(A), "A, A2 (GPU 2; 1 QP each) and B (GPU 1) with 4 QPs, all on SL 0: expect A at 1/6", A=A, A2=B_cont(GB, gpu=G2), B=B_cont(GB, env=QP4))
+    add("b10", "Asl1_A2sl1_Bqp4", dur(A), "A and A2 (1 QP each) on SL 1, B 4 QPs on SL 0: class half shared by two lanes, expect A at 1/4", A=dict(A, env=SL1), A2=B_cont(GB, gpu=G2, env=SL1), B=B_cont(GB, env=QP4))
+    add("b10", "Asl1_A2sl1qp4_Bqp4", dur(A), "A (1 QP) and A2 (4 QPs) on SL 1, B 4 QPs on SL 0: within-class lane multiplication, expect A at 1/10", A=dict(A, env=SL1), A2=B_cont(GB, gpu=G2, env=dict(SL1, **QP4)), B=B_cont(GB, env=QP4))
+    add("b10", "Aqp4_A2qp4_Bqp4", dur(A), "A, A2, B all with 4 QPs on SL 0 (equal lane budget): expect A at 1/3", A=dict(A, env=QP4), A2=B_cont(GB, gpu=G2, env=QP4), B=B_cont(GB, env=QP4))
+    add("b10", "Asl1_A2sl2_Bqp4", dur(A), "A on SL 1, A2 on SL 2, B 4 QPs on SL 0 (one class per tenant): expect A at 1/3 if SL 2 is its own VL", A=dict(A, env=SL1), A2=B_cont(GB, gpu=G2, env={"NCCL_IB_SL": "2"}), B=B_cont(GB, env=QP4))
     return runs
 
 def nic_delta(meta_a, meta_b):

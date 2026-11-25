@@ -1,0 +1,30 @@
+[1795628492.515732] [della-l09g4:511915:0]             cpu.c:353  UCX  DEBUG measured tsc frequency 2645.009 MHz after 0.16 ms (relative error 7.02e-07)
+[1795628492.515769] [della-l09g4:511915:0]            init.c:122  UCX  DEBUG cmd line: ucx_perftest -t tag_bw -m cuda -s 1048576 -n 50 -l 
+[1795628492.515775] [della-l09g4:511915:0]          module.c:72   UCX  DEBUG ucs library path: /lib64/libucs.so.0
+[1795628492.515777] [della-l09g4:511915:0]          module.c:304  UCX  DEBUG loading modules for ucs
+[1795628492.515833] [della-l09g4:511915:0]          module.c:304  UCX  DEBUG loading modules for ucx_perftest
+[1795628492.515835] [della-l09g4:511915:0]          module.c:257  UCX  DEBUG loading module 'cuda' with mode 0x101
+[1795628492.517441] [della-l09g4:511915:0]          module.c:192  UCX  DEBUG loaded /usr/lib64/ucx/libucx_perftest_cuda.so.0.0.0 [0x10f1990]
+[1795628492.517457] [della-l09g4:511915:0]        perftest.c:810  UCX  WARN  CPU affinity is not set (bound to 16 cpus). Performance may be impacted.
+| Test:         tag match bandwidth                                                                        |
+| Send memory:  cuda                                                                                       |
+| Recv memory:  cuda                                                                                       |
+|              |              |       overhead (usec)        |   bandwidth (MB/s)  |  message rate (msg/s) |
+[1795628492.517622] [della-l09g4:511915:0]         libperf.c:2169 UCX  DEBUG set send allocator by send mem type cuda
+[1795628492.517623] [della-l09g4:511915:0]         libperf.c:2173 UCX  DEBUG set recv allocator by recv mem type cuda
+[1795628492.517624] [della-l09g4:511915:0]         libperf.c:2178 UCX  ERROR Unsupported memory types cuda<->cuda
+[1795628492.517632] [della-l09g4:511915:0]    perftest_run.c:363  UCX  ERROR Failed to run test: Unsupported operation
+
+	libcudart.so.12 => /usr/local/cuda-12/targets/x86_64-linux/lib/libcudart.so.12 (0x0000151bf8e00000)
+/usr/local/cuda
+/usr/local/cuda-11
+/usr/local/cuda-11.8
+/usr/local/cuda-12
+/usr/local/cuda-12.6
+/usr/local/cuda-12.8
+/usr/local/cuda-12.9
+/usr/local/cuda-13
+/usr/local/cuda-13.0
+/usr/local/cuda-13.1
+/usr/local/cuda-13.2
+/usr/local/cuda-13.3
