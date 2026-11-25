@@ -168,6 +168,8 @@ either node (exclusive allocation). **Alternatives.** The 1/(k+1) law could be a
 rather than NIC arbitration; the host-staged repetition (b1h, job 18320545) and a Mooncake/NIXL competitor (Phase D reruns)
 test whether the engine matters. **Limitation.** One repetition; one competitor tenant; QPs on the same HCA port.
 
+**Repetition (job 18355193, della-l09g6 -> della-l09g7, exclusive).** The queue-pair results reproduce exactly: k = 2 / 4 / 8 QPs give 2.88x / 4.60x / 7.59x (first run 2.90x / 4.60x / 7.57x), paced 1/(k+1) baselines within 0.1 ms. The multi-communicator runs do not: with 4 and 8 communicators the competitor reached 10.4 and 6.6 GB/s in the repetition against 6.5 and 2.9 GB/s in the first run, and the victim's slowdown moved from 1.48x to 2.01x (4 flows) while staying 2.5x (8 flows). The collapse of a multi-communicator sender is therefore real but of variable magnitude (it depends on how the k proxy threads interleave), whereas per-QP arbitration is deterministic.
+
 ### 3.3 Small victim transfers under a bulk competitor (block b3, job 18320544)
 
 **Hypothesis.** Small transfers (1, 4, 16 MB every 0.2 s, 60 arrivals) issued while a bulk competitor (continuous 1 GB or
@@ -279,6 +281,8 @@ bidirectional run (1.53x at ~7 GB/s same-direction demand) and this row fall on 
 wire minus the neighbour's demand), which the load-only reading does not predict for the host-staged *victim* (1.04x).
 **Limitation.** One repetition; QP parity tested only at k = 4. **Next.** The same remedies in the serving system
 (Mooncake / NIXL QP counts) once the 8B diagnostic (job 18349950) has located where its 80–90 ms per request arise.
+
+**Repetition (job 18355193).** All 13 b7 runs repeated: every slowdown within 0.06 of the first run (host-staged neighbour 1.72x vs 1.78x; host-staged victim vs GPUDirect neighbour 0.97x vs 1.04x, vs 4-QP neighbour 1.92x vs 2.04x; QP parity 1.99x both times; 4 MB bounds 3.94x vs 3.93x; `Bqp4` 4.60x both times).
 
 ## 4. Same-node reproduction (Phase A6, job 18320009, della-l08g1 GPU 0 -> GPU 1, NV4 NVLink 94 GB/s)
 

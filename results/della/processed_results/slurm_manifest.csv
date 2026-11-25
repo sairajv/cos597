@@ -77,3 +77,4 @@ job_id,job_name,step,node,start,end,rc,note
 18349950,dnf-d-fairness-8b-mech,cond_nicsmall,della-l09g6,della-l09g7,2026-11-25 09:17:41,2026-11-25 09:19:19,0,"[{"name":"A","rate_rps":1.0,"duration_s":90,"prompt_tokens":[512,2048,8192],"max_tokens":48,"seed":11,"concurrency_cap":16}]"
 18349950,dnf-d-fairness-8b-mech,cond_nicqp4,della-l09g6,della-l09g7,2026-11-25 09:20:22,2026-11-25 09:22:00,0,"[{"name":"A","rate_rps":1.0,"duration_s":90,"prompt_tokens":[512,2048,8192],"max_tokens":48,"seed":11,"concurrency_cap":16}]"
 18349950,dnf-d-fairness-8b-mech,cond_alone2,della-l09g6,della-l09g7,2026-11-25 09:22:26,2026-11-25 09:24:04,0,"[{"name":"A","rate_rps":1.0,"duration_s":90,"prompt_tokens":[512,2048,8192],"max_tokens":48,"seed":11,"concurrency_cap":16}]"
+18355193,dnf-b-xnode-rep2,xnode_sweep,della-l09g6,della-l09g7,2026-11-25 09:30:25,2026-11-25 09:45:14,0,"run_xnode_sweep.py --only b2,b7"
