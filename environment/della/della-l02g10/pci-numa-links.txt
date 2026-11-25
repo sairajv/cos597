@@ -1,0 +1,8 @@
+$ for d in /sys/bus/pci/devices/*; do v=$(cat $d/vendor 2>/dev/null); if [ "$v" = "0x10de" ] || [ "$v" = "0x15b3" ]; then echo "$(basename $d) vendor=$v class=$(cat $d/class) numa=$(cat $d/numa_node) link=$(cat $d/current_link_speed 2>/dev/null) x$(cat $d/current_link_width 2>/dev/null) max=$(cat $d/max_link_speed 2>/dev/null) x$(cat $d/max_link_width 2>/dev/null)"; fi; done
+0000:17:00.0 vendor=0x10de class=0x030200 numa=0 link=16.0 GT/s PCIe x16 max=16.0 GT/s PCIe x16
+0000:4b:00.0 vendor=0x15b3 class=0x020700 numa=0 link=16.0 GT/s PCIe x16 max=16.0 GT/s PCIe x16
+0000:65:00.0 vendor=0x10de class=0x030200 numa=0 link=16.0 GT/s PCIe x16 max=16.0 GT/s PCIe x16
+0000:98:00.0 vendor=0x15b3 class=0x020700 numa=1 link=16.0 GT/s PCIe x16 max=16.0 GT/s PCIe x16
+0000:ca:00.0 vendor=0x10de class=0x030200 numa=1 link=16.0 GT/s PCIe x16 max=16.0 GT/s PCIe x16
+0000:e3:00.0 vendor=0x10de class=0x030200 numa=1 link=16.0 GT/s PCIe x16 max=16.0 GT/s PCIe x16
+[exit 0]

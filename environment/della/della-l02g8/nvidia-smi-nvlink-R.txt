@@ -1,0 +1,15 @@
+$ nvidia-smi nvlink -R
+GPU 0: NVIDIA A100 80GB PCIe (UUID: GPU-e8ba89df-0d52-4693-7098-1b38647e1462)
+	 Link 0: Remote Device 00000000:17:00.0: Link 0
+	 Link 1: Remote Device 00000000:17:00.0: Link 1
+	 Link 2: Remote Device 00000000:17:00.0: Link 2
+	 Link 3: Remote Device 00000000:17:00.0: Link 3
+	 Link 4: Remote Device 00000000:17:00.0: Link 4
+	 Link 5: Remote Device 00000000:17:00.0: Link 5
+	 Link 6: Remote Device 00000000:17:00.0: Link 6
+	 Link 7: Remote Device 00000000:17:00.0: Link 7
+	 Link 8: Remote Device 00000000:17:00.0: Link 8
+	 Link 9: Remote Device 00000000:17:00.0: Link 9
+	 Link 10: Remote Device 00000000:17:00.0: Link 10
+	 Link 11: Remote Device 00000000:17:00.0: Link 11
+[exit 0]

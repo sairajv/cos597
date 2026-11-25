@@ -1,0 +1,4 @@
+$ nvidia-smi --query-gpu=index,driver_version,name,pci.bus_id,memory.total,pcie.link.gen.max,pcie.link.width.max,pcie.link.gen.current,pcie.link.width.current --format=csv
+index, driver_version, name, pci.bus_id, memory.total [MiB], pcie.link.gen.max, pcie.link.width.max, pcie.link.gen.current, pcie.link.width.current
+0, 615.71.10, NVIDIA A100 80GB PCIe, 00000000:65:00.0, 81920 MiB, 4, 16, 4, 16
+[exit 0]

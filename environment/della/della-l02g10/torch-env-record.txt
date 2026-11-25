@@ -1,0 +1,23 @@
+$ cd /home/sv4318/cos597/benchmarks/common && /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python -c 'import json, commlib as C; import torch; n=torch.cuda.device_count(); [C.enable_peer_access(0, j) for j in range(1, n)]; print(json.dumps(C.env_record(), indent=1))'
+{
+ "hostname": "della-l02g10",
+ "python": "3.9.25",
+ "torch": "2.8.0+cu128",
+ "torch_cuda": "12.8",
+ "nccl": "2.27.3",
+ "cudart_path": "/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/nvidia/cuda_runtime/lib/libcudart.so.12",
+ "device_count": 1,
+ "devices": [
+  {
+   "index": 0,
+   "name": "NVIDIA A100 80GB PCIe",
+   "total_mem_GiB": 79.28,
+   "sms": 108,
+   "asyncEngineCount": 3
+  }
+ ],
+ "cuda_visible_devices": "0",
+ "slurm_job": "18314076",
+ "driver": "615.71.10"
+}
+[exit 0]

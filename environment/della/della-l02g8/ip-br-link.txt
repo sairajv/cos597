@@ -1,0 +1,7 @@
+$ ip -br link
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+eno8303          UP             ec:2a:72:22:91:7c <BROADCAST,MULTICAST,UP,LOWER_UP> 
+eno8403          DOWN           ec:2a:72:22:91:7d <NO-CARRIER,BROADCAST,MULTICAST,UP> 
+ib0              UP             00:00:10:27:fe:80:00:00:00:00:00:00:e8:eb:d3:03:00:ef:5f:f6 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+ib1              UP             00:00:10:27:fe:80:00:00:00:00:00:00:e8:eb:d3:03:00:ef:60:6a <BROADCAST,MULTICAST,UP,LOWER_UP> 
+[exit 0]

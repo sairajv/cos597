@@ -1,0 +1,4 @@
+$ ibdev2netdev
+mlx5_0 port 1 ==> ib0 (Up)
+mlx5_1 port 1 ==> ib1 (Up)
+[exit 0]

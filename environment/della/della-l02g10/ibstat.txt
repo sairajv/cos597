@@ -1,0 +1,36 @@
+$ ibstat
+CA 'mlx5_0'
+	CA type: MT4123
+	Number of ports: 1
+	Firmware version: 20.43.3608
+	Hardware version: 0
+	Node GUID: 0xe8ebd30300ef6142
+	System image GUID: 0xe8ebd30300ef6142
+	Port 1:
+		State: Active
+		Physical state: LinkUp
+		Rate: 100
+		Base lid: 344
+		LMC: 0
+		SM lid: 186
+		Capability mask: 0xa651e848
+		Port GUID: 0xe8ebd30300ef6142
+		Link layer: InfiniBand
+CA 'mlx5_1'
+	CA type: MT4123
+	Number of ports: 1
+	Firmware version: 20.43.3608
+	Hardware version: 0
+	Node GUID: 0xe8ebd30300ef5f76
+	System image GUID: 0xe8ebd30300ef5f76
+	Port 1:
+		State: Active
+		Physical state: LinkUp
+		Rate: 100
+		Base lid: 349
+		LMC: 0
+		SM lid: 186
+		Capability mask: 0xa651e848
+		Port GUID: 0xe8ebd30300ef5f76
+		Link layer: InfiniBand
+[exit 0]

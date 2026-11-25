@@ -1,0 +1,14 @@
+$ for p in /sys/class/infiniband/*/ports/*; do echo "$p rate=$(cat $p/rate 2>/dev/null) link_layer=$(cat $p/link_layer 2>/dev/null) state=$(cat $p/state 2>/dev/null) phys=$(cat $p/phys_state 2>/dev/null)"; done; ls -la /dev/infiniband 2>&1
+/sys/class/infiniband/mlx5_0/ports/1 rate=100 Gb/sec (2X HDR) link_layer=InfiniBand state=4: ACTIVE phys=5: LinkUp
+/sys/class/infiniband/mlx5_1/ports/1 rate=100 Gb/sec (2X HDR) link_layer=InfiniBand state=4: ACTIVE phys=5: LinkUp
+total 0
+drwxr-xr-x  2 root root      180 Nov 10 04:43 .
+drwxr-xr-x 27 root root     4500 Nov 10 12:50 ..
+crw-------  1 root root 231,  64 Nov 10 04:43 issm0
+crw-------  1 root root 231,  65 Nov 10 04:43 issm1
+crw-rw-rw-  1 root root  10, 121 Nov 10 04:43 rdma_cm
+crw-------  1 root root 231,   0 Nov 10 04:43 umad0
+crw-------  1 root root 231,   1 Nov 10 04:43 umad1
+crw-rw-rw-  1 root root 231, 192 Nov 10 04:43 uverbs0
+crw-rw-rw-  1 root root 231, 193 Nov 10 04:43 uverbs1
+[exit 0]

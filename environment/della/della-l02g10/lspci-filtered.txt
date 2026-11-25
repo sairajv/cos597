@@ -1,0 +1,38 @@
+$ lspci | egrep -i "nvidia|mellanox|infiniband|ethernet|bridge"
+00:00.4 Host bridge: Intel Corporation Ice Lake IEH
+00:1c.0 PCI bridge: Intel Corporation C620 Series Chipset Family PCI Express Root Port #1 (rev fa)
+00:1c.4 PCI bridge: Intel Corporation C620 Series Chipset Family PCI Express Root Port #5 (rev fa)
+00:1c.5 PCI bridge: Intel Corporation C620 Series Chipset Family PCI Express Root Port #6 (rev fa)
+00:1f.0 ISA bridge: Intel Corporation Device a1cb (rev 0a)
+02:00.0 PCI bridge: PLDA PCI Express Bridge (rev 02)
+04:00.0 Ethernet controller: Broadcom Inc. and subsidiaries NetXtreme BCM5720 Gigabit Ethernet PCIe
+04:00.1 Ethernet controller: Broadcom Inc. and subsidiaries NetXtreme BCM5720 Gigabit Ethernet PCIe
+16:00.4 Host bridge: Intel Corporation Ice Lake IEH
+16:02.0 PCI bridge: Intel Corporation Ice Lake PCI Express Root Port A (rev 04)
+17:00.0 3D controller: NVIDIA Corporation GA100 [A100 PCIe 80GB] (rev a1)
+30:00.4 Host bridge: Intel Corporation Ice Lake IEH
+30:02.0 PCI bridge: Intel Corporation Ice Lake PCI Express Root Port A (rev 04)
+4a:00.4 Host bridge: Intel Corporation Ice Lake IEH
+4a:02.0 PCI bridge: Intel Corporation Ice Lake PCI Express Root Port A (rev 04)
+4b:00.0 Infiniband controller: Mellanox Technologies MT28908 Family [ConnectX-6]
+64:00.4 Host bridge: Intel Corporation Ice Lake IEH
+64:02.0 PCI bridge: Intel Corporation Ice Lake PCI Express Root Port A (rev 04)
+65:00.0 3D controller: NVIDIA Corporation GA100 [A100 PCIe 80GB] (rev a1)
+7e:00.3 Host bridge: Intel Corporation Ice Lake IEH
+80:00.4 Host bridge: Intel Corporation Ice Lake IEH
+97:00.4 Host bridge: Intel Corporation Ice Lake IEH
+97:02.0 PCI bridge: Intel Corporation Ice Lake PCI Express Root Port A (rev 04)
+98:00.0 Infiniband controller: Mellanox Technologies MT28908 Family [ConnectX-6]
+b0:00.4 Host bridge: Intel Corporation Ice Lake IEH
+b0:02.0 PCI bridge: Intel Corporation Ice Lake PCI Express Root Port A (rev 04)
+b0:03.0 PCI bridge: Intel Corporation Ice Lake PCI Express Root Port B (rev 04)
+b0:04.0 PCI bridge: Intel Corporation Ice Lake PCI Express Root Port C (rev 04)
+b0:05.0 PCI bridge: Intel Corporation Ice Lake PCI Express Root Port D (rev 04)
+c9:00.4 Host bridge: Intel Corporation Ice Lake IEH
+c9:02.0 PCI bridge: Intel Corporation Ice Lake PCI Express Root Port A (rev 04)
+ca:00.0 3D controller: NVIDIA Corporation GA100 [A100 PCIe 80GB] (rev a1)
+e2:00.4 Host bridge: Intel Corporation Ice Lake IEH
+e2:02.0 PCI bridge: Intel Corporation Ice Lake PCI Express Root Port A (rev 04)
+e3:00.0 3D controller: NVIDIA Corporation GA100 [A100 PCIe 80GB] (rev a1)
+fe:00.3 Host bridge: Intel Corporation Ice Lake IEH
+[exit 0]

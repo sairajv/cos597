@@ -20,6 +20,9 @@ for n in "${NODES[@]}"; do [ -d "environment/della/$n" ] || step topology "$n" b
 HCA=$(grep -h -oE 'mlx5_[0-9]+' "environment/della/$N0/rdma-link.txt" 2>/dev/null | sort | uniq -c | sort -rn | awk 'NR==1{print $2}')
 export DNF_IB_HCA=${DNF_IB_HCA_OVERRIDE:-${HCA:-$DNF_IB_HCA}}
 export DNF_XNODE_LINK_GBPS=${DNF_XNODE_LINK_GBPS:-0}   # 0 = calibrate in-job
+# 10-second diagnostic: why does ucx_perftest refuse cuda<->cuda on the compute nodes? (jobs 18312279, 18314076)
+mkdir -p "$ROOT/raw_results/a3_ucx"
+on_node "$N0" bash -c "UCX_LOG_LEVEL=debug ucx_perftest -t tag_bw -m cuda -s 1048576 -n 50 -l 2>&1 | grep -iE 'module|cuda|perftest|Unsupported|error|libcudart|Final|bandwidth' | head -40; echo; ldd /usr/lib64/ucx/libucx_perftest_cuda.so.0 2>&1 | grep -iE 'cuda|not found'; ls -d /usr/local/cuda* 2>&1" > "$ROOT/raw_results/a3_ucx/ucx_cuda_loopback_debug_$JOB.log" 2>&1; tail -12 "$ROOT/raw_results/a3_ucx/ucx_cuda_loopback_debug_$JOB.log"
 export DNF_XNODE_A_GPU=${DNF_XNODE_A_GPU:-0} DNF_XNODE_B_GPU=${DNF_XNODE_B_GPU:-1}
 log "HCA=$DNF_IB_HCA link_gbps=$DNF_XNODE_LINK_GBPS blocks=${DNF_XNODE_ONLY:-all} A_gpu=$DNF_XNODE_A_GPU B_gpu=$DNF_XNODE_B_GPU"
 t0=$(date +%F' '%T)

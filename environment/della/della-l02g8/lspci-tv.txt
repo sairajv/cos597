@@ -1,0 +1,261 @@
+$ lspci -tv
+-+-[0000:ff]-+-00.0  Intel Corporation Ice Lake CHA Registers
+ |           +-00.1  Intel Corporation Ice Lake CHA Registers
+ |           +-00.2  Intel Corporation Ice Lake CHA Registers
+ |           +-00.3  Intel Corporation Ice Lake CHA Registers
+ |           +-00.4  Intel Corporation Ice Lake CHA Registers
+ |           +-00.5  Intel Corporation Ice Lake CHA Registers
+ |           +-00.6  Intel Corporation Ice Lake CHA Registers
+ |           +-00.7  Intel Corporation Ice Lake CHA Registers
+ |           +-01.0  Intel Corporation Ice Lake CHA Registers
+ |           +-01.1  Intel Corporation Ice Lake CHA Registers
+ |           +-01.2  Intel Corporation Ice Lake CHA Registers
+ |           +-01.3  Intel Corporation Ice Lake CHA Registers
+ |           +-01.4  Intel Corporation Ice Lake CHA Registers
+ |           +-01.5  Intel Corporation Ice Lake CHA Registers
+ |           +-01.6  Intel Corporation Ice Lake CHA Registers
+ |           +-01.7  Intel Corporation Ice Lake CHA Registers
+ |           +-02.0  Intel Corporation Ice Lake CHA Registers
+ |           +-02.1  Intel Corporation Ice Lake CHA Registers
+ |           +-02.2  Intel Corporation Ice Lake CHA Registers
+ |           +-02.3  Intel Corporation Ice Lake CHA Registers
+ |           +-02.4  Intel Corporation Ice Lake CHA Registers
+ |           +-02.5  Intel Corporation Ice Lake CHA Registers
+ |           +-02.6  Intel Corporation Ice Lake CHA Registers
+ |           +-02.7  Intel Corporation Ice Lake CHA Registers
+ |           +-0a.0  Intel Corporation Ice Lake CHA Registers
+ |           +-0a.1  Intel Corporation Ice Lake CHA Registers
+ |           +-0a.2  Intel Corporation Ice Lake CHA Registers
+ |           +-0a.3  Intel Corporation Ice Lake CHA Registers
+ |           +-0a.4  Intel Corporation Ice Lake CHA Registers
+ |           +-0a.5  Intel Corporation Ice Lake CHA Registers
+ |           +-0a.6  Intel Corporation Ice Lake CHA Registers
+ |           +-0a.7  Intel Corporation Ice Lake CHA Registers
+ |           +-0b.0  Intel Corporation Ice Lake CHA Registers
+ |           +-0b.1  Intel Corporation Ice Lake CHA Registers
+ |           +-0b.2  Intel Corporation Ice Lake CHA Registers
+ |           +-0b.3  Intel Corporation Ice Lake CHA Registers
+ |           +-0b.4  Intel Corporation Ice Lake CHA Registers
+ |           +-0b.5  Intel Corporation Ice Lake CHA Registers
+ |           +-0b.6  Intel Corporation Ice Lake CHA Registers
+ |           +-0b.7  Intel Corporation Ice Lake CHA Registers
+ |           +-0c.0  Intel Corporation Ice Lake CHA Registers
+ |           +-0c.1  Intel Corporation Ice Lake CHA Registers
+ |           +-0c.2  Intel Corporation Ice Lake CHA Registers
+ |           +-0c.3  Intel Corporation Ice Lake CHA Registers
+ |           +-0c.4  Intel Corporation Ice Lake CHA Registers
+ |           +-0c.5  Intel Corporation Ice Lake CHA Registers
+ |           +-0c.6  Intel Corporation Ice Lake CHA Registers
+ |           +-0c.7  Intel Corporation Ice Lake CHA Registers
+ |           +-1d.0  Intel Corporation Ice Lake CHA Registers
+ |           +-1d.1  Intel Corporation Ice Lake CHA Registers
+ |           +-1e.0  Intel Corporation Ice Lake PCU Registers
+ |           +-1e.1  Intel Corporation Ice Lake PCU Registers
+ |           +-1e.2  Intel Corporation Ice Lake PCU Registers
+ |           +-1e.3  Intel Corporation Ice Lake PCU Registers
+ |           +-1e.4  Intel Corporation Ice Lake PCU Registers
+ |           +-1e.5  Intel Corporation Ice Lake PCU Registers
+ |           +-1e.6  Intel Corporation Ice Lake PCU Registers
+ |           \-1e.7  Intel Corporation Device 345f
+ +-[0000:fe]-+-00.0  Intel Corporation Ice Lake Ubox Registers
+ |           +-00.1  Intel Corporation Ice Lake Ubox Registers
+ |           +-00.2  Intel Corporation Ice Lake Ubox Registers
+ |           +-00.3  Intel Corporation Ice Lake IEH
+ |           +-00.5  Intel Corporation Ice Lake Ubox Registers
+ |           +-02.0  Intel Corporation Ice Lake UPI Misc
+ |           +-02.1  Intel Corporation Ice Lake UPI Link/Phy0
+ |           +-02.2  Intel Corporation Ice Lake UPI Phy0 Registers
+ |           +-03.0  Intel Corporation Ice Lake UPI Misc
+ |           +-03.1  Intel Corporation Ice Lake UPI Link/Phy0
+ |           +-03.2  Intel Corporation Ice Lake UPI Phy0 Registers
+ |           +-04.0  Intel Corporation Ice Lake UPI Misc
+ |           +-04.1  Intel Corporation Ice Lake UPI Link/Phy0
+ |           +-04.2  Intel Corporation Ice Lake UPI Phy0 Registers
+ |           +-04.3  Intel Corporation Device 3443
+ |           +-05.0  Intel Corporation Ice Lake UPI Mesh Stop Registers
+ |           +-05.1  Intel Corporation Ice Lake UPI PMON0 Registers
+ |           +-05.2  Intel Corporation Ice Lake UPI PMON1 Registers
+ |           +-06.0  Intel Corporation Ice Lake UPI Mesh Stop Registers
+ |           +-06.1  Intel Corporation Ice Lake UPI PMON0 Registers
+ |           +-06.2  Intel Corporation Ice Lake UPI PMON1 Registers
+ |           +-07.0  Intel Corporation Ice Lake UPI Mesh Stop Registers
+ |           +-07.1  Intel Corporation Ice Lake UPI PMON0 Registers
+ |           +-07.2  Intel Corporation Ice Lake UPI PMON1 Registers
+ |           +-0b.0  Intel Corporation Ice Lake PCU Registers
+ |           +-0b.1  Intel Corporation Ice Lake PCU Registers
+ |           +-0b.2  Intel Corporation Ice Lake PCU Registers
+ |           +-0c.0  Intel Corporation Ice Lake Integrated Memory Controller
+ |           +-0d.0  Intel Corporation Ice Lake Integrated Memory Controller
+ |           +-0e.0  Intel Corporation Ice Lake Integrated Memory Controller
+ |           +-0f.0  Intel Corporation Ice Lake Integrated Memory Controller
+ |           +-1a.0  Intel Corporation Ice Lake DDRIO Registers
+ |           +-1b.0  Intel Corporation Ice Lake DDRIO Registers
+ |           +-1c.0  Intel Corporation Ice Lake DDRIO Registers
+ |           \-1d.0  Intel Corporation Ice Lake DDRIO Registers
+ +-[0000:e2]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Ice Lake IEH
+ |           \-02.0-[e3]----00.0  NVIDIA Corporation GA100 [A100 PCIe 80GB]
+ +-[0000:c9]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Ice Lake IEH
+ |           \-02.0-[ca]----00.0  NVIDIA Corporation GA100 [A100 PCIe 80GB]
+ +-[0000:b0]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Ice Lake IEH
+ |           +-02.0-[b1]--
+ |           +-03.0-[b2]--
+ |           +-04.0-[b3]----00.0  Samsung Electronics Co Ltd NVMe SSD Controller PM173X
+ |           \-05.0-[b4]----00.0  Samsung Electronics Co Ltd NVMe SSD Controller PM173X
+ +-[0000:97]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Ice Lake IEH
+ |           \-02.0-[98]----00.0  Mellanox Technologies MT28908 Family [ConnectX-6]
+ +-[0000:80]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Ice Lake IEH
+ |           +-02.0  Intel Corporation Ice Lake MSM
+ |           +-02.1  Intel Corporation Ice Lake PMON MSM
+ |           \-02.4  Intel Corporation Ice Lake NorthPeak
+ +-[0000:7f]-+-00.0  Intel Corporation Ice Lake CHA Registers
+ |           +-00.1  Intel Corporation Ice Lake CHA Registers
+ |           +-00.2  Intel Corporation Ice Lake CHA Registers
+ |           +-00.3  Intel Corporation Ice Lake CHA Registers
+ |           +-00.4  Intel Corporation Ice Lake CHA Registers
+ |           +-00.5  Intel Corporation Ice Lake CHA Registers
+ |           +-00.6  Intel Corporation Ice Lake CHA Registers
+ |           +-00.7  Intel Corporation Ice Lake CHA Registers
+ |           +-01.0  Intel Corporation Ice Lake CHA Registers
+ |           +-01.1  Intel Corporation Ice Lake CHA Registers
+ |           +-01.2  Intel Corporation Ice Lake CHA Registers
+ |           +-01.3  Intel Corporation Ice Lake CHA Registers
+ |           +-01.4  Intel Corporation Ice Lake CHA Registers
+ |           +-01.5  Intel Corporation Ice Lake CHA Registers
+ |           +-01.6  Intel Corporation Ice Lake CHA Registers
+ |           +-01.7  Intel Corporation Ice Lake CHA Registers
+ |           +-02.0  Intel Corporation Ice Lake CHA Registers
+ |           +-02.1  Intel Corporation Ice Lake CHA Registers
+ |           +-02.2  Intel Corporation Ice Lake CHA Registers
+ |           +-02.3  Intel Corporation Ice Lake CHA Registers
+ |           +-02.4  Intel Corporation Ice Lake CHA Registers
+ |           +-02.5  Intel Corporation Ice Lake CHA Registers
+ |           +-02.6  Intel Corporation Ice Lake CHA Registers
+ |           +-02.7  Intel Corporation Ice Lake CHA Registers
+ |           +-0a.0  Intel Corporation Ice Lake CHA Registers
+ |           +-0a.1  Intel Corporation Ice Lake CHA Registers
+ |           +-0a.2  Intel Corporation Ice Lake CHA Registers
+ |           +-0a.3  Intel Corporation Ice Lake CHA Registers
+ |           +-0a.4  Intel Corporation Ice Lake CHA Registers
+ |           +-0a.5  Intel Corporation Ice Lake CHA Registers
+ |           +-0a.6  Intel Corporation Ice Lake CHA Registers
+ |           +-0a.7  Intel Corporation Ice Lake CHA Registers
+ |           +-0b.0  Intel Corporation Ice Lake CHA Registers
+ |           +-0b.1  Intel Corporation Ice Lake CHA Registers
+ |           +-0b.2  Intel Corporation Ice Lake CHA Registers
+ |           +-0b.3  Intel Corporation Ice Lake CHA Registers
+ |           +-0b.4  Intel Corporation Ice Lake CHA Registers
+ |           +-0b.5  Intel Corporation Ice Lake CHA Registers
+ |           +-0b.6  Intel Corporation Ice Lake CHA Registers
+ |           +-0b.7  Intel Corporation Ice Lake CHA Registers
+ |           +-0c.0  Intel Corporation Ice Lake CHA Registers
+ |           +-0c.1  Intel Corporation Ice Lake CHA Registers
+ |           +-0c.2  Intel Corporation Ice Lake CHA Registers
+ |           +-0c.3  Intel Corporation Ice Lake CHA Registers
+ |           +-0c.4  Intel Corporation Ice Lake CHA Registers
+ |           +-0c.5  Intel Corporation Ice Lake CHA Registers
+ |           +-0c.6  Intel Corporation Ice Lake CHA Registers
+ |           +-0c.7  Intel Corporation Ice Lake CHA Registers
+ |           +-1d.0  Intel Corporation Ice Lake CHA Registers
+ |           +-1d.1  Intel Corporation Ice Lake CHA Registers
+ |           +-1e.0  Intel Corporation Ice Lake PCU Registers
+ |           +-1e.1  Intel Corporation Ice Lake PCU Registers
+ |           +-1e.2  Intel Corporation Ice Lake PCU Registers
+ |           +-1e.3  Intel Corporation Ice Lake PCU Registers
+ |           +-1e.4  Intel Corporation Ice Lake PCU Registers
+ |           +-1e.5  Intel Corporation Ice Lake PCU Registers
+ |           +-1e.6  Intel Corporation Ice Lake PCU Registers
+ |           \-1e.7  Intel Corporation Device 345f
+ +-[0000:7e]-+-00.0  Intel Corporation Ice Lake Ubox Registers
+ |           +-00.1  Intel Corporation Ice Lake Ubox Registers
+ |           +-00.2  Intel Corporation Ice Lake Ubox Registers
+ |           +-00.3  Intel Corporation Ice Lake IEH
+ |           +-00.5  Intel Corporation Ice Lake Ubox Registers
+ |           +-02.0  Intel Corporation Ice Lake UPI Misc
+ |           +-02.1  Intel Corporation Ice Lake UPI Link/Phy0
+ |           +-02.2  Intel Corporation Ice Lake UPI Phy0 Registers
+ |           +-03.0  Intel Corporation Ice Lake UPI Misc
+ |           +-03.1  Intel Corporation Ice Lake UPI Link/Phy0
+ |           +-03.2  Intel Corporation Ice Lake UPI Phy0 Registers
+ |           +-04.0  Intel Corporation Ice Lake UPI Misc
+ |           +-04.1  Intel Corporation Ice Lake UPI Link/Phy0
+ |           +-04.2  Intel Corporation Ice Lake UPI Phy0 Registers
+ |           +-04.3  Intel Corporation Device 3443
+ |           +-05.0  Intel Corporation Ice Lake UPI Mesh Stop Registers
+ |           +-05.1  Intel Corporation Ice Lake UPI PMON0 Registers
+ |           +-05.2  Intel Corporation Ice Lake UPI PMON1 Registers
+ |           +-06.0  Intel Corporation Ice Lake UPI Mesh Stop Registers
+ |           +-06.1  Intel Corporation Ice Lake UPI PMON0 Registers
+ |           +-06.2  Intel Corporation Ice Lake UPI PMON1 Registers
+ |           +-07.0  Intel Corporation Ice Lake UPI Mesh Stop Registers
+ |           +-07.1  Intel Corporation Ice Lake UPI PMON0 Registers
+ |           +-07.2  Intel Corporation Ice Lake UPI PMON1 Registers
+ |           +-0b.0  Intel Corporation Ice Lake PCU Registers
+ |           +-0b.1  Intel Corporation Ice Lake PCU Registers
+ |           +-0b.2  Intel Corporation Ice Lake PCU Registers
+ |           +-0c.0  Intel Corporation Ice Lake Integrated Memory Controller
+ |           +-0d.0  Intel Corporation Ice Lake Integrated Memory Controller
+ |           +-0e.0  Intel Corporation Ice Lake Integrated Memory Controller
+ |           +-0f.0  Intel Corporation Ice Lake Integrated Memory Controller
+ |           +-1a.0  Intel Corporation Ice Lake DDRIO Registers
+ |           +-1b.0  Intel Corporation Ice Lake DDRIO Registers
+ |           +-1c.0  Intel Corporation Ice Lake DDRIO Registers
+ |           \-1d.0  Intel Corporation Ice Lake DDRIO Registers
+ +-[0000:64]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Ice Lake IEH
+ |           \-02.0-[65]----00.0  NVIDIA Corporation GA100 [A100 PCIe 80GB]
+ +-[0000:4a]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Ice Lake IEH
+ |           \-02.0-[4b]----00.0  Mellanox Technologies MT28908 Family [ConnectX-6]
+ +-[0000:30]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Ice Lake IEH
+ |           \-02.0-[31]----00.0  Broadcom / LSI MegaRAID Tri-Mode SAS3516
+ +-[0000:16]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+ |           +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+ |           +-00.2  Intel Corporation Ice Lake RAS
+ |           +-00.4  Intel Corporation Ice Lake IEH
+ |           \-02.0-[17]----00.0  NVIDIA Corporation GA100 [A100 PCIe 80GB]
+ \-[0000:00]-+-00.0  Intel Corporation Ice Lake Memory Map/VT-d
+             +-00.1  Intel Corporation Ice Lake Mesh 2 PCIe
+             +-00.2  Intel Corporation Ice Lake RAS
+             +-00.4  Intel Corporation Ice Lake IEH
+             +-02.0  Intel Corporation Ice Lake MSM
+             +-02.1  Intel Corporation Ice Lake PMON MSM
+             +-02.4  Intel Corporation Ice Lake NorthPeak
+             +-11.0  Intel Corporation C620 Series Chipset Family MROM 0
+             +-11.5  Intel Corporation C620 Series Chipset Family SSATA Controller [AHCI mode]
+             +-14.0  Intel Corporation C620 Series Chipset Family USB 3.0 xHCI Controller
+             +-14.2  Intel Corporation C620 Series Chipset Family Thermal Subsystem
+             +-16.0  Intel Corporation C620 Series Chipset Family MEI Controller #1
+             +-16.1  Intel Corporation C620 Series Chipset Family MEI Controller #2
+             +-16.4  Intel Corporation C620 Series Chipset Family MEI Controller #3
+             +-17.0  Intel Corporation C620 Series Chipset Family SATA Controller [AHCI mode]
+             +-1c.0-[01]--
+             +-1c.4-[02-03]----00.0-[03]----00.0  Matrox Electronics Systems Ltd. Integrated Matrox G200eW3 Graphics Controller
+             +-1c.5-[04]--+-00.0  Broadcom Inc. and subsidiaries NetXtreme BCM5720 Gigabit Ethernet PCIe
+             |            \-00.1  Broadcom Inc. and subsidiaries NetXtreme BCM5720 Gigabit Ethernet PCIe
+             +-1f.0  Intel Corporation Device a1cb
+             +-1f.2  Intel Corporation C620 Series Chipset Family Power Management Controller
+             +-1f.4  Intel Corporation C620 Series Chipset Family SMBus
+             \-1f.5  Intel Corporation C620 Series Chipset Family SPI Controller
+[exit 0]

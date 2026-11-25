@@ -24,6 +24,9 @@ node della-l09g[5,6]  (AMD, 2 sockets, 48 cores, 1 TB; RHEL 9.8, kernel 5.14, OF
 della-l09g5 <── InfiniBand fabric (switch count not yet established) ──> della-l09g6
 ```
 
+* A second node type seen in job 18314076 (`della-l02g8/10`, Intel Icelake, feature `pcie`): 4x A100 80GB **PCIe**
+  (no NVLink), **two** ConnectX-6 NICs, one per socket (`4b:00.0` NUMA 0, `98:00.0` NUMA 1), so every GPU has a
+  NIC on its own socket. Host RDMA between these nodes: 11.7–11.8 GB/s (`tag_bw`), the same as the SXM pair.
 * Allocation: 2 of 4 GPUs per node; `nvidia-smi topo -m` reports **NV4** between our pair and NODE to the NIC.
 * Differences from Adroit: SXM (NVLink) instead of PCIe-only GPUs; AMD host; GPU and NIC on different NUMA nodes;
   `nvidia_peermem` present (Adroit: absent, GPUDirect via dma-buf).
@@ -113,4 +116,7 @@ remaining 25 % is the cross-socket GPU-to-NIC path or per-page descriptor overhe
    the GPU-side copy, is the bottleneck of a P/D deployment on this hardware.
 4. Fabric topology (switch hops between the two nodes) not yet recorded; the node pairs differ between jobs
    (l09g5/6, l07g6/l09g7), so the path may differ in hop count between runs.
-5. `ucx_perftest` cannot measure cuda<->cuda with its put tests; the tag tests are used instead (job 18314076).
+5. `ucx_perftest` refuses cuda<->cuda memory on the compute nodes for both the put and the tag tests ("Unsupported
+   memory types", jobs 18312279 and 18314076) although its CUDA module loads on the login node; a loopback diagnostic
+   is attached to job 18311970. GPU-memory RDMA bandwidth is therefore established with NCCL (`GDRDMA`, 10.7 GB/s)
+   and with the SGLang/Mooncake transfer itself (9.1 GB/s), not with UCX.
