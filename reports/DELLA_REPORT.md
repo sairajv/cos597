@@ -545,7 +545,39 @@ give the same prediction direction. **Limitations.** One repetition; one QP coun
 more strongly in §5.3). **Next.** QP parity for the KV engine (Mooncake's QP count per connection) as the serving-side
 remedy, and chunk interleaving in the KV sender for the intra-tenant head-of-line wait.
 
-## 6. Existing mechanisms as baselines (Phase E) — *not started*
+## 6. Existing mechanisms as baselines (Phase E) — *in progress*
+
+The mechanisms tested are the simplest ones that the earlier sections point at, applied where they can be applied without
+changing SGLang: in the NCCL harness (§3.6, §3.7) and through Mooncake 0.3.14's environment knobs (`MC_NUM_QP_PER_EP`,
+`MC_IB_SL`, `MC_USE_TENT`; found in `engine.so`, documented at kvcache-ai.github.io/Mooncake). The classic Mooncake engine
+has no fairness or priority scheduler; its TENT runtime has three priority tiers and optional deadlines, but through its own
+request API, which SGLang 0.5.23's connector does not use — only the backend switch can be tested here. Each serving run:
+Qwen3-8B, conditions `alone`, `nicqp4` (the 4-QP neighbour of §5.4, the one network neighbour that reached co-tenant-level
+violations), `nic1`, `alone2`; paired per-request differences to `alone` (`pd_fair_8b_<mech>_paired.csv`).
+
+| mechanism (victim side) | where | against a 4-QP neighbour | against a 1-QP neighbour | uncontended cost |
+|---|---|---|---|---|
+| none (reference) | NCCL harness, §3.6 / serving, §5.4 | 4.60x / 8 k prompt +332 ms, 71 % > 50 ms, 44 % > 250 ms | 1.99x / +89 ms, 14 % > 50 ms | — |
+| QP parity (victim gets as many QPs as the neighbour) | NCCL harness, §3.6–3.7 | **1.99x** (k = 4 and 8) | — | none |
+| QP parity in the KV engine (`MC_NUM_QP_PER_EP=4`, job 18355670) | serving | **+172 ms**, 50 % > 50 ms, **3.5 % > 250 ms** | **+37 ms** (was +89) | none (585 vs 590 ms for 512 tok) |
+| bounded messages (neighbour sends 4 MB) | NCCL harness, §3.6 | 3.93x | 1.77x | — |
+| IB service level of its own (`NCCL_IB_SL=1`) | NCCL harness, §3.7 | **2.11x** | 1.99x | none |
+| IB service level in the KV engine (`MC_IB_SL=1`, job 18355671) | serving | *running* | | |
+| Mooncake TENT runtime (`MC_USE_TENT=1`, default tier, job 18355672) | serving | *queued* | | |
+| chunk interleaving of the sender (RQ4b) | same-node harness, §4 | removes the small-behind-large head-of-line wait | | |
+
+### 6.1 QP parity inside the KV transfer engine (job 18355670, della-l08g4 prefill -> della-l08g6 decode, exclusive nodes)
+
+Giving Mooncake four QPs per endpoint halves the damage of the 4-QP neighbour but does not restore the one-lane-each share:
+the 8 k request's extra time falls from +332 to +172 ms (2 k: +89 -> +44; 512: +236 -> +66 at the median), first-token
+violations from 71 % to 50 % at 50 ms and from 44 % to 3.5 % at 250 ms. Equal lanes should give half the wire (+95 ms for
+1.15 GB); the KV path got 4.3 GB/s instead, so not all four QPs carry the layer-wise slices at once (the engine's two
+worker threads and per-slice QP choice decide that; the engine does not report it). Against the ordinary 1-QP neighbour
+the four-QP engine now takes *more* than its share: +37 ms instead of +89 (the KV path at ~7.5 GB/s of 12.3), i.e. the
+remedy is itself lane multiplication seen from the neighbour. Uncontended first-token times are unchanged (585 / 203 / 820
+ms). **Reading.** End-host lane parity works only as *parity*: a tenant that adds lanes to defend itself against one
+neighbour becomes the aggressor towards another, which is why per-QP arbitration cannot be fixed by end-host configuration
+alone — it needs either a per-tenant lane budget enforced for everyone or a per-tenant/per-class arbiter (§3.7).
 
 ## 7. Limitations specific to Della so far
 1. The two GPUs of our allocation share the node with two GPUs of other jobs (PCIe root, NIC, host memory): an
