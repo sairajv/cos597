@@ -46,18 +46,44 @@ _tls = threading.local()
 ROOM_META = {}
 
 
-def _log(kind, **kv):
+_buf = deque()
+_flusher = None
+
+def _flush_loop():
     global _logf
-    if not LOG_PATH: return
+    while True:
+        time.sleep(0.25)
+        _flush()
+
+def _flush():
+    global _logf
     try:
+        items = []
         with _lock:
-            if _logf is None:
-                new = not os.path.exists(LOG_PATH)
-                _logf = open(LOG_PATH, "a", buffering=1)
-                if new: _logf.write("kind,t_mono,t_wall,pid,room,data\n")
-            _logf.write(f"{kind},{time.perf_counter():.6f},{time.time():.6f},{os.getpid()},{kv.pop('room', '')},{json.dumps(kv, separators=(',', ':'))}\n")
+            while _buf: items.append(_buf.popleft())
+        if not items: return
+        if _logf is None:
+            new = not os.path.exists(LOG_PATH)
+            _logf = open(LOG_PATH, "a")
+            if new: _logf.write("kind,t_mono,t_wall,pid,room,data\n")
+        _logf.write("".join(items)); _logf.flush()
     except Exception:
         pass
+
+def _log(kind, **kv):
+    """Buffered: the event is formatted on the calling thread (microseconds) and written to GPFS by a background thread every
+    0.25 s, so the KV worker thread never waits on the file system.  Timestamps are taken before buffering."""
+    global _flusher
+    if not LOG_PATH: return
+    try:
+        line = f"{kind},{time.perf_counter():.6f},{time.time():.6f},{os.getpid()},{kv.pop('room', '')},{json.dumps(kv, separators=(',', ':'))}\n"
+        with _lock:
+            _buf.append(line)
+            if _flusher is None:
+                _flusher = threading.Thread(target=_flush_loop, name="dnf-kv-log", daemon=True); _flusher.start()
+    except Exception:
+        pass
+import atexit; atexit.register(_flush)
 
 
 class Control:
