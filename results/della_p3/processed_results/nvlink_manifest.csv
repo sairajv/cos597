@@ -1,0 +1,22 @@
+idx,block,name,label,wall_start,wall_end,elapsed_s,rc
+0,nvlink_b16,A2GB_alone_r0,[G] A=2GB alone (NVLink pair),1795669051.0768583,1795669071.2826202,20.2,0
+1,nvlink_b16,A2GB_paced_half_r0,[G] A=2GB alone paced to 1/2 of the pair rate (46.9 GB/s),1795669071.286428,1795669091.257868,20.0,0
+2,nvlink_b16,A2GB_B1cont_r0,[G] A=2GB vs one continuous 1 GB competitor process (fair share 2x),1795669091.2589123,1795669113.0568852,21.8,0
+3,nvlink_b16,A2GB_B4cont_r0,[G] A=2GB vs four continuous competitor processes (lane multiplication: 1/5),1795669113.0581474,1795669135.461677,22.4,0
+4,nvlink_b16,A2GB_B4burst5ms_r0,"[G] A=2GB vs four processes bursting 5 ms on / 5 ms off (50 %), 32 MB messages",1795669135.463054,1795669157.8416362,22.4,0
+5,nvlink_b16,A2GB_B4burst10ms_r0,"[G] A=2GB vs four processes bursting 10 ms on / 10 ms off (50 %), 64 MB messages",1795669157.8429022,1795669180.2234452,22.4,0
+6,nvlink_b16,A2GB_B4burst25ms_r0,"[G] A=2GB vs four processes bursting 25 ms on / 25 ms off (50 %), 256 MB messages",1795669180.2246935,1795669202.5025983,22.3,0
+7,nvlink_b16,A2GB_B4burst50ms_r0,"[G] A=2GB vs four processes bursting 50 ms on / 50 ms off (50 %), 512 MB messages",1795669202.5038304,1795669224.910062,22.4,0
+8,nvlink_b16,A2GB_B4burst100ms_r0,"[G] A=2GB vs four processes bursting 100 ms on / 100 ms off (50 %), 1024 MB messages",1795669224.9114442,1795669247.3814907,22.5,0
+9,nvlink_b16,A2GB_B4burst250ms_r0,"[G] A=2GB vs four processes bursting 250 ms on / 250 ms off (50 %), 1024 MB messages",1795669247.3828208,1795669270.0387228,22.7,0
+10,nvlink_b16,A2GB_B4burst1000ms_r0,"[G] A=2GB vs four processes bursting 1000 ms on / 1000 ms off (50 %), 1024 MB messages",1795669270.0399196,1795669291.7793941,21.7,0
+11,nvlink_b16,A256MB_alone_r0,[G] A=256MB alone (NVLink pair),1795669291.780597,1795669311.7942338,20.0,0
+12,nvlink_b16,A256MB_paced_half_r0,[G] A=256MB alone paced to 1/2 of the pair rate (46.9 GB/s),1795669311.7955368,1795669331.9031763,20.1,0
+13,nvlink_b16,A256MB_B1cont_r0,[G] A=256MB vs one continuous 1 GB competitor process (fair share 2x),1795669331.904585,1795669353.8902502,22.0,0
+14,nvlink_b16,A256MB_B4cont_r0,[G] A=256MB vs four continuous competitor processes (lane multiplication: 1/5),1795669353.8936775,1795669376.4949548,22.6,0
+15,nvlink_b16,A256MB_B4burst5ms_r0,"[G] A=256MB vs four processes bursting 5 ms on / 5 ms off (50 %), 32 MB messages",1795669376.4965708,1795669398.8862815,22.4,0
+16,nvlink_b16,A256MB_B4burst25ms_r0,"[G] A=256MB vs four processes bursting 25 ms on / 25 ms off (50 %), 256 MB messages",1795669398.8876407,1795669421.3343499,22.4,0
+17,nvlink_b16,A256MB_B4burst100ms_r0,"[G] A=256MB vs four processes bursting 100 ms on / 100 ms off (50 %), 1024 MB messages",1795669421.3356066,1795669443.755952,22.4,0
+18,nvlink_b16,A256MB_B4burst1000ms_r0,"[G] A=256MB vs four processes bursting 1000 ms on / 1000 ms off (50 %), 1024 MB messages",1795669443.7572498,1795669465.589216,21.8,0
+19,nvlink_b16,A2GB_B1burst100ms_r0,[G] A=2GB vs ONE process bursting 100 ms on/off (lane-equal bursts),1795669465.5906646,1795669487.5844626,22.0,0
+20,nvlink_b16,A2GB_B1burst1000ms_r0,[G] A=2GB vs ONE process bursting 1 s on/off,1795669487.5857172,1795669508.6316497,21.0,0

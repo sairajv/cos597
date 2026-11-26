@@ -1,0 +1,107 @@
+date: Wed Nov 25 10:37:05 PM EST 2026
+job: 18398453 name=dnf-p3-replicate nodes=della-l08g[1-2] gpus=0,3 gres=2 cpus=16 partition=gputest account=mpmilano qos=gpu-test
+ib lid della-l08g1: mlx5_0 lid=0xcc sm_lid=0xba rate=100 Gb/sec (2X HDR) 
+ib lid della-l08g2: mlx5_0 lid=0xce sm_lid=0xba rate=100 Gb/sec (2X HDR) 
+JobId=18398453 JobName=dnf-p3-replicate
+   UserId=sv4318(384938) GroupId=cs(30016) MCS_label=N/A
+   Priority=5258 Nice=0 Account=mpmilano QOS=gpu-test
+   JobState=RUNNING Reason=None Dependency=(null)
+   Requeue=1 Restarts=1 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:03 TimeLimit=00:55:00 TimeMin=N/A
+   SubmitTime=2026-11-25T22:34:44 EligibleTime=2026-11-25T22:36:45
+   AccrueTime=2026-11-25T22:36:48
+   StartTime=2026-11-25T22:37:02 EndTime=2026-11-25T23:32:03 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-11-25T22:37:02 Scheduler=Backfill
+   Partition=gputest AllocNode:Sid=della9:1263586
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=della-l08g[1-2]
+   BatchHost=della-l08g1
+   NumNodes=2 NumCPUs=32 NumTasks=2 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=32,mem=320G,node=2,billing=256,gres/gpu=4
+   AllocTRES=cpu=32,mem=320G,node=2,billing=256,gres/gpu=4
+   Socks/Node=* NtasksPerN:B:S:C=1:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=160G MinTmpDiskNode=0
+   Features=gpu80 DelayBoot=00:00:00
+   OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/home/sv4318/cos597/slurm/p3_serving.sbatch
+   SubmitLine=sbatch --parsable --job-name=dnf-p3-replicate --export=ALL,DNF_P2_PLAN=replicate slurm/p3_serving.sbatch
+   WorkDir=/home/sv4318/cos597
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/scratch/gpfs/MPMILANO/sv4318/dnf_runs/slurm-dnf-p3-replicate-18398453.out
+   TresPerNode=gres/gpu:2
+   TresPerTask=cpu=16
+
+
+other jobs on our nodes (NIC co-tenants):
+18383699 os8700 locus_q570_llada8b_allarms_c19of41_gpu gres/gpu:1 della-l08g2
+18395794 yj1881 rRPm6364_1 gres/gpu:1 della-l08g2
+18398300 nr2756 tiny-post gres/gpu:1 della-l08g1
+18398301 nr2756 tiny-post2 gres/gpu:1 della-l08g1
+
+CUDA_VISIBLE_DEVICES=0,1
+DNF_ANALYSIS_PYTHON=/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-analysis/bin/python
+DNF_HF_HOME=/scratch/gpfs/MPMILANO/sv4318/hf_cache
+DNF_IB_HCA=mlx5_0
+DNF_P2_PLAN=replicate
+DNF_PYTHON=/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python
+DNF_REPO=/home/sv4318/cos597
+DNF_RESULTS_DIR=/home/sv4318/cos597/results/della_p3
+DNF_SCRATCH=/scratch/gpfs/MPMILANO/sv4318
+DNF_SGLANG_PYTHON=/scratch/gpfs/MPMILANO/sv4318/venvs/sglang/bin/python
+DNF_SITE=della
+DNF_SLURM_ACCOUNT=mpmilano
+DNF_SLURM_CONSTRAINT=gpu80
+RQ10_CACHE_DIR=/scratch/gpfs/MPMILANO/sv4318/dnf_cache
+RQ10_MODEL_8B=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218
+RQ10_MODEL=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775
+SLURM_CLUSTER_NAME=della
+SLURM_CONF=/etc/slurm/slurm.conf
+SLURM_CPUS_ON_NODE=16
+SLURM_CPUS_PER_TASK=16
+SLURM_EXPORT_ENV=ALL,DNF_P2_PLAN=replicate
+SLURM_GET_USER_ENV=1
+SLURM_GPUS_ON_NODE=2
+SLURM_GTIDS=0
+SLURM_JOB_ACCOUNT=mpmilano
+SLURM_JOB_CPUS_PER_NODE=16(x2)
+SLURM_JOB_END_TIME=1795667523
+SLURM_JOB_EXCLUSIVE=NO
+SLURM_JOB_GID=30016
+SLURM_JOB_GPUS=0,3
+SLURM_JOB_ID=18398453
+SLURM_JOBID=18398453
+SLURM_JOB_NAME=dnf-p3-replicate
+SLURM_JOB_NODELIST=della-l08g[1-2]
+SLURM_JOB_NUM_NODES=2
+SLURM_JOB_OVERSUBSCRIBE=NO
+SLURM_JOB_PARTITION=gputest
+SLURM_JOB_QOS=gpu-test
+SLURM_JOB_SLUID=s8FXM8AYR3AP00
+SLURM_JOB_START_TIME=1795664222
+SLURM_JOB_UID=384938
+SLURM_JOB_USER=sv4318
+SLURM_LOCALID=0
+SLURM_MEM_PER_NODE=163840
+SLURM_NNODES=2
+SLURM_NODEID=0
+SLURM_NODELIST=della-l08g[1-2]
+SLURM_NPROCS=2
+SLURM_NTASKS=2
+SLURM_NTASKS_PER_NODE=1
+SLURM_OOM_KILL_STEP=0
+SLURM_PROCID=0
+SLURM_RESTART_COUNT=1
+SLURM_STEP_ID=-5
+SLURM_STEPID=-5
+SLURM_SUBMIT_DIR=/home/sv4318/cos597
+SLURM_SUBMIT_HOST=della9.princeton.edu
+SLURM_TASK_PID=1758125
+SLURM_TASKS_PER_NODE=1(x2)
+SLURM_TOPOLOGY_ADDR=.h13.tor-l08.della-l08g1
+SLURM_TOPOLOGY_ADDR_PATTERN=switch.switch.switch.node
+SLURM_TRES_PER_TASK=cpu=16
+
+exclusive=OverSubscribe=NO 
+chrony della-l08g1: Stratum         : 4;System time     : 0.000000009 seconds slow of NTP time;Last offset     : +0.000063267 seconds;RMS offset      : 0.000033640 seconds;
+chrony della-l08g2: Stratum         : 4;System time     : 0.000018875 seconds slow of NTP time;Last offset     : -0.000005389 seconds;RMS offset      : 0.000034564 seconds;

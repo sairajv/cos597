@@ -350,6 +350,40 @@ quality allocations (no other jobs on l09g3/l09g5 during 18399938).  **Limitatio
 the 27-token remainder is an artefact of the trace's unique prefix — real prompts end wherever they end, so the trailing-compute
 window is a property of the workload, which the model must take from the request's length, not assume.
 
+## 7. G — the same experiment on a same-node NVLink pair (job 18400888, della-l08g1 GPU 0 → GPU 1, NV4, copy engines; C = 93.8 GB/s)
+
+*(benchmarks/contention/run_p3_nvlink.py with tenants.py's new `burst` and `pace_gbps`; analysis/p3_nvlink.py → p3_nvlink_runs.csv,
+fig_p3_10_nvlink.png; one other user's single-GPU job on the node; 43 transfers per run)*
+
+**Design.** The lane multiplier on this substrate is *k processes* (k CUDA contexts share the copy path equally, Adroit/Della RQ3), so
+the competitor is four processes bursting in step (windows 5 ms – 1 s at 50 % duty, line-rate amplitude: 86–93 GB/s inside the
+windows, 40–49 GB/s average) or continuous.  Two victims: **2 GB** (22.9 ms alone, **45.1 ms** at C/2 — the same timescale as 256 MB
+on HDR100) and **256 MB** (2.9 / 5.0 ms — the same bytes as on HDR100).  References in-block (alone; paced to C/2 with 64 MB chunks,
++0.01 ms p95 repeatability).
+
+| competitor | 2 GB victim: excess p95 / max (ms) | fraction > ref + 5 ms | 256 MB victim: excess p95 / max (ms) |
+|---|---|---|---|
+| 1 process continuous (fair share) | +0.6 / +0.7 | 0 | +1.0 / +1.0 |
+| 4 processes continuous (1/5) | **+69.2 / +69.3** | 1.00 | +10.3 / +10.4 |
+| 4 proc., 5 ms windows | −10.3 / −10.2 | 0 | +0.8 / +1.1 |
+| 4 proc., 10 ms | −6.2 / −5.6 | 0 | |
+| 4 proc., 25 ms | **−2.1 / −2.1** | 0 | **+8.7 / +9.2** (plateau) |
+| 4 proc., 50 ms | **+7.2 / +9.5** | 0.09 | |
+| 4 proc., 100 ms | +40.4 / +43.3 | 0.42 | +9.8 / +10.5 |
+| 4 proc., 250 ms | +67.7 / +69.1 | 0.49 | |
+| 4 proc., 1 s | +69.1 / +69.3 | 0.47 | +10.1 / +10.3 |
+| 1 process, 100 ms / 1 s windows | +0.4 / +0.7 ; +0.5 / +0.6 | 0 | |
+
+**Result.** The HDR100 boundary reproduces on NVLink point for point once time is measured in units of the victim's fair-share
+transfer: for the 45 ms transfer, windows ≤ 25 ms cost nothing (p99 excess < 0), 50 ms costs ≤ +9.5 ms, 100 ms about 60 % of the
+plateau, ≥ 250 ms the full per-context loss (+69 = 1/5 of the pair) for the half of transfers that start inside a window; a lane-equal
+competitor costs nothing at any window.  The *equal-bytes* comparison shows why bytes are the wrong unit: the same 256 MB that
+tolerates 25 ms windows on InfiniBand is already at its plateau at 25 ms on NVLink, because here it is a 5 ms transfer — the threshold
+scales with the transfer's duration on the fabric (5 ms windows are still harmless for it).  The time-varying per-context max-min
+model predicts per-transfer completion with MAE 1.9 ms (average bandwidth: 9.6 ms, p95 error 36 ms).  **Limitations.** One run per
+point; copy-engine transfers (NCCL-kernel transports interfere far beyond the share on the same node, Della campaign §4, and were not
+re-run); host-staged InfiniBand not repeated (two host-staged flows do not contend, Della §3.5); no RoCE on Della.
+
 ## 9. Limitations (running list)
 
 1. Non-exclusive nodes so far (one other user's single-GPU job per node in every job; foreign traffic recorded per run); the exclusive

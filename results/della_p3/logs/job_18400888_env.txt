@@ -1,0 +1,96 @@
+date: Wed Nov 25 11:56:22 PM EST 2026
+job: 18400888 name=dnf-p3-nvlink nodes=della-l08g1 gpus=0,2 gres=2 cpus=16 partition=gputest account=mpmilano qos=gpu-test
+ib lid della-l08g1: mlx5_0 lid=0xcc sm_lid=0xba rate=100 Gb/sec (2X HDR) 
+JobId=18400888 JobName=dnf-p3-nvlink
+   UserId=sv4318(384938) GroupId=cs(30016) MCS_label=N/A
+   Priority=5250 Nice=0 Account=mpmilano QOS=gpu-test
+   JobState=RUNNING Reason=None Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:02 TimeLimit=00:30:00 TimeMin=N/A
+   SubmitTime=2026-11-25T23:23:14 EligibleTime=2026-11-25T23:23:14
+   AccrueTime=2026-11-25T23:23:18
+   StartTime=2026-11-25T23:56:20 EndTime=2026-11-26T00:26:21 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-11-25T23:56:20 Scheduler=Backfill
+   Partition=gputest AllocNode:Sid=della9:2364196
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=della-l08g1
+   BatchHost=della-l08g1
+   NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=16,mem=128G,node=1,billing=128,gres/gpu=2
+   AllocTRES=cpu=16,mem=128G,node=1,billing=128,gres/gpu=2
+   Socks/Node=* NtasksPerN:B:S:C=1:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0
+   Features=gpu80&sxm DelayBoot=00:00:00
+   OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/home/sv4318/cos597/slurm/p3_nvlink.sbatch
+   SubmitLine=sbatch --parsable slurm/p3_nvlink.sbatch
+   WorkDir=/home/sv4318/cos597
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/scratch/gpfs/MPMILANO/sv4318/dnf_runs/slurm-dnf-p3-nvlink-18400888.out
+   TresPerNode=gres/gpu:2
+   TresPerTask=cpu=16
+
+
+other jobs on our nodes (NIC co-tenants):
+18400476 ms3955 bgym_diverse_msa gres/gpu:a100:1 della-l08g1
+18401379_0 ae5750 t2-d16 gres/gpu:a100:1 della-l08g1
+
+CUDA_VISIBLE_DEVICES=0,1
+DNF_ANALYSIS_PYTHON=/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-analysis/bin/python
+DNF_HF_HOME=/scratch/gpfs/MPMILANO/sv4318/hf_cache
+DNF_IB_HCA=mlx5_0
+DNF_PYTHON=/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python
+DNF_REPO=/home/sv4318/cos597
+DNF_RESULTS_DIR=/home/sv4318/cos597/results/della_p3
+DNF_SCRATCH=/scratch/gpfs/MPMILANO/sv4318
+DNF_SGLANG_PYTHON=/scratch/gpfs/MPMILANO/sv4318/venvs/sglang/bin/python
+DNF_SITE=della
+DNF_SLURM_ACCOUNT=mpmilano
+DNF_SLURM_CONSTRAINT=gpu80
+RQ10_CACHE_DIR=/scratch/gpfs/MPMILANO/sv4318/dnf_cache
+RQ10_MODEL_8B=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218
+RQ10_MODEL=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775
+SLURM_CLUSTER_NAME=della
+SLURM_CONF=/etc/slurm/slurm.conf
+SLURM_CPUS_ON_NODE=16
+SLURM_CPUS_PER_TASK=16
+SLURM_GPUS_ON_NODE=2
+SLURM_GTIDS=0
+SLURM_JOB_ACCOUNT=mpmilano
+SLURM_JOB_CPUS_PER_NODE=16
+SLURM_JOB_END_TIME=1795670781
+SLURM_JOB_EXCLUSIVE=NO
+SLURM_JOB_GID=30016
+SLURM_JOB_GPUS=0,2
+SLURM_JOB_ID=18400888
+SLURM_JOBID=18400888
+SLURM_JOB_NAME=dnf-p3-nvlink
+SLURM_JOB_NODELIST=della-l08g1
+SLURM_JOB_NUM_NODES=1
+SLURM_JOB_OVERSUBSCRIBE=NO
+SLURM_JOB_PARTITION=gputest
+SLURM_JOB_QOS=gpu-test
+SLURM_JOB_SLUID=s8FXM8B1GX9R00
+SLURM_JOB_START_TIME=1795668980
+SLURM_JOB_UID=384938
+SLURM_JOB_USER=sv4318
+SLURM_LOCALID=0
+SLURM_MEM_PER_NODE=131072
+SLURM_NNODES=1
+SLURM_NODEID=0
+SLURM_NODELIST=della-l08g1
+SLURM_NPROCS=1
+SLURM_NTASKS=1
+SLURM_NTASKS_PER_NODE=1
+SLURM_OOM_KILL_STEP=0
+SLURM_PROCID=0
+SLURM_STEP_ID=-5
+SLURM_STEPID=-5
+SLURM_SUBMIT_DIR=/home/sv4318/cos597
+SLURM_SUBMIT_HOST=della9.princeton.edu
+SLURM_TASK_PID=1794071
+SLURM_TASKS_PER_NODE=1
+SLURM_TOPOLOGY_ADDR=.h13.tor-l08.della-l08g1
+SLURM_TOPOLOGY_ADDR_PATTERN=switch.switch.switch.node
+SLURM_TRES_PER_TASK=cpu=16

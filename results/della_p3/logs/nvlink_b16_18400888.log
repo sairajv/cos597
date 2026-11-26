@@ -1,0 +1,45 @@
+calibrated NVLink pair rate: 93.8 GB/s
+21 runs planned (rate 93.8 GB/s)
+[1/21] 23:57:31 A2GB_alone_r0: [G] A=2GB alone (NVLink pair)
+    {"out": "/home/sv4318/cos597/results/della_p3/raw_results/nvlink_b16/A2GB_alone_r0", "rows": {"A": 44}, "exit": [0]} (20.2s)
+[2/21] 23:57:51 A2GB_paced_half_r0: [G] A=2GB alone paced to 1/2 of the pair rate (46.9 GB/s)
+    {"out": "/home/sv4318/cos597/results/della_p3/raw_results/nvlink_b16/A2GB_paced_half_r0", "rows": {"A": 44}, "exit": [0]} (20.0s)
+[3/21] 23:58:11 A2GB_B1cont_r0: [G] A=2GB vs one continuous 1 GB competitor process (fair share 2x)
+    {"out": "/home/sv4318/cos597/results/della_p3/raw_results/nvlink_b16/A2GB_B1cont_r0", "rows": {"A": 44, "B0": 1103}, "exit": [0, 0]} (21.8s)
+[4/21] 23:58:33 A2GB_B4cont_r0: [G] A=2GB vs four continuous competitor processes (lane multiplication: 1/5)
+    e/sv4318/cos597/results/della_p3/raw_results/nvlink_b16/A2GB_B4cont_r0", "rows": {"A": 44, "B0": 276, "B1": 276, "B2": 276, "B3": 277}, "exit": [0, 0, 0, 0, 0]} (22.4s)
+[5/21] 23:58:55 A2GB_B4burst5ms_r0: [G] A=2GB vs four processes bursting 5 ms on / 5 ms off (50 %), 32 MB messages
+    /cos597/results/della_p3/raw_results/nvlink_b16/A2GB_B4burst5ms_r0", "rows": {"A": 44, "B2": 4039, "B3": 4350, "B0": 4428, "B1": 4545}, "exit": [0, 0, 0, 0, 0]} (22.4s)
+[6/21] 23:59:17 A2GB_B4burst10ms_r0: [G] A=2GB vs four processes bursting 10 ms on / 10 ms off (50 %), 64 MB messages
+    cos597/results/della_p3/raw_results/nvlink_b16/A2GB_B4burst10ms_r0", "rows": {"A": 44, "B1": 2120, "B0": 2074, "B3": 2535, "B2": 2487}, "exit": [0, 0, 0, 0, 0]} (22.4s)
+[7/21] 23:59:40 A2GB_B4burst25ms_r0: [G] A=2GB vs four processes bursting 25 ms on / 25 ms off (50 %), 256 MB messages
+    318/cos597/results/della_p3/raw_results/nvlink_b16/A2GB_B4burst25ms_r0", "rows": {"A": 44, "B0": 529, "B1": 544, "B2": 543, "B3": 535}, "exit": [0, 0, 0, 0, 0]} (22.3s)
+[8/21] 00:00:02 A2GB_B4burst50ms_r0: [G] A=2GB vs four processes bursting 50 ms on / 50 ms off (50 %), 512 MB messages
+    318/cos597/results/della_p3/raw_results/nvlink_b16/A2GB_B4burst50ms_r0", "rows": {"A": 44, "B1": 260, "B3": 259, "B0": 256, "B2": 257}, "exit": [0, 0, 0, 0, 0]} (22.4s)
+[9/21] 00:00:24 A2GB_B4burst100ms_r0: [G] A=2GB vs four processes bursting 100 ms on / 100 ms off (50 %), 1024 MB messages
+    18/cos597/results/della_p3/raw_results/nvlink_b16/A2GB_B4burst100ms_r0", "rows": {"A": 44, "B3": 129, "B2": 129, "B0": 127, "B1": 129}, "exit": [0, 0, 0, 0, 0]} (22.5s)
+[10/21] 00:00:47 A2GB_B4burst250ms_r0: [G] A=2GB vs four processes bursting 250 ms on / 250 ms off (50 %), 1024 MB messages
+    18/cos597/results/della_p3/raw_results/nvlink_b16/A2GB_B4burst250ms_r0", "rows": {"A": 44, "B2": 121, "B3": 121, "B1": 121, "B0": 120}, "exit": [0, 0, 0, 0, 0]} (22.7s)
+[11/21] 00:01:10 A2GB_B4burst1000ms_r0: [G] A=2GB vs four processes bursting 1000 ms on / 1000 ms off (50 %), 1024 MB messages
+    8/cos597/results/della_p3/raw_results/nvlink_b16/A2GB_B4burst1000ms_r0", "rows": {"A": 44, "B3": 137, "B2": 137, "B1": 137, "B0": 137}, "exit": [0, 0, 0, 0, 0]} (21.7s)
+[12/21] 00:01:31 A256MB_alone_r0: [G] A=256MB alone (NVLink pair)
+    {"out": "/home/sv4318/cos597/results/della_p3/raw_results/nvlink_b16/A256MB_alone_r0", "rows": {"A": 44}, "exit": [0]} (20.0s)
+[13/21] 00:01:51 A256MB_paced_half_r0: [G] A=256MB alone paced to 1/2 of the pair rate (46.9 GB/s)
+    {"out": "/home/sv4318/cos597/results/della_p3/raw_results/nvlink_b16/A256MB_paced_half_r0", "rows": {"A": 44}, "exit": [0]} (20.1s)
+[14/21] 00:02:11 A256MB_B1cont_r0: [G] A=256MB vs one continuous 1 GB competitor process (fair share 2x)
+    {"out": "/home/sv4318/cos597/results/della_p3/raw_results/nvlink_b16/A256MB_B1cont_r0", "rows": {"A": 44, "B0": 1181}, "exit": [0, 0]} (22.0s)
+[15/21] 00:02:33 A256MB_B4cont_r0: [G] A=256MB vs four continuous competitor processes (lane multiplication: 1/5)
+    sv4318/cos597/results/della_p3/raw_results/nvlink_b16/A256MB_B4cont_r0", "rows": {"A": 44, "B3": 296, "B0": 296, "B2": 296, "B1": 296}, "exit": [0, 0, 0, 0, 0]} (22.6s)
+[16/21] 00:02:56 A256MB_B4burst5ms_r0: [G] A=256MB vs four processes bursting 5 ms on / 5 ms off (50 %), 32 MB messages
+    os597/results/della_p3/raw_results/nvlink_b16/A256MB_B4burst5ms_r0", "rows": {"A": 44, "B1": 4287, "B0": 4275, "B2": 4587, "B3": 4791}, "exit": [0, 0, 0, 0, 0]} (22.4s)
+[17/21] 00:03:18 A256MB_B4burst25ms_r0: [G] A=256MB vs four processes bursting 25 ms on / 25 ms off (50 %), 256 MB messages
+    8/cos597/results/della_p3/raw_results/nvlink_b16/A256MB_B4burst25ms_r0", "rows": {"A": 44, "B2": 545, "B0": 545, "B3": 545, "B1": 541}, "exit": [0, 0, 0, 0, 0]} (22.4s)
+[18/21] 00:03:41 A256MB_B4burst100ms_r0: [G] A=256MB vs four processes bursting 100 ms on / 100 ms off (50 %), 1024 MB messages
+    /cos597/results/della_p3/raw_results/nvlink_b16/A256MB_B4burst100ms_r0", "rows": {"A": 44, "B1": 138, "B0": 138, "B2": 137, "B3": 137}, "exit": [0, 0, 0, 0, 0]} (22.4s)
+[19/21] 00:04:03 A256MB_B4burst1000ms_r0: [G] A=256MB vs four processes bursting 1000 ms on / 1000 ms off (50 %), 1024 MB messages
+    cos597/results/della_p3/raw_results/nvlink_b16/A256MB_B4burst1000ms_r0", "rows": {"A": 44, "B1": 147, "B3": 147, "B0": 147, "B2": 147}, "exit": [0, 0, 0, 0, 0]} (21.8s)
+[20/21] 00:04:25 A2GB_B1burst100ms_r0: [G] A=2GB vs ONE process bursting 100 ms on/off (lane-equal bursts)
+    {"out": "/home/sv4318/cos597/results/della_p3/raw_results/nvlink_b16/A2GB_B1burst100ms_r0", "rows": {"A": 44, "B0": 517}, "exit": [0, 0]} (22.0s)
+[21/21] 00:04:47 A2GB_B1burst1000ms_r0: [G] A=2GB vs ONE process bursting 1 s on/off
+    {"out": "/home/sv4318/cos597/results/della_p3/raw_results/nvlink_b16/A2GB_B1burst1000ms_r0", "rows": {"A": 44, "B0": 567}, "exit": [0, 0]} (21.0s)
+NVLINK SWEEP DONE 00:05:08
