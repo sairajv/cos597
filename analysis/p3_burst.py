@@ -29,6 +29,7 @@ import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 plt.rcParams.update({"font.size": 9, "axes.titlesize": 10, "legend.fontsize": 7.5, "figure.dpi": 150})
 BLOCKS = os.environ.get("DNF_P3_XBLOCKS", "xnode_b14v,xnode_b14,xnode_b14x").split(",")
 TAG = os.environ.get("DNF_P3_TAG", "p3_b14")
+W = float(os.environ.get("DNF_P3_W", "1.3"))   # tenant lane weight in the per-QP max-min law (fitted in p3_models.py on the serving calibration set)
 
 def wire_rate():
     cal = sorted(glob.glob(f"{RAW}/xnode_calib/calib_1GB_cont_gdr_job*_A.csv"))
@@ -133,7 +134,7 @@ for block in BLOCKS:
                     bb = bursts[bursts["n_msgs"] > 0]
                     on_iv = list(zip(bb["t_first_issue"].values, bb["t_last_done"].values))
                     # integrate service: rate C/(1+k) during on, C during off, until bytes are served (starting at t_issue)
-                    rem = float(r_["bytes"]); t = t0_; on_rate = C / (1 + kq); j = 0
+                    rem = float(r_["bytes"]); t = t0_; on_rate = C * W / (W + kq); j = 0
                     on_iv = [iv for iv in on_iv if iv[1] > t0_]
                     guard = 0
                     while rem > 0 and guard < 10000:
@@ -149,11 +150,11 @@ for block in BLOCKS:
                         ov += max(0.0, min(t1_, c_) - max(t0_, a_))
                     ov /= max(1e-9, t1_ - t0_)
                 elif B is not None and B["pattern"] == "continuous" and C:
-                    rate = C / (1 + kq) if not B.get("pace_gbps") else max(C - B["pace_gbps"] * 1e9, C / (1 + kq))
+                    rate = C * W / (W + kq) if not B.get("pace_gbps") else max(C - B["pace_gbps"] * 1e9, C * W / (W + kq))
                     pred_tv = r_["bytes"] / rate * 1e3; ov = 1.0
                 elif C:
                     pred_tv = r_["bytes"] / C * 1e3
-                pred_avg = r_["bytes"] / max(C / 2.0, C - (row.get("b_avg_gbps", 0.0) or 0.0) * 1e9) * 1e3 if C else np.nan   # Model A: average bandwidth
+                pred_avg = r_["bytes"] / max(C * W / (W + kq) if kq else C, C - (row.get("b_avg_gbps", 0.0) or 0.0) * 1e9) * 1e3 if C else np.nan   # Model A: average bandwidth under the same max-min law
                 xfers.append(dict(block=block, run=run, i=int(r_["i"]), t_issue=t0_, bytes=int(r_["bytes"]), fct_ms=r_["host_ms"], excess_ms=r_["host_ms"] - ref.get("paced", np.nan), deficit_ms=(r_["host_ms"] / 1e3 - r_["bytes"] / r_ent) * 1e3,
                                   overlap_frac=ov, pred_tv_ms=pred_tv, pred_avg_ms=pred_avg, b_on_sched_ms=row.get("b_on_sched_ms", np.nan), b_qps=kq, victim_MB=row["victim_MB"]))
         rows.append(row)

@@ -54,12 +54,12 @@ def parse_kvlog(cond, D):
         room = str(r["room"]); d = r["d"]; e = rooms.setdefault(room, dict(enq=[], xfers=[], cur=None, meta={}))
         if r["kind"] == "enq": e["enq"].append(r["t_mono"])
         elif r["kind"] == "meta": e["meta"] = d
-        elif r["kind"] == "xfer": e["xfers"].append(dict(t0=d.get("t_submit"), t1=d.get("t_done"), bytes=d.get("bytes", 0), nsub=1, busy=d.get("ms", 0) / 1e3, policy="default", rate_set=0.0))
-        elif r["kind"] == "start": e["cur"] = dict(t0=r["t_mono"], t1=None, bytes=0, nsub=0, busy=0.0, policy=d.get("policy", ""), rate_set=d.get("rate_gbps", 0.0), wait_ms=d.get("wait_ms", np.nan))
+        elif r["kind"] == "xfer": e["xfers"].append(dict(t0=d.get("t_submit"), t1=d.get("t_done"), bytes=d.get("bytes", 0), nsub=1, busy=d.get("ms", 0) / 1e3, policy="default", rate_set=0.0, t0_wall=r["t_wall"] - d.get("ms", 0) / 1e3, t1_wall=r["t_wall"]))
+        elif r["kind"] == "start": e["cur"] = dict(t0=r["t_mono"], t1=None, bytes=0, nsub=0, busy=0.0, policy=d.get("policy", ""), rate_set=d.get("rate_gbps", 0.0), wait_ms=d.get("wait_ms", np.nan), t0_wall=r["t_wall"], t1_wall=None)
         elif r["kind"] == "sub" and e["cur"] is not None:
             e["cur"]["bytes"] += d.get("bytes", 0); e["cur"]["nsub"] += 1; e["cur"]["busy"] += max(0.0, (d.get("t_done") or 0) - (d.get("t_submit") or 0))
         elif r["kind"] == "end" and e["cur"] is not None:
-            e["cur"]["t1"] = r["t_mono"]; e["cur"]["bytes"] = d.get("total", e["cur"]["bytes"]); e["xfers"].append(e["cur"]); e["cur"] = None
+            e["cur"]["t1"] = r["t_mono"]; e["cur"]["t1_wall"] = r["t_wall"]; e["cur"]["bytes"] = d.get("total", e["cur"]["bytes"]); e["xfers"].append(e["cur"]); e["cur"] = None
     out = []
     for room, e in rooms.items():
         xs = [x for x in e["xfers"] if x["t1"] is not None]
@@ -76,7 +76,10 @@ def parse_kvlog(cond, D):
                         # queueing; the analyses use kv_wait_est_ms = kv_stage - kv_total (exposed KV stage minus on-wire time) instead.
                         kv_enq_to_start_ms=max((x["t0"] - x["t_enq"]) * 1e3 for x in main if not np.isnan(x["t_enq"])) if any(not np.isnan(x["t_enq"]) for x in main) else np.nan,
                         kv_big_bytes=big["bytes"], kv_big_ms=(big["t1"] - big["t0"]) * 1e3, kv_big_rate_gbps=big["bytes"] / (big["t1"] - big["t0"]) / 1e9 if big["t1"] > big["t0"] else np.nan,
-                        kv_t_start=main[0]["t0"], kv_t_end=main[-1]["t1"], kv_policy=big.get("policy", ""), kv_rate_set=big.get("rate_set", 0.0), kv_early_bytes=sum(x["bytes"] for x in xs if x not in main)))
+                        kv_t_start=main[0]["t0"], kv_t_end=main[-1]["t1"], kv_policy=big.get("policy", ""), kv_rate_set=big.get("rate_set", 0.0), kv_early_bytes=sum(x["bytes"] for x in xs if x not in main),
+                        # Phase III: wall-clock start/end of the first/last main transfer and the per-main-transfer list (wall times, bytes) for the dependency models
+                        kv_t_start_wall=main[0].get("t0_wall", np.nan), kv_t_end_wall=main[-1].get("t1_wall", np.nan),
+                        kv_main_json=json.dumps([dict(t0=round(x.get("t0_wall") or 0, 6), t1=round(x.get("t1_wall") or 0, 6), b=int(x["bytes"])) for x in main])))
     return pd.DataFrame(out).set_index("room") if out else None
 
 def load_condition(cond, D, WIRE=None):

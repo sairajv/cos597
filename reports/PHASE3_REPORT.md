@@ -1,0 +1,125 @@
+# Phase III report — predictive end-to-end performance isolation (Della, 2026-11-25 22:30 →)
+
+**Question.** Can token-latency isolation in P/D-disaggregated serving be predicted and enforced from existing resource-level
+guarantees (average bandwidth; bandwidth plus bounded service lag), or does the inference execution structure have to enter the
+translation from communication guarantees to token guarantees?  Contract: FairInference's `T^MT_k <= T^ISO_k + delta` with the
+measured isolated fair-share execution of Phase II as `T^ISO`.
+
+**Status.** In progress.  Plan and hypotheses: [PHASE3_PLAN.md](PHASE3_PLAN.md); job status: [../EXPERIMENT_STATUS.md](../EXPERIMENT_STATUS.md) §E;
+raw data `results/della_p3/`; code `benchmarks/xnode/xnode_tenants.py` (burst protocol), `run_xnode_sweep.py` (b14*),
+`slurm/p3_*.sbatch`, `analysis/p3_burst.py`, `analysis/p3_models.py`.  Frozen campaigns untouched.  Conventions as before:
+hypothesis · configuration · baseline · measured · evidence · alternatives · limitations; "measured" and "proposed explanation" kept apart.
+
+---
+
+## 1. B1 — the burst generator, repaired and validated (job 18398452, della-l08g4 → della-l09g1, non-exclusive)
+
+**Defect (Phase II).** Sender and receiver of the synthetic neighbour chose on/off windows from their own clocks and the receiver
+stopped at a wall-clock deadline; at 20 ms windows the two sides diverged and the flow deadlocked; 1 GB messages were not interrupted
+by a window boundary, so "50 ms bursts" were 88–97 % busy (PHASE2_REPORT §5, ANOMALIES).
+
+**Repair.** Sender-driven windows; the sender never starts a message whose running time estimate ends after the window; it publishes
+the total message count through the rendezvous TCP store and sends terminal messages; the receiver posts receives until that count,
+with no clock agreement.  One message outstanding by default (`depth` adds bounded pipelining, below); message size ≈ 1/8 of a
+window's bytes (4–64 MB).  Every message and every realized window is recorded (`*_B.csv`, `*_B_bursts.csv`, `realized` in the meta);
+`burst_gbps` paces inside a window so amplitude and duration can be varied independently.
+
+**Measured (block b14v, neighbour alone, 4 QPs; and every b14/b14x neighbour row).**
+
+| scheduled window (on = off) | realized on, mean / max (ms) | realized off, mean / min (ms) | busy fraction | in-burst rate (GB/s) | average (GB/s) | NIC 5 ms samples > C/2: inside on / inside off windows |
+|---|---|---|---|---|---|---|
+| 5 ms, 4 MB messages | 4.5 / 5.7 | 5.5 / 4.3 | 0.45 | **5.6** | 2.5 | (5 ms sampler cannot resolve) |
+| 10 ms, 8 MB | 9.6 / 10.8 | 10.4 / 9.2 | 0.48 | **7.6** | 3.7 | 0.47 / 0.00 |
+| 25 ms, 32 MB | 23.7 / 26.2 | 26.3 / 23.8 | 0.47 | 10.7 | 5.1 | 0.96 / 0.00 |
+| 100 ms, 64 MB | 95.7 / 99.4 | 103.7 / 100.6 | 0.49 | 10.8 | 5.2 | 0.88 / 0.00 |
+| 250 … 1000 ms, 64 MB (with victim) | 238–975 / 243–990 | 259–1015 / 257–1011 | 0.49–0.53 | 10.7–11.0 | 5.2–5.8 | 0.93–0.97 / 0.07–0.09 |
+
+Windows are realized to within 5 % of the schedule at every duration, duty cycles within 0.05 of 0.5, no deadlock down to 5 ms, and
+the NIC counters show the link above C/2 only inside the scheduled windows.  **One limitation found:** with one outstanding message
+the per-message NCCL launch/synchronisation cost caps the in-burst rate of small messages (4 MB: 5.6 GB/s; 8 MB: 7.6; 32 MB and
+above: 10.7, i.e. line rate for 4 QPs).  The 5 and 10 ms points of b14 are therefore short *and* low-amplitude (average load 2.5–3.7
+GB/s instead of ~6); block b14d repeats them with `depth = 4` (four messages outstanding, CUDA-event completion) — job 18399786.
+Realized loads are reported with every burst condition and no condition is called "equal average" unless its average is.
+
+## 2. B2 — burst-duration isolation boundary in the harness (blocks b14, b14x, job 18398452; C = 12.24 GB/s GPUDirect, `NET/IB/0/GDRDMA`)
+
+*(analysis/p3_burst.py; tables processed_results/p3_b14_runs.csv, p3_b14_transfers.csv; figures fig_p3_b14_boundary.png, fig_p3_b14_validation.png)*
+
+**Setting.** Victim A: 256 MB (default), 64 MB or 1 GB GPUDirect transfers at random arrivals (period 0.25 s ± 0.15, 43 clean arrivals;
+1 GB: period 0.5 ± 0.2, 29), GPU 0 → GPU 0; neighbour B on GPU 1 of both nodes, same HCA, on/off windows at 50 % duty and line-rate
+amplitude unless stated.  References in-block: alone 26.9 ms (256 MB), paced to C/2 **43.4 ms** (p99 44.1); 64 MB 10.7 ms; 1 GB 175.1 ms.
+Excess = completion − paced-C/2 median.  Controls: 4-QP continuous (100 %): **+57 ms** (1/5 of the wire); 4-QP smooth paced to C/2: +0.4
+(p99 +1.3).
+
+| neighbour window (ms on = off) | avg GB/s | 256 MB victim: excess median / p95 / p99 / max (ms) | transfers > ref + 10 / 25 / 50 ms | max deficit vs C/2 (ms) |
+|---|---|---|---|---|
+| 5 (4 MB msgs, 6.3 GB/s in-burst) | 2.7 | −13.7 / −13.0 / −12.0 / **−11.5** | 0 / 0 / 0 | −12 |
+| 10 (8 MB, 7.8 GB/s) | 3.6 | −11.8 / −9.0 / −6.8 / −6.0 | 0 / 0 / 0 | −6 |
+| 25 (32 MB, 10.4 GB/s) | 4.6 | −10.7 / −3.6 / −3.2 / **−3.1** | 0 / 0 / 0 | −3.5 |
+| 50 | 4.9 | −5.2 / **+13.0** / +16.6 / +19.0 | 0.21 / 0 / 0 | +18.5 |
+| 100 | 5.0 | −3.2 / **+42.4** / +44.4 / +44.6 | 0.42 / 0.33 / 0 | +44 |
+| 250 | 5.2 | −15.8 / +43.1 / +43.7 / +44.0 | 0.49 / 0.49 / 0 | +44 |
+| 500 | 5.5 | −15.5 / +43.6 / +43.9 / +43.9 | 0.51 / 0.51 / 0 | +44 |
+| 1000 | 5.8 | −14.8 / +43.2 / +43.8 / +43.8 | 0.49 / 0.49 / 0 | +43 |
+| continuous 4 QPs (control) | 11.4 | +57.3 / +58.6 / +60.0 / +60.1 | 1 / 1 / 1 | +60 |
+| smooth C/2, 4 QPs (control) | 6.1 | +0.4 / +1.1 / +1.3 / +1.4 | 0 / 0 / 0 | +0.9 |
+
+**Result (256 MB, 4 QPs).** Windows up to 25 ms — shorter than ~60 % of the victim's fair-share transfer time (43 ms) — leave *every*
+transfer at or below its measured fair-share time (p99 excess ≤ −3 ms): the per-QP share averages out within one transfer, and the
+victim borrows the idle half.  At 50 ms the worst transfers pay +19 ms (those that spend their whole 43 ms inside a window); at 100 ms
+the damage reaches its plateau value for a third of the transfers; from 250 ms on, exactly the fraction of transfers that start
+inside a window (≈ the 50 % duty) pays the full plateau, **+44 ms** = the transfer at 2.9 GB/s (the in-burst per-QP share, slightly
+above the 1/5 of a saturating neighbour because the bursting neighbour runs at 10.7 rather than 11.4 GB/s), and the median is
+*better* than the fair share (−15 ms) because the other half of the transfers see an idle link.  The violation fraction at any
+δ ≤ 40 ms is therefore a step from 0 to ~0.5 between 25 and 250 ms, and 0 for δ ≥ 50 ms at every duration — the plateau is bounded
+by the per-transfer loss, not by the burst length.
+
+**QP count, transfer size, amplitude (b14x).**
+
+| victim | neighbour | window 25 ms | 100 ms | 250 ms | 1000 ms |
+|---|---|---|---|---|---|
+| 256 MB | **1 QP** | p95 −8.6, max −5.6 | +2.7, max +4.1 | −0.7, max +0.1 | −0.7, max −0.6 |
+| 256 MB | **8 QPs** | p95 −1.1, max +0.8 | **+59**, max +66 | **+84** (plateau = 1/9 of the wire: 127 ms) | +84 |
+| **64 MB** (10.7 ms) | 4 QPs | p95 **+7.0**, max +8.2 | +12.9, max +37 | +11.5, max +12.7 (plateau +12 = 23 ms) | +12.4 |
+| **1 GB** (175 ms) | 4 QPs | p95 **−30**, max −27.5 | **−9.8**, max −7.9 | **+90**, max +90 (half the transfer inside a window) | **+182** (plateau: 357 ms, 1/5) |
+| 256 MB | 4 QPs, 250 on / 125 off at 0.75 C (50 % avg) | | | p95 +49, max +76 | |
+| 256 MB | 4 QPs, 250 on / 750 off at line rate (25 % avg) | | | p95 +45, max +115 | |
+| 256 MB | 4 QPs, 100 on / 50 off at 0.75 C (50 % avg) | | +43 (same plateau) | | |
+
+*Reading.* (i) A lane-equal neighbour is harmless at every duration (Phase II, now down to 25 ms windows).  (ii) The window length
+that starts to hurt scales with the victim's transfer time: 64 MB (11 ms at C/2) pays from 25 ms windows, 256 MB (43 ms) from 50 ms,
+1 GB (175 ms) only from 250 ms — and a 1 GB transfer is *helped* by 25–100 ms bursts (−30 … −8 ms p95: the idle half is worth more than
+the busy half costs).  (iii) The plateau is the per-QP share for the part of the transfer inside a window: 1/(w + k) of the wire, so
+8 QPs cost +84 where 4 cost +44.  (iv) Lowering the amplitude to 0.75 C at the same average does not help (p95 +49 vs +43): the victim
+is below its entitlement for as long as the window lasts whatever the neighbour's exact rate, and shorter off-windows leave fewer
+transfers an idle link; lowering the duty to 25 % at full amplitude leaves the plateau and lowers the fraction that pays (0.2 vs 0.5).
+Burst *duration relative to the victim's transfer* is the variable, not the average load and not the amplitude.
+
+**Trace-driven model check (per victim transfer, 1 420 transfers, 24 conditions).** Time-varying per-QP max-min — tenant at
+C·w/(w+k) while the neighbour's realized window is on, C while off, integrated over the transfer from its actual start (w = 1.3
+from the serving calibration) — predicts completion with MAE **6.7 ms**, median error +1.4, p95 +21.5 (worst: 8-QP long bursts, where
+the victim gets somewhat more than its lane share).  Average bandwidth (Model A: rate = max(C − avg, lane share)) has MAE 19.4 ms and
+p95 error 86 ms: it predicts zero excess for every 50 % neighbour and misses the whole plateau.  (`p3_b14_summary.md`.)
+
+**Evidence.** 40 runs, 43 (29) clean arrivals each; per-message and per-burst neighbour records; 5 ms NIC samples on both nodes;
+`NET/IB/0/GDRDMA` in every run; references in the same job.  **Alternatives.** The plateau's 2.9 GB/s (vs 2.5 saturating) could be
+the victim's lane weight or the bursting neighbour's lower in-burst rate; both are in the model through w and the realized amplitude.
+**Limitations.** One run per point (43 transfers); non-exclusive nodes (one other user's job per node, recorded); 5 and 10 ms points
+at reduced amplitude (b14d repeats them at line rate); three generator windows over-ran once each (64 MB victim runs at 25/100 ms,
+amplitude run at 250 ms: max realized window 35 / 144 / 407 ms, means on schedule; the pacing re-check has been fixed for later runs).
+**Next.** The same durations in real serving (plan `burst`, §3) and the serving-level boundary per δ.
+
+## 3. B3 — burst duration in real serving (plan `burst`, job 18398455, della-l09g3 → della-l09g4, non-exclusive; C = 11.32 GB/s)
+
+*(pending: the job is finishing; analysis/p2_fairness.py with DNF_P2_DIR=.../p3_burst DNF_P2_BASE=B_half)*
+
+## 4. A — controlled replication (plan `replicate`, job 18398453, della-l08g1 → della-l08g2, non-exclusive; exclusive twin 18398454 pending)
+
+*(pending)*
+
+## 9. Limitations (running list)
+
+1. Non-exclusive nodes so far (one other user's single-GPU job per node in every job; foreign traffic recorded per run); the exclusive
+   replication job is queued and will be kept pending while the queue allows.
+2. One repetition per harness point; serving conditions one run each with an in-job baseline and its repeat.
+3. The 5 / 10 ms harness points of b14 have reduced in-burst amplitude (one outstanding message); b14d repeats them with depth 4.

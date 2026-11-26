@@ -169,7 +169,7 @@ def run_flow(tenant, fidx, cfg, is_sender, master, port, t0, stop_at, out_path, 
                         if max(now, last_done_est) + est > we: break   # this message would end after the window
                         if amp > 0 and tb0 is not None:
                             tgt = tb0 + sent_b / amp                   # amplitude pacing within the window, anchored at the first message
-                            if tgt > we: break
+                            if tgt + est > we: break                   # (2026-11-25 23:40: re-check after the pacing wait; b14x amp75 over-ran one window by 150 ms)
                             sleep_until_wall(tgt)
                         if len(pend) >= depth:
                             tw_, td_, nb_ = drain_one(); rows.append(row(k, None, tw_, 0.0, td_ - tw_, burst=b)); k += 1; busy_iv.append((tw_, td_)); tb1 = td_
