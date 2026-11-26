@@ -136,7 +136,7 @@ for cond, df in frames.items():
         big = df[df["bucket"] == 8192]; small = df[df["bucket"] == 512]
         row.update(kv_rate_8k_med=big["kv_rate_gbps"].median(), kv_rate_8k_p10=big["kv_rate_gbps"].quantile(.1), kv_rate_8k_p90=big["kv_rate_gbps"].quantile(.9), kv_rate_512_med=small["kv_rate_gbps"].median(), kv_total_512_med=small["kv_total_ms"].median(), kv_total_8k_med=big["kv_total_ms"].median(), kv_busy_frac_8k=big["kv_busy_frac"].median() if "kv_busy_frac" in big else np.nan, kv_sub_rate_8k=big["kv_sub_rate_gbps"].median() if "kv_sub_rate_gbps" in big else np.nan)
     # NIC counters of the prefill node: 100 ms windows while the tenant's KV transfers were active (xmit bytes include the neighbour, so only for neighbour-free conditions)
-    ns = sorted(glob.glob(f"{D}/nicsample_{cond}_*.csv"))
+    ns = [f for f in sorted(glob.glob(f"{D}/nicsample_{cond}_*.csv")) if os.path.getsize(f) > 100]   # empty files: sampler killed before flushing (fixed 19:35)
     if ns and "p_prefill_finished_time" in df:
         s = pd.read_csv(ns[0]); s = s[s["dev"].str.startswith(WIRE.get("hca", "mlx5_0"))] if "dev" in s else s
         s = s.sort_values("t_wall"); s["dx"] = s["xmit_bytes"].diff(); s["dt"] = s["t_wall"].diff(); s = s[s["dt"] > 0]

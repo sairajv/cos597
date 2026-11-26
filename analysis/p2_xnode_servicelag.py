@@ -66,7 +66,7 @@ for block in BLOCKS:
         ours = dcl["bytes"].sum() + (b["bytes"].sum() if os.path.exists(bf) and len(b) else 0.0)
         for role, col in (("A", "xmit_bytes"), ("B", "rcv_bytes")):
             nf2 = f"{d}/{run}_nic.{role}.csv"
-            if os.path.exists(nf2):
+            if os.path.exists(nf2) and os.path.getsize(nf2) > 100:
                 s2 = pd.read_csv(nf2); s2 = s2[s2["dev"].str.startswith("mlx5_0")].sort_values("t")
                 w0, w1 = dcl["t_issue"].min(), dcl["t_done"].max(); s2 = s2[(s2["t"] >= w0) & (s2["t"] <= w1)]
                 if len(s2) > 2:
@@ -77,7 +77,7 @@ for block in BLOCKS:
                         bb = b[(b["t_issue"] >= w0) & (b["t_done"] <= w1)]["bytes"].sum(); ob += bb
                     row[f"foreign_{'xmit' if role == 'A' else 'rcv'}_gbps"] = max(0.0, tot - ob) / dtw / 1e9
         nf = f"{d}/{run}_nic.A.csv"
-        if os.path.exists(nf):
+        if os.path.exists(nf) and os.path.getsize(nf) > 100:
             s = pd.read_csv(nf); s = s[s["dev"].str.startswith("mlx5_0")].sort_values("t"); s["dx"] = s["xmit_bytes"].diff(); s["dt"] = s["t"].diff(); s = s[s["dt"] > 0]
             w = s.set_index(pd.to_timedelta(s["t"], unit="s"))["dx"].resample("20ms").sum() / 0.02 / 1e9
             w = w[(w.index.total_seconds() > A.get("warm_s", 1.0)) & (w.index.total_seconds() < A["warm_s"] + A["n"] * A["period_s"])]
