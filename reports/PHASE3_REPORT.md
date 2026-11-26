@@ -380,7 +380,7 @@ plateau, ≥ 250 ms the full per-context loss (+69 = 1/5 of the pair) for the ha
 competitor costs nothing at any window.  The *equal-bytes* comparison shows why bytes are the wrong unit: the same 256 MB that
 tolerates 25 ms windows on InfiniBand is already at its plateau at 25 ms on NVLink, because here it is a 5 ms transfer — the threshold
 scales with the transfer's duration on the fabric (5 ms windows are still harmless for it).  The time-varying per-context max-min
-model predicts per-transfer completion with MAE 1.9 ms (average bandwidth: 9.6 ms, p95 error 36 ms).  **Limitations.** One run per
+model predicts per-transfer completion with MAE 1.1 ms over the 17 competitor runs (average bandwidth: 10.7 ms, p95 error up to +75 ms on the 250 ms and 1 s windows).  **Limitations.** One run per
 point; copy-engine transfers (NCCL-kernel transports interfere far beyond the share on the same node, Della campaign §4, and were not
 re-run); host-staged InfiniBand not repeated (two host-staged flows do not contend, Della §3.5); no RoCE on Della.
 
