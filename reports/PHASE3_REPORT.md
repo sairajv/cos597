@@ -646,13 +646,34 @@ paced 1/3 65.0 ms, paced 1/4 86.6 ms.
   both predictions (0.25 / 0.28): three paced flows at 3.06 GB/s each leave C/4 of the wire, and the 32 MB pacing chunks leave gaps that an
   intermittent victim fills.  The mechanism meets the entitlement here, but so would any pacing that leaves ≥ C/4 free; the
   interesting failure (B2 → C/2 alone) is in the three-node block b17 (two repetitions, below).
-**Follow-up queued (b18b, job 18410724, four nodes, two repetitions):** three discriminators between "per source node" and "per
-destination GPU" at the receiver — B2 moved onto GPU 1 with B1 (per-destination: B1 + B2 share one half, B3 alone one half; per-source:
-1/3 each), B1 and B3 both into GPU 1 without B2 (per-destination: A 1/2; per-source: 1/3), B1 into A's own GPU 0 (per-destination: A 1/4;
-per-source: 1/2), plus a repeat of the three-source run.  Whichever reading wins, the predictor in `p3_bottleneck.py` (`predict_graph`,
-a fixed-point bottleneck-structure iteration over every node's egress and ingress, which reproduces both closed forms of §11 on every
-b15 run) only needs the grouping key at the ingress changed; the composition statement — per-resource shares multiply along the path,
-the receiver does not know the sender's lanes — is unchanged.
+**Follow-up (b18b, job 18410724, four nodes, two repetitions, same nodes; `p3_b18b_summary.md`).**  The three discriminators between
+"per source node" and "per destination GPU" at the receiver, with the per-source NIC transmit counters (5 ms samples) split into A's
+transfer intervals and the gaps between them:
+* B1 (N1) and B3 (N3) both into GPU 1, no B2: **A 0.50**, B1 and B3 0.25 each while A transfers (0.47 each between transfers).
+  Per-source predicts 1/3 for all three; per-destination-GPU predicts exactly this.
+* B2 moved onto GPU 1 with B1, B3 alone on GPU 2: the mirror image of A_3in — B3 (now alone on its GPU) 0.50 between A's transfers and
+  0.41 during them, B1 and B2 0.25 / 0.19 and 0.27 / 0.14; A 0.27.  Swapping which source shares a GPU swaps the shares: the
+  destination GPU, not the leaf switch or the node, is the key.
+* B1 into A's own GPU 0: A 0.48, B1 0.47 (both readings predict 1/2; not discriminating).
+* A_3in repeated: identical to b18 (A 0.27–0.28; B1 0.41, N0 0.41, N3 0.19 during A's transfers; 0.50 / 0.27 / 0.25 between them).
+**Reading.**  Neither key alone fits all blocks: per source node fits b15 / b17 (flows into distinct GPUs; two flows from N0 share one
+half, 0.254 measured) and fails the same-GPU runs (predicts 1/3 where 1/2 is measured); per destination GPU fits those and fails
+b17 (predicts 1/3 for A and B1 where 1/4 and 1/2 are measured).  A rule with both keys acting at once is not well defined (the two
+hierarchies conflict) and its natural fixed points do not fit.  What fits every run is **mechanical, and specific to the harness:** the
+receiver arbitrates **per source node**, and two *receiver processes* on one GPU are **time-sliced** by the GPU (compute mode Default;
+harness block b10 of Phase I showed two processes on one GPU each capped at ~C/2), so at any instant only one flow per shared GPU is
+receiving.  Averaging the per-source allocation over which process is active (`predict_timeslice` in `p3_bottleneck.py`): A_3in
+during A's transfers A 0.29–0.31 (w = 1 / 1.3), B1 0.42, B2 0.11–0.13, B3 0.17 vs measured 0.27, 0.41, 0.14, 0.19; between A's
+transfers B1 0.50, B2 0.25, B3 0.25 exactly; B1 + B3 into GPU 1: A 0.50, Bs 0.25; b17 unchanged (no shared GPU).  MAE over the
+contended b18b runs 0.023 (max 0.036) against 0.086 for per-source alone.  The one miss is path-share pacing with three paced
+neighbours (predicted 0.50, measured 0.37): a paced flow that is descheduled half the time must send at twice its pace while active,
+which the predictor's demand model does not represent.
+**Consequence.**  The b18 "per destination GPU" effect is a property of the *receiving software* (two NCCL receiver processes
+time-sliced on one GPU), not of the network: in the serving path one decode process per GPU receives from every prefill node, so
+the serving receiver is the per-source case.  It is nevertheless the right kind of lesson for the composition statement: every
+resource on the path arbitrates by its own key (per queue pair at the sending HCA, per source node at the receiving HCA, per
+process on a shared receiving GPU), none of them by tenant, and the end-to-end share is their composition.  The general predictor
+takes the keys as inputs; it does not discover them — that needed the b18b discriminators.
 
 ### 12.3 The token-bucket allowance in the harness (block b20, job 18409617, della-l08g6 → della-l09g5, C = 12.24 GB/s; block b20b, job 18410215, pending)
 
