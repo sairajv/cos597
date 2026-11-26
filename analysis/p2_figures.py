@@ -84,13 +84,16 @@ if V is not None or SL is not None:
             axes[1].set_xticks(x); axes[1].set_xticklabels([r.replace("A256MB_", "").replace("_r0", "") for r in g["run"]], rotation=25, ha="right"); axes[1].set_ylabel("victim 256 MB completion (ms)"); axes[1].legend(); axes[1].set_title("Harness: victim transfers under the same patterns")
     fig.tight_layout(); fig.savefig(f"{PLOTS}/fig_p2_4_bursts.png"); plt.close(fig); done.append(4)
 # ---- fig 5: short requests during long requests (sequence runs)
-R = rd("p2_sched_requests.csv")
-if R is None: R = rd("p2_sched_seq_requests.csv")
-if R is not None and (R["cond"].str.startswith("S_")).any():
-    S = R[R["cond"].str.startswith("S_")].copy(); S["scenario"] = S["tenant"]
-    piv = S.pivot_table(index="scenario", columns="cond", values="ttft_ms")
-    piv = piv.loc[[i for i in piv.index if "S" in i[2:]]]   # short / medium requests only
-    fig, ax = plt.subplots(figsize=(10, 4)); piv.plot(kind="bar", ax=ax); ax.set_ylabel("first-token time (ms)"); ax.set_title("Short requests arriving during a long request: transfer-order policies (uncontended)"); ax.legend(ncol=4)
+SQ = rd("p2_sched_sequences.csv"); SQ2 = rd("p2_chunk_sequences.csv")
+if SQ is not None:
+    if SQ2 is not None: SQ = pd.concat([SQ, SQ2[SQ2["cond"] == "S_default_c2k"]])
+    S = SQ[SQ["kind"] != "L"].copy()
+    order = ["s2S", "s7S", "s10S", "s3S", "s9S", "s4S", "s5S", "s6S1", "s6S2", "s6S3", "s8S", "s10S2", "s7M"]
+    piv = S.pivot_table(index="tenant", columns="cond", values="ttft_excess_ms").reindex([o for o in order if o in set(S["tenant"])])
+    cols = [c for c in ("S_default", "S2_default", "S_fifo", "S_rr", "S_srtf", "S_edf", "S_slack", "S_default_c2k") if c in piv.columns]; piv = piv[cols]
+    fig, ax = plt.subplots(figsize=(11, 4.2)); piv.plot(kind="bar", ax=ax, width=0.85)
+    ax.set_ylabel("first-token excess over the same request alone (ms)"); ax.set_xlabel("scenario (s2/s7/s10/s3: short arrives 0.10/0.30/0.40/0.60 s into a long prefill; s9: behind two longs; s4/s5/s6: during the long KV transfer; s8: before the long)")
+    ax.set_title("Short requests around a long request, uncontended: transfer-order policy and prefill chunk size"); ax.legend(ncol=4, fontsize=7)
     fig.tight_layout(); fig.savefig(f"{PLOTS}/fig_p2_5_short_blocking.png"); plt.close(fig); done.append(5)
 # ---- fig 6: 2x2 designs
 V = rd("p2_sched_violations.csv")
