@@ -283,6 +283,35 @@ def build(rep, link_gbps, link_gbps_host=None):
     add2("b14d", "A256MB_paced_half", dur(A), f"[B2d] A alone paced to 1/2 link", A=A_arr(256 * MB, 0.25, 44, jitter=0.15, pace=half))
     add2("b14d", "A64MB_alone", dur(A64), "[B2d] A=64MB alone", A=A64)
     add2("b14d", "A64MB_paced_half", dur(A64), f"[B2d] A=64MB alone paced to 1/2 link", A=A_arr(64 * MB, 0.25, 44, jitter=0.15, pace=half))
+    # ---- Phase III F (2026-11-26): multiple shared bottlenecks, three nodes (needs DNF_XNODE_NODES=3).  Victim A: N0 GPU 0 -> N2 GPU 0.
+    # Shared SENDER = a neighbour on N0 GPU 1 -> N2 (A's egress HCA and N2's ingress); shared RECEIVER = a neighbour on N1 -> N2 (N2's ingress
+    # only).  Entitlement model under test: path-level weighted max-min (equal weights: A, B1, B2 each entitled to 1/3 of any link all three
+    # share) vs per-link composition (A at 1/2 of N0's egress, then that flow at 1/2 of N2's ingress per source node = 1/4).
+    if os.environ.get("DNF_XNODE_NODES", "2") == "3":
+        A3 = dict(A_arr(256 * MB, 0.25, 44, jitter=0.15), src_node=0, dst_node=2)
+        def Bn(src_node, nbytes=GB, env=None, pace=None, pattern="continuous", src_gpu=None, dst_gpu=None, **kw):
+            d = {"pattern": pattern, "bytes": nbytes, "chunk": 0, "flows": 1, "src_gpu": (1 if src_node == 0 else 0) if src_gpu is None else src_gpu, "dst_gpu": (2 if src_node == 0 else 1) if dst_gpu is None else dst_gpu, "src_node": src_node, "dst_node": 2}; d.update(kw)
+            if env: d["env"] = env
+            if pace: d["pace_gbps"] = pace
+            return d
+        QP4e = {"NCCL_IB_QPS_PER_CONNECTION": "4"}; third = link_gbps / 3.0; quarter = link_gbps / 4.0
+        add2("b15", "A_alone", dur(A3), "[F] A=256MB N0->N2 alone", A=A3)
+        add2("b15", "A_paced_half", dur(A3), f"[F] A alone paced to 1/2 link ({half:.2f} GB/s)", A=dict(A3, pace_gbps=half))
+        add2("b15", "A_paced_third", dur(A3), f"[F] A alone paced to 1/3 link ({third:.2f} GB/s: equal-weight entitlement among three flows)", A=dict(A3, pace_gbps=third))
+        add2("b15", "A_paced_quarter", dur(A3), f"[F] A alone paced to 1/4 link ({quarter:.2f} GB/s: per-link composition 1/2 x 1/2)", A=dict(A3, pace_gbps=quarter))
+        add2("b15", "A_Bsend", dur(A3), "[F] shared sender only: B2 N0 GPU1 -> N2, 1 QP", A=A3, B2=Bn(0))
+        add2("b15", "A_Bin", dur(A3), "[F] shared receiver only: B1 N1 -> N2, 1 QP", A=A3, B1=Bn(1))
+        add2("b15", "A_Bin_Bsend", dur(A3), "[F] shared sender AND receiver: B2 N0->N2 and B1 N1->N2, 1 QP each (Phase II: A at 1/4)", A=A3, B1=Bn(1), B2=Bn(0))
+        add2("b15", "A_Bin_Bsend_qp4send", dur(A3), "[F] both; B2 (shared sender) with 4 QPs: per-link composition predicts 1/5 x 1/2 = 1/10", A=A3, B1=Bn(1), B2=Bn(0, env=QP4e))
+        add2("b15", "A_Bin_Bsend_qp4in", dur(A3), "[F] both; B1 (shared receiver) with 4 QPs: receiver per source node predicts 1/4 unchanged", A=A3, B1=Bn(1, env=QP4e), B2=Bn(0))
+        add2("b15", "A_Bsend_paced_third", dur(A3), f"[F] shared sender only, B2 paced to 1/3 ({third:.2f}): unequal entitlement 2:1, A should keep 2/3 (max-min)", A=A3, B2=Bn(0, pace=third))
+        add2("b15", "A_Bin_paced_third", dur(A3), f"[F] shared receiver only, B1 paced to 1/3: is the receiver-side arbiter max-min (A gets 2/3)?", A=A3, B1=Bn(1, pace=third))
+        add2("b15", "A_Bin_Bsend_paced_quarter", dur(A3), f"[F] both, B1 and B2 each paced to 1/4 ({quarter:.2f}): path max-min predicts A at 3/4 of the egress then min(3/4, 1 - 1/4) = 3/4", A=A3, B1=Bn(1, pace=quarter), B2=Bn(0, pace=quarter))
+        add2("b15", "A_Bin_Bsend_sendpaced_half", dur(A3), f"[F] both, B2 paced to 1/2 (sender-side pacing only): does sender pacing suffice when the receiver is also shared?", A=A3, B1=Bn(1), B2=Bn(0, pace=half))
+        add2("b15", "A_Bin_burst250_d4", dur(A3), "[F] shared receiver, B1 250 ms on/off at line rate (depth 4)", A=A3, B1=Bn(1, nbytes=64 * MB, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4))
+        add2("b15", "A_Bsend_burst250_d4", dur(A3), "[F] shared sender, B2 250 ms on/off (depth 4)", A=A3, B2=Bn(0, nbytes=64 * MB, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4))
+        add2("b15", "A_Bsend_qp4_burst250_d4", dur(A3), "[F] shared sender, B2 4 QPs 250 ms on/off (depth 4): the two-node boundary case re-measured on this trio", A=A3, B2=Bn(0, nbytes=64 * MB, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4, env=QP4e))
+        add2("b15", "A_Bin_Bsend_burst250_in", dur(A3), "[F] both; B1 (receiver side) bursts 250 ms, B2 continuous: does receiver-side burstiness add to the sender-side share?", A=A3, B1=Bn(1, nbytes=64 * MB, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4), B2=Bn(0))
     return runs
 
 def nic_delta(meta_a, meta_b):

@@ -62,10 +62,21 @@ def run_tenant(name, cfg, t0, stop_at, inflight, idx_map, out_path, meta_q):
         torch.cuda.synchronize(src); torch.cuda.synchronize(dst)
         if pattern == "arrivals":
             sched = arrival_schedule(cfg, t0); tr = trs[0]
+            pace = float(cfg.get("pace_gbps", 0.0)) * 1e9; pchunk = int(cfg.get("chunk", 0)) or (min(nbytes, 64 << 20) if pace > 0 else nbytes)
             for i, ta in enumerate(sched):
                 sleep_until(ta)
                 inflight[my] = 1
-                t_issue = time.perf_counter(); tr.issue(); tr.ev1.synchronize(); t_done = time.perf_counter()
+                if pace > 0:   # Phase III: software-paced transfer (token bucket at chunk granularity) = the measured fair-share reference on this path
+                    t_issue = time.perf_counter(); sent = 0
+                    for j in range(math.ceil(nbytes / pchunk)):
+                        off = j * pchunk; n = min(pchunk, nbytes - off)
+                        if j > 0:
+                            tgt = t_issue + sent / pace
+                            while time.perf_counter() < tgt: pass
+                        tr.issue(n, off); tr.ev1.synchronize(); sent += n
+                    t_done = time.perf_counter()
+                else:
+                    t_issue = time.perf_counter(); tr.issue(); tr.ev1.synchronize(); t_done = time.perf_counter()
                 inflight[my] = 0
                 rows.append({"tenant": name, "i": i, "t_sched": ta - t0, "t_issue": t_issue - t0, "t_done": t_done - t0, "late_ms": (t_issue - ta) * 1e3,
                              "bytes": nbytes, "host_ms": (t_done - t_issue) * 1e3, "event_ms": tr.ev0.elapsed_time(tr.ev1), "stream": 0, "chunk_i": 0})
@@ -79,6 +90,22 @@ def run_tenant(name, cfg, t0, stop_at, inflight, idx_map, out_path, meta_q):
                 inflight[my] = 0
                 rows.append({"tenant": name, "i": i, "t_sched": ta - lead - t0, "t_issue": t_issue - t0, "t_done": t_done - t0, "late_ms": (t_issue - (ta - lead)) * 1e3,
                              "bytes": nbytes, "host_ms": (t_done - t_issue) * 1e3, "event_ms": tr.ev0.elapsed_time(tr.ev1), "stream": 0, "chunk_i": 0})
+        elif pattern == "burst":
+            # Phase III G (2026-11-26): on/off windows of burst_s / idle_s from the common t0; messages of `bytes`; a message is not
+            # started if the running estimate says it would end after the window; realized windows recorded per message (burst index).
+            burst = float(cfg["burst_s"]); idle = float(cfg["idle_s"]); start = t0 + cfg.get("start_offset_s", 0.0); tr = trs[0]
+            ema = None; b = 0; k = 0
+            while True:
+                ws = start + b * (burst + idle); we = ws + burst
+                if ws >= stop_at: break
+                sleep_until(ws)
+                while True:
+                    now = time.perf_counter(); est = ema if ema is not None else nbytes / 50e9
+                    if now + est > we: break
+                    t_issue = time.perf_counter(); tr.issue(); tr.ev1.synchronize(); t_done = time.perf_counter(); dt = t_done - t_issue
+                    ema = dt if ema is None else 0.7 * ema + 0.3 * dt
+                    rows.append({"tenant": name, "i": k, "t_sched": ws - t0, "t_issue": t_issue - t0, "t_done": t_done - t0, "late_ms": 0.0, "bytes": nbytes, "host_ms": dt * 1e3, "event_ms": tr.ev0.elapsed_time(tr.ev1), "stream": 0, "chunk_i": b}); k += 1
+                b += 1
         elif pattern == "continuous":
             chunk = int(cfg.get("chunk", 0)) or nbytes
             nchunks = math.ceil(nbytes / chunk)

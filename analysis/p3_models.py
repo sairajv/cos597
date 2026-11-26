@@ -362,6 +362,11 @@ def evaluate(R, w, profiles):
                 if col not in g or g[col].isna().all(): continue
                 e = g[col].values - meas; ok = ~np.isnan(e)
                 row[f"{model}_{mode}_pred_med"] = np.nanmedian(g[col]); row[f"{model}_{mode}_mae"] = np.nanmean(np.abs(e)); row[f"{model}_{mode}_err_p95"] = q(np.abs(e[ok]), 95) if ok.any() else np.nan; row[f"{model}_{mode}_bias"] = np.nanmedian(e)
+                g8 = g[g["bucket"] >= 8192]   # long requests: the clean test of the communication model (short requests carry the admission coin-flip, PHASE3_REPORT §5)
+                if len(g8):
+                    e8 = g8[col].values - g8["meas_delta_first_ms"].values
+                    row[f"{model}_{mode}_mae_8k"] = np.nanmean(np.abs(e8)); row[f"{model}_{mode}_bias_8k"] = np.nanmedian(e8); row[f"{model}_{mode}_pred_p90"] = np.nanpercentile(g[col].values, 90)
+                    row["meas_p90_8k"] = np.percentile(g8["meas_delta_first_ms"], 90); row[f"{model}_{mode}_pred_p90_8k"] = np.nanpercentile(g8[col].values, 90)
                 if mode != "expl":
                     emax = g[f"pred_{model}_{mode}_max"].values - meas
                     row[f"{model}_{mode}_cover"] = float((emax >= -5).mean()); row[f"{model}_{mode}_slack_med"] = float(np.median(emax))
@@ -407,7 +412,7 @@ def main():
         for m in MODELS:
             for mode in ("pros", "prosR", "expl"):
                 if f"{m}_{mode}_mae" not in Gs: continue
-                a = dict(mae_med=Gs[f"{m}_{mode}_mae"].median(), mae_max=Gs[f"{m}_{mode}_mae"].max(), bias_med=Gs[f"{m}_{mode}_bias"].median(), viol50_abs_err=Gs[f"{m}_{mode}_violerr50"].abs().mean(), viol250_abs_err=Gs[f"{m}_{mode}_violerr250"].abs().mean())
+                a = dict(mae_med=Gs[f"{m}_{mode}_mae"].median(), mae_max=Gs[f"{m}_{mode}_mae"].max(), bias_med=Gs[f"{m}_{mode}_bias"].median(), mae_8k_med=Gs[f"{m}_{mode}_mae_8k"].median() if f"{m}_{mode}_mae_8k" in Gs else np.nan, bias_8k_med=Gs[f"{m}_{mode}_bias_8k"].median() if f"{m}_{mode}_bias_8k" in Gs else np.nan, viol50_abs_err=Gs[f"{m}_{mode}_violerr50"].abs().mean(), viol100_abs_err=Gs[f"{m}_{mode}_violerr100"].abs().mean(), viol250_abs_err=Gs[f"{m}_{mode}_violerr250"].abs().mean())
                 if mode != "expl": a.update(cover_mean=Gs[f"{m}_{mode}_cover"].mean(), slack_med=Gs[f"{m}_{mode}_slack_med"].median())
                 agg[f"{m}_{mode}"] = a
         md.append("### aggregate over conditions\n"); md.append(pd.DataFrame(agg).T.to_string(float_format=lambda x: f"{x:.2f}")); md.append("")
