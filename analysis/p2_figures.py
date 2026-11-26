@@ -30,10 +30,10 @@ done = []
 AN = rd("p2_main_analytical_vs_measured.csv")
 if AN is not None and len(AN):
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
-    g = AN.groupby("bucket").agg(full=("ttft_full", "median"), an=("ttft_an", "median"), meas=("ttft_meas", "median"), lo=("ttft_meas", lambda s: s.quantile(.1)), hi=("ttft_meas", lambda s: s.quantile(.9))).reset_index()
+    g = AN.groupby("bucket").agg(full=("ttft_full", "median"), an=("ttft_an", "median"), meas=("ttft_meas", "median"), lo=("ttft_meas", lambda s: s.quantile(.25)), hi=("ttft_meas", lambda s: s.quantile(.75))).reset_index()
     x = np.arange(len(g)); w = 0.27
     axes[0].bar(x - w, g["full"], w, label="alone, full capacity (A)"); axes[0].bar(x, g["an"], w, label="analytical: A + 1 x exposed KV tail"); axes[0].bar(x + w, g["meas"], w, yerr=[g["meas"] - g["lo"], g["hi"] - g["meas"]], capsize=2, label="measured: alone at C/2 (B)")
-    axes[0].set_xticks(x); axes[0].set_xticklabels([f"{b} tokens" for b in g["bucket"]]); axes[0].set_ylabel("isolated first-token time (ms, median)"); axes[0].legend(); axes[0].set_title("Isolated fair-share baseline: analytical vs measured")
+    axes[0].set_xticks(x); axes[0].set_xticklabels([f"{b} tokens" for b in g["bucket"]]); axes[0].set_ylabel("isolated first-token time (ms, median; bars p25–p75)"); axes[0].legend(); axes[0].set_title("Isolated fair-share baseline: analytical vs measured")
     for bk, gg in AN.groupby("bucket"):
         xs = np.sort(gg["meas_minus_an_first"]); axes[1].plot(xs, np.arange(1, len(xs) + 1) / len(xs), label=f"{bk} tokens")
     axes[1].axvline(0, color="grey", lw=.8); axes[1].set_xlabel("measured minus analytical first-token time (ms)"); axes[1].set_ylabel("CDF over paired requests"); axes[1].legend(); axes[1].set_title("Error of the analytical estimate per request")
@@ -60,9 +60,9 @@ for plan, conds in (("main", ["C_nic1", "D_nicqp4", "E_nicqp8", "H_half_rep"]), 
         g = V[(V["cond"] == c) & (V["bucket"] == "all") & (V["delta_ms"] > 0)]
         if len(g): rows.append((plan, c, g))
 if rows:
-    fig, ax = plt.subplots(figsize=(7, 4.2))
+    fig, ax = plt.subplots(figsize=(7.5, 5.2))
     for plan, c, g in rows: ax.plot(g["delta_ms"], 100 * g["tok_viol_frac"], marker="o", ms=3, label=f"{LAB.get(c, c)}", ls="-" if plan == "main" else "--")
-    ax.set_xscale("log"); ax.set_xlabel("delta (ms)"); ax.set_ylabel("tokens later than T^ISO + delta (%)"); ax.legend(ncol=2); ax.set_title("Per-token violation rate vs delta, by mechanism (baseline: measured C/2 execution)")
+    ax.set_xscale("log"); ax.set_xlabel("delta (ms)"); ax.set_ylabel("tokens later than T^ISO + delta (%)"); ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=3, fontsize=7); ax.set_title("Per-token violation rate vs delta, by mechanism (baseline: measured C/2 execution)")
     fig.tight_layout(); fig.savefig(f"{PLOTS}/fig_p2_3_violation_delta.png"); plt.close(fig); done.append(3)
 # ---- fig 4: bursts at equal average
 V = rd("p2_fairshare_violations.csv"); P = rd("p2_fairshare_pacer.csv"); SL = rd("p2_xnode_servicelag.csv")

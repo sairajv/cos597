@@ -4,6 +4,15 @@ Newest first. Record every change of substance: new experiments, changed code, c
 
 ## 2026-11-25 — Phase II (branch `phase2`, results in `results/della_p2/`)
 
+* 18:40–20:20 **Phase II jobs ran** (non-exclusive twins after the exclusive allocations did not start in 5 h; co-tenant jobs and foreign
+  NIC traffic recorded per run): b11/b12 (18385526), validate (18385527), main (18385528), b11b (18386532), mech (18386529),
+  fairshare (18386528), sched (18386530). Results in PHASE2_REPORT §2–§7 and PHASE2_MEMO Q1–Q6: analytical baseline 39 ms too
+  optimistic for 8 k requests; against the measured baseline only lane-multiplying neighbours violate (4 QPs: 86–88 % > 50 ms);
+  aggregate pacing of the neighbour or a fabric class removes them entirely; equal-average burstiness harms only with more lanes
+  and long bursts; request-level transfer scheduling adds nothing beyond tenant fairness; short-request stalls are prefill
+  admission. Fixes on the way: KV log parsing (unquoted JSON), NIC sampler flushing, calibration on the KV GPU, 50 ms burst
+  generator (256 MB messages), self-requeue guard against co-locating own jobs. Submitted: chunk (18386531), incast (18386533),
+  fairshare2 (18391211).
 * 14:30 **RQ5 re-analysis of the frozen uncontended 8B runs** (`analysis/p2_rq5_timeline.py`): the stall of short requests
   arriving during an 8 k request is 76 % prefill-scheduling wait (bootstrap queue polled between iterations; the 8192-token
   chunk runs alone, ~0.72 s), 20 % longer forward (co-batched with the long request's remainder), 4 % KV-sender FIFO (+26 ms

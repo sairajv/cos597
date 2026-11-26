@@ -1,6 +1,6 @@
 # Experiment status
 
-Last updated: 2026-11-25 14:30 EST (Phase II started; section D).
+Last updated: 2026-11-25 20:20 EST (Phase II: D0–D5 completed, D6 running, D7 queued).
 **Update this file after every experiment suite** (see [AGENTS.md](AGENTS.md)).
 
 Status values: **Completed** · **Completed but needs validation** · **Implemented but not tested** ·
@@ -64,13 +64,13 @@ coordination needed? Report: [reports/PHASE2_REPORT.md](reports/PHASE2_REPORT.md
 | # | Research question | Experiment | Implementation | Status | Job / notes |
 |---|---|---|---|---|---|
 | D0 | RQ5: what causes the uncontended short-request stall? | request-level timeline of the 7 frozen uncontended 8B runs (602 requests) from the SGLang Finish lines | `analysis/p2_rq5_timeline.py` | **Completed** (no GPU): 76 % prefill-scheduling wait behind the running 8192-token chunk, 20 % longer forward, **4 % KV-sender FIFO**; corrects DELLA_REPORT §5.4 | `processed_results/p2_rq5_timeline_summary.md` |
-| D1 | RQ1: measured fair-share baseline — pacer accuracy, granularity, overhead of the instrumented engine | original vs instrumented stack alone; KV sender paced to C/2 (x2), C/4; 8 / 32 / 128 MB sub-batches; 1-QP neighbour with the instrumented engine | plan `validate` | **Submitted** | job 18368794 |
-| D2 | RQ2: conditions A–E, H against the measured half-capacity baseline B | B, A, C (1 QP), D (4 QPs), E (8 QPs), H, repeats of C, D, A | plan `main` | **Submitted** | job 18368795 |
-| D3 | RQ2 F/G, RQ3 M3/M4: service level and QP parity with their own isolated references | stacks `MC_IB_SL=1` and `MC_NUM_QP_PER_EP=4`: B, A, 4-QP and 1-QP neighbours each | plan `mech` | Not submitted (3-job limit) | |
-| D4 | RQ3 M2 (aggregate pacing of a multi-QP neighbour), RQ4 (equal average, different burstiness) | neighbour 4/8 QPs paced to C/2; bursty 4-QP; both paced; smooth / 50 ms / 250 ms / 1 s / 2 GB / 4 GB batch neighbours at 50 % average | plan `fairshare`; harness blocks b11, b12 with 5 ms NIC sampling | harness **Submitted** (18367810); serving not submitted | |
-| D5 | RQ5 controlled sequences and transfer-order policies; RQ6 2x2 (default / fair-only / deadline-only / combined) | 25-request sequence trace under default / fifo / rr / srtf / edf / slack; Poisson trace vs 4-QP neighbour under the four designs, plus policy-specific isolated references | plan `sched` | Not submitted | |
-| D6 | RQ5 compute-side remedy and GPU–communication coupling | `--chunked-prefill-size 2048`: B, A, C, D, sequences, slack | plan `chunk` | Not submitted | |
-| D7 | RQ7 incast | 3 exclusive nodes, block b13 (receiver-side vs sender-side contention, QPs, bursts, SL, duplex) | `slurm/p2_incast.sbatch`, harness 3-node roles | Implemented, not submitted | |
+| D1 | RQ1: measured fair-share baseline — pacer accuracy, granularity, overhead of the instrumented engine | original vs instrumented stack alone; KV sender paced to C/2 (x2), C/4; 8 / 32 / 128 MB sub-batches; 1-QP neighbour with the instrumented engine | plan `validate` | **Completed** (18385527): pacer 5.80 GB/s for 5.59 set; overhead ≤ 2 ms; noise floor p99 +14 ms, 0 % at δ ≥ 25; analytical baseline 39 ms too optimistic for 8 k requests; 1-QP neighbour 0 % violations | PHASE2_REPORT §2 |
+| D2 | RQ2: conditions A–E, H against the measured half-capacity baseline B | B, A, C (1 QP), D (4 QPs), E (8 QPs), H, repeats of C, D, A | plan `main` | **Completed** (18385528): 1-QP neighbour at the floor (1.2 % > 50 ms); 4 QPs 86–88 % > 50, 18–25 % > 250; 8 QPs 92 / 74 / 65 % at 50 / 250 / 500 | PHASE2_REPORT §3 |
+| D3 | RQ2 F/G, RQ3 M3/M4: service level and QP parity with their own isolated references | stacks `MC_IB_SL=1` and `MC_NUM_QP_PER_EP=4`: B, A, 4-QP and 1-QP neighbours each | plan `mech` | **Completed** (18386529): SL 1 → 4-QP neighbour at the floor (KV 6.1 GB/s); QP parity partial (53 % > 50 ms, KV 4.2 GB/s) and over-takes vs 1 QP (7.9 GB/s) | PHASE2_REPORT §4.1 |
+| D4 | RQ3 M2 (aggregate pacing of a multi-QP neighbour), RQ4 (equal average, different burstiness) | neighbour 4/8 QPs paced to C/2; bursty 4-QP; both paced; smooth / 50 ms / 250 ms / 1 s / 2 GB / 4 GB batch neighbours at 50 % average | plan `fairshare`; harness blocks b11, b12, b11b with 5 ms NIC sampling | **Completed**: harness (18385526, 18386532) — aggregate pacing restores the share (−5…+4 ms), 4-QP 250 ms bursts at equal average cost p90 +57 ms (deficit L ≈ 330 MB), lane-equal patterns ≤ +7 ms; serving (18386528) — all conditions 0 % > 50 ms, 4-QP 50 ms bursts ≤ 0.8 % > 25 ms; 20 ms bursts deadlocked (ANOMALIES); serving long-burst follow-up `fairshare2` submitted (18391211) | PHASE2_REPORT §4–5.1 |
+| D5 | RQ5 controlled sequences and transfer-order policies; RQ6 2x2 (default / fair-only / deadline-only / combined) | 25-request sequence trace under default / fifo / rr / srtf / edf / slack; Poisson trace vs 4-QP neighbour under the four designs, plus policy-specific isolated references | plan `sched` | **Completed** (18386530): short requests during a long prefill wait 130–700 ms under every policy, during a long transfer 1–5 ms; policies move first tokens ≤ 50 ms; 2x2: fair-only at the floor, deadline-only 82 % > 50 ms (shifts delay to long requests), combined = fair-only | PHASE2_REPORT §6–7 |
+| D6 | RQ5 compute-side remedy and GPU–communication coupling | `--chunked-prefill-size 2048`: B, A, C, D, sequences, slack | plan `chunk` | **Running** (18386531) | |
+| D7 | RQ7 incast | 3 nodes (non-exclusive), block b13 (receiver-side vs sender-side contention, QPs, bursts, SL, duplex) | `slurm/p2_incast.sbatch`, harness 3-node roles | **Submitted** (18386533) | |
 
 ## B. Not yet done (targets for Della; plan in [RESEARCH_PLAN.md](RESEARCH_PLAN.md))
 
