@@ -29,6 +29,14 @@ for block in BLOCKS:
     if cal:
         c = pd.read_csv(cal[-1]); c = c[c["i"] > 0]; C = c["bytes"].sum() / (c["t_done"].max() - c["t_issue"].min())
     ref = {}
+    # b12 shares its references with b11 (same job, same victim schedule); fall back to that block's references
+    if block == "xnode_b12" and os.path.isdir(f"{RAW}/xnode_b11"):
+        for m in sorted(glob.glob(f"{RAW}/xnode_b11/*_meta.A.json")):
+            run = os.path.basename(m)[:-len("_meta.A.json")]; meta = json.load(open(m)); cfg = meta["config"]; A = cfg.get("A")
+            if A is None or A.get("pattern") != "arrivals" or "B" in cfg: continue
+            df = pd.read_csv(f"{RAW}/xnode_b11/{run}_A.csv"); dcl, _ = clean_arrivals(df)
+            if "paced" in run and A.get("pace_gbps"): ref["paced"] = dcl["host_ms"].median()
+            if "alone" in run: ref["alone"] = dcl["host_ms"].median()
     for m in metas:
         run = os.path.basename(m)[:-len("_meta.A.json")]; meta = json.load(open(m)); cfg = meta["config"]; A = cfg.get("A")
         if A is None or A.get("pattern") != "arrivals": continue
