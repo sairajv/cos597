@@ -162,3 +162,12 @@ above as far as two exclusive A100 nodes on one HDR100 InfiniBand link allow; it
 Remaining, in order: fan-in (incast) of several senders into one node (>= 3 exclusive nodes); RoCE fabrics (ECN/PFC) in
 place of InfiniBand; the SL-to-VL map and arbitration weights (operator-side); a KV engine with per-request deadlines or
 chunk interleaving to remove the within-tenant wait; repetition of the one-shot blocks.
+
+## 10. Phase II (added 25 Nov 2026)
+
+The Phase II campaign (`results/della_p2/`, branch `phase2`) replaces the analytical fair-share baseline of §9 item 4 with a measured
+one and answers open questions 4 and 6 with it; its own limitations (software pacer as the isolated execution, non-exclusive nodes
+with measured foreign traffic, scheduling-race noise floor, one workload and model, two-sender incast only) are listed in
+[PHASE2_REPORT.md](PHASE2_REPORT.md) §9 and are not repeated here. Two corrections to the Della report follow from it: the within-tenant
+head-of-line wait of §9 item 2/3 is prefill admission (76 %) rather than KV-sender FIFO (4 %), and the "50 ms on / 50 ms off"
+neighbours of the first campaign were 88–97 % busy.

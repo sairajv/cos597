@@ -1,0 +1,5 @@
+This directory is the frozen Phase II campaign (branch phase2, 2026-11-25): jobs 18385526 (b11/b12), 18385527 (validate),
+18385528 (main), 18386532 (b11b), 18386529 (mech), 18386528 (fairshare), 18386530 (sched), 18386531 (chunk), 18392997 (incast;
+18386533 and 18392764 failed in the harness, see processed_results/ANOMALIES.md), 18391211 (fairshare2). Drivers refuse to write
+here unless DNF_ALLOW_FROZEN_WRITE=1; regenerate tables and figures with DNF_RESULTS_DIR=<this dir> DNF_ANALYSIS_OUT=<dir>.
+Integrity: sha256sum -c SHA256SUMS.  Report: reports/PHASE2_REPORT.md; memo: reports/PHASE2_MEMO.md.

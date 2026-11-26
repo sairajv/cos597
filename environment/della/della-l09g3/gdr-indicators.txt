@@ -1,0 +1,10 @@
+$ echo "nvidia_peermem loaded: $(lsmod | grep -c nvidia_peermem)"; echo "nv_peer_mem loaded: $(lsmod | grep -c nv_peer_mem)"; uname -r; modinfo -F version mlx5_core 2>&1; ofed_info -s 2>&1; cat /proc/driver/nvidia/version 2>&1; echo "NOTE: on Adroit no peermem module was loaded, yet NCCL used GPUDirect RDMA through dma-buf (log line: via NET/IB/0/GDRDMA). Module presence alone does not decide; check the transport log of the library you use."
+nvidia_peermem loaded: 3
+nv_peer_mem loaded: 0
+5.14.0-687.66.1.el9_8.x86_64
+26.04-0.8.6
+OFED-internal-26.04-0.8.6:
+NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  615.71.10  Release Build  (mockbuild@odyssey.springdale.princeton.edu)  Thu Nov  5 17:56:57 EST 2026
+GCC version:  gcc version 11.5.0 20240719 (Red Hat 11.5.0-14) (GCC) 
+NOTE: on Adroit no peermem module was loaded, yet NCCL used GPUDirect RDMA through dma-buf (log line: via NET/IB/0/GDRDMA). Module presence alone does not decide; check the transport log of the library you use.
+[exit 0]

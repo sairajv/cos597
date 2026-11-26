@@ -4,6 +4,10 @@ Newest first. Record every change of substance: new experiments, changed code, c
 
 ## 2026-11-25 — Phase II (branch `phase2`, results in `results/della_p2/`)
 
+* 21:00–21:25 **fairshare2 (18391211)** closes the campaign: a 4-QP neighbour at the same ~5.5 GB/s average costs nothing when smooth
+  and 36–43 % of tokens > 50 ms with 250 ms / 1 s bursts or 4 GB batches (memo Q4; report §5.2). Memo complete (Q1–Q10,
+  classification A/B boundary + D coupling, recommendation: characterisation paper, no hierarchical communication scheduler).
+  `results/della_p2/` frozen (FROZEN, SHA256SUMS; check_repo step 6c).
 * 20:26–21:00 **chunk (18386531) and incast (18392997)**: chunked prefill 2048 hides three quarters of the 8 k KV behind compute (4-QP
   neighbour +49 instead of +234 ms per request) but leaves the admission stall; three-node incast shows per-QP arbitration is a
   property of the shared sending HCA (a 1/4/8-QP sender from another node gets a per-sender half). Two incast attempts failed in the
