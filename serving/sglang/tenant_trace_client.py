@@ -32,7 +32,12 @@ def build_trace(t, pb):
     rng = random.Random(t.get("seed", 1)); out = []; tm = t.get("start_s", 0.0); dur = t["duration_s"]
     lens = t["prompt_tokens"] if isinstance(t["prompt_tokens"], list) else [t["prompt_tokens"]]
     i = 0
-    while True:
+    if t.get("arrivals_s"):   # Phase IV: an explicit, pre-computed arrival list (aligned or conditioned traces); labelled by the caller
+        for tm in t["arrivals_s"]:
+            if tm > dur: break
+            L = lens[i % len(lens)] if t.get("length_order", "cycle") == "cycle" else rng.choice(lens)
+            out.append({"idx": i, "t_sched": float(tm), "target": L}); i += 1
+    while not t.get("arrivals_s"):
         gap = rng.expovariate(t["rate_rps"]) if t.get("rate_rps") else t["period_s"]
         tm += gap
         if tm > dur: break
