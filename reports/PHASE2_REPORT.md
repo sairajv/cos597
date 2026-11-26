@@ -317,6 +317,34 @@ average). The smooth C/2-paced neighbour is the one with the most tokens past δ
 NIC counters (5 ms samples, 100 ms windows) confirm the neighbours' duty cycles and the tenant's share; foreign traffic on these
 nodes ≤ 0.2 GB/s.
 
+### 5.2 RQ4 in the serving system, the decisive case: a lane-multiplying neighbour with long bursts at equal average (plan `fairshare2`, job 18391211, della-l08g4 → della-l09g4, non-exclusive, C = 10.66 GB/s)
+
+*(own baseline `B_half_f2` (5.33 GB/s set, 5.48 achieved) and repeat `H_half_f2`; tables p2_fairshare2_*)*
+
+| 4-QP neighbour | average GB/s | tenant KV rate, 8 k (median; p10) | first-token Δ vs baseline: 512 / 2 k / 8 k median (p90) | tokens > 25 / 50 / 100 / 250 ms |
+|---|---|---|---|---|
+| baseline repeat (no neighbour) | — | 5.5 | −2 / −1 / 0 (+2 / +5 / +6) | 1.3 / 0 / 0 / 0 % |
+| **paced to C/2, smooth** (repeat of §4.2) | 5.3 | 6.0 (5.7) | 0 / −4 / −16 (+6 / +4 / +1) | **0 / 0 / 0 / 0 %** |
+| **250 ms on / 250 ms off** (same average) | ≈5.5 | 4.3 (3.4) | +11 / +11 / +27 (**+139 / +70 / +154**) | **48 / 39 / 18.5 / 1.6 %** |
+| **1 s on / 1 s off** | ≈5.5 | 6.6 (2.7) | +17 / +50 / +3 (**+258 / +84 / +252**) | 49 / 43 / 29 / **13.9 %** |
+| **synchronised 4 GB batches every 0.8 s** | ≈5.5 | 5.1 (3.2) | +14 / −4 / +24 (+151 / +80 / +172; max +1.4…+5.4 s) | 42 / 36 / 21 / 3.5 % |
+| paced to 3/4 C, smooth (over its entitlement) | 8.0 | 3.9 | +91 / +23 / +90 (+127 / +115 / +122) | 77 / 69 / 7 / 1 % |
+
+**Result (memo Q4, the lane-multiplying part).** Equal average bandwidth is *not* sufficient when the neighbour has more lanes and
+bursts: at the same ~5.5 GB/s average the smooth neighbour costs the tenant nothing at any δ, while 250 ms, 1 s or 4 GB bursts put
+36–43 % of its tokens more than 50 ms and 14 % (1 s bursts) more than 250 ms past the measured bound. The medians stay near zero
+(most requests fall into the neighbour's idle half and get the whole wire), the tails carry the damage (p90 +139…+258 ms): every
+transfer that overlaps a burst runs at 1/5 of the wire, exactly the per-transfer service deficit the harness measured (§4). A
+smooth neighbour *above* its entitlement (3/4 C) is a different failure — the tenant's share is simply too small (3.9 GB/s) — and
+is separated from the bursty case by the same deficit metric: steady deficit on every transfer versus a bimodal one. The bounded-
+service-lag reading is therefore the one that predicts the token outcome where average bandwidth cannot: a tenant is safe when
+the neighbour's aggregate is held within its entitlement **over intervals shorter than the tenant's transfers** (a token bucket
+with a small burst allowance), not merely on average over seconds. **Evidence.** 7 × 86 requests; neighbour rows (busy fraction and
+average per condition); the baseline and its repeat on the same stack (noise floor 1.3 % at δ = 25 ms, 0 at 50); sender log per
+transfer (p10 KV rate 2.7–3.4 GB/s under bursts vs 5.7 smooth). **Limitation.** One run per pattern; the 4 GB-batch condition
+contains two requests delayed by seconds (a batch of the neighbour queued behind the tenant's own back-to-back transfers), which
+drive its 3.5 % tail; non-exclusive nodes.
+
 **Correction to the first campaign.** The "50 ms on / 50 ms off" conditions of the Della report (harness b4 `Bburst50_50ms`, b4h,
 and the serving condition `nicburst` in §5.2–5.3) used 1 GB messages, which take 87 ms (206 ms host-staged) and are not
 interrupted by the window boundary; their neighbours were **88–97 % busy at 10.5–10.7 GB/s** (measured from the neighbours' own
@@ -511,4 +539,4 @@ RoCE; the first two attempts at this block failed for harness reasons (`ANOMALIE
 Workload generalisation (context 16–32 k, output lengths, arrival rates, three or more tenants, unequal entitlements), the
 Nuska-style borrowing mediator (work-conserving tenant allocation; only static pacing of the neighbour was tested, with the
 victim free to borrow), admission-between-chunks in the prefill scheduler (identified as the remedy for the dominant within-tenant
-term), and RoCE. The incast block (§8) and the long-burst serving follow-up (`fairshare2`) were still queued when this section was written.
+term), and RoCE. All planned blocks ran; the first two incast attempts failed in the harness (ANOMALIES.md) and were repeated.

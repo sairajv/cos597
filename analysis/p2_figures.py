@@ -20,9 +20,10 @@ def rd(name):
     p = f"{PROC}/{name}"; return pd.read_csv(p) if os.path.exists(p) else None
 def tokens(plan):
     T = rd(f"p2_{plan}_tokens.csv"); return T
-LAB = {"A_full": "A: alone, full capacity", "B_half": "B: alone, C/2 (measured baseline)", "H_half_rep": "H: repeat of B", "C_nic1": "C: 1-QP neighbour", "D_nicqp4": "D: 4-QP neighbour", "E_nicqp8": "E: 8-QP neighbour",
+LAB = {"M2_qp4_half": "4-QP smooth C/2", "M2_qp4_burst50": "4-QP 50 ms bursts", "A_full": "A: alone, full capacity", "B_half": "B: alone, C/2 (measured baseline)", "H_half_rep": "H: repeat of B", "C_nic1": "C: 1-QP neighbour", "D_nicqp4": "D: 4-QP neighbour", "E_nicqp8": "E: 8-QP neighbour",
        "C2_nic1": "C (repeat)", "D2_nicqp4": "D (repeat)", "A2_full": "A (repeat)", "F_nicqp4_sl1": "F: 4-QP neighbour, KV on SL 1", "G_nicqp4_qp4": "G: 4-QP neighbour, QP parity", "F1_nic1_sl1": "1-QP neighbour, SL 1", "G1_nic1_qp4": "1-QP neighbour, QP parity",
        "M2_qp4_half": "4-QP neighbour paced to C/2", "M2_qp8_half": "8-QP neighbour paced to C/2", "M2_qp4_burst50": "4-QP neighbour 50 ms bursts (50 %)", "M2_both_half": "both paced to C/2",
+       "M2_qp4_burst250": "4-QP neighbour 250 ms bursts (50 %)", "M2_qp4_burst1s": "4-QP neighbour 1 s bursts (50 %)", "M2_qp4_batch4GB": "4-QP neighbour 4 GB batches (50 %)",
        "R4_smooth_half": "smooth C/2", "R4_burst50ms": "50 ms on/off", "R4_burst250ms": "250 ms on/off", "R4_burst1s": "1 s on/off", "R4_batch2GB": "2 GB batches", "R4_batch4GB": "4 GB batches", "R4_cont_full": "continuous (100 %)",
        "H6_default": "default", "H6_fair": "fair sharing only", "H6_deadline": "deadline (slack) only", "H6_combined": "combined"}
 done = []
@@ -53,7 +54,7 @@ if T is not None:
     fig.tight_layout(); fig.savefig(f"{PLOTS}/fig_p2_2_excess_qps.png"); plt.close(fig); done.append(2)
 # ---- fig 3: violation rate vs delta per mechanism
 rows = []
-for plan, conds in (("main", ["C_nic1", "D_nicqp4", "E_nicqp8", "H_half_rep"]), ("mech", ["F_nicqp4_sl1", "G_nicqp4_qp4"]), ("fairshare", ["M2_qp4_half", "M2_qp8_half", "M2_both_half", "M2_qp4_burst50"]), ("sched", ["H6_fair", "H6_deadline", "H6_combined"])):
+for plan, conds in (("main", ["C_nic1", "D_nicqp4", "E_nicqp8", "H_half_rep"]), ("mech", ["F_nicqp4_sl1", "G_nicqp4_qp4"]), ("fairshare", ["M2_qp4_half", "M2_qp8_half", "M2_both_half", "M2_qp4_burst50"]), ("fairshare2", ["M2_qp4_burst250", "M2_qp4_burst1s", "M2_qp4_batch4GB"]), ("sched", ["H6_fair", "H6_deadline", "H6_combined"])):
     V = rd(f"p2_{plan}_violations.csv")
     if V is None: continue
     for c in conds:
@@ -66,16 +67,19 @@ if rows:
     fig.tight_layout(); fig.savefig(f"{PLOTS}/fig_p2_3_violation_delta.png"); plt.close(fig); done.append(3)
 # ---- fig 4: bursts at equal average
 V = rd("p2_fairshare_violations.csv"); P = rd("p2_fairshare_pacer.csv"); SL = rd("p2_xnode_servicelag.csv")
+V2 = rd("p2_fairshare2_violations.csv"); P2 = rd("p2_fairshare2_pacer.csv")
+if V is not None and V2 is not None:
+    V = pd.concat([V, V2[V2["cond"].str.startswith("M2_qp4_")]]); P = pd.concat([P, P2]) if P is not None else P2
 if V is not None or SL is not None:
-    fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.2))
     if V is not None:
-        cs = [c for c in ("R4_smooth_half", "R4_burst50ms", "R4_burst250ms", "R4_burst1s", "R4_batch2GB", "R4_batch4GB", "R4_cont_full") if c in set(V["cond"])]
+        cs = [c for c in ("R4_smooth_half", "R4_burst50ms", "R4_burst250ms", "R4_burst1s", "R4_batch2GB", "R4_batch4GB", "R4_cont_full", "M2_qp4_half", "M2_qp4_burst50", "M2_qp4_burst250", "M2_qp4_burst1s", "M2_qp4_batch4GB") if c in set(V["cond"])]
         for dl, col in ((50, "C0"), (100, "C1"), (250, "C3")):
             y = [100 * V[(V["cond"] == c) & (V["bucket"] == "all") & (V["delta_ms"] == dl)]["tok_viol_frac"].iloc[0] for c in cs]
             axes[0].plot(range(len(cs)), y, marker="o", color=col, label=f"delta = {dl} ms")
         if P is not None:
             ax2 = axes[0].twinx(); ax2.bar(range(len(cs)), [P[P["cond"] == c]["neighbour_gbps"].iloc[0] if len(P[P["cond"] == c]) else 0 for c in cs], alpha=.15, color="grey"); ax2.set_ylabel("neighbour average GB/s (bars)")
-        axes[0].set_xticks(range(len(cs))); axes[0].set_xticklabels([LAB.get(c, c) for c in cs], rotation=25, ha="right"); axes[0].set_ylabel("token violations (%)"); axes[0].legend(); axes[0].set_title("Serving: neighbour at the same average load, different burstiness")
+        axes[0].set_xticks(range(len(cs))); axes[0].set_xticklabels([LAB.get(c, c) for c in cs], rotation=25, ha="right"); axes[0].set_ylabel("token violations (%)"); axes[0].legend(); axes[0].set_title("Serving: neighbours at ~50 % average load; 1 QP (left) vs 4 QPs (right)")
     if SL is not None:
         g = SL[SL["block"] == "xnode_b11"]
         if len(g):

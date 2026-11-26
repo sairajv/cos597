@@ -1,0 +1,1 @@
+{"_duration_s":130,"_label":"4 QPs bursts 250 ms on / 250 ms off (50 % average)","_env":{"NCCL_NET_GDR_LEVEL":"SYS","NCCL_P2P_DISABLE":"1","NCCL_SHM_DISABLE":"1","NCCL_IB_HCA":"mlx5_0"},"_nic_sample_ms":5,"B":{"src_gpu":1,"dst_gpu":1,"pattern":"burst","burst_s":0.25,"idle_s":0.25,"bytes":1073741824,"env":{"NCCL_IB_QPS_PER_CONNECTION":"4"}}}

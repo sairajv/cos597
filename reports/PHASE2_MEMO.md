@@ -18,13 +18,15 @@ P/D-disaggregated serving, or is coordination between communication and inferenc
    InfiniBand service level, brings the tenant back to 0 % of tokens beyond δ = 25 ms against the measured baseline (KV path
    6.1–6.4 GB/s ≥ C/2). Lane parity chosen by the victim does not (53 % of tokens > 50 ms remain, and it over-takes against a
    1-QP neighbour). (PHASE2_REPORT §4–4.2; jobs 18385526, 18386528, 18386529.)
-4. **Is average bandwidth sufficient, or does short-term predictability matter?** — For lane-equal tenants, average is sufficient:
+4. **Is average bandwidth sufficient, or does short-term predictability matter?** — Average suffices only for lane-equal tenants:
    no burst pattern of a 1-QP neighbour at ≤ 100 % load (50 ms … 1 s on/off, 2–4 GB batches) moves a token past the measured
-   bound (harness: victim within −5…+7 ms of its C/2 time; serving: 0 % at δ ≥ 50 ms). Short-term service matters only when the
-   neighbour multiplies lanes AND bursts: at the same 50 % average, a 4-QP neighbour in 250 ms bursts takes the harness victim to
-   1/5 of the wire during the burst (p90 +57 ms on a 256 MB transfer, service deficit L ≈ 330 MB) while the smooth C/2-paced 4-QP
-   neighbour costs nothing; 50 ms bursts of the same neighbour cost the serving tenant's 78 MB transfers +15–19 ms (p90) and no
-   token > 50 ms. Serving-side test of long bursts: plan `fairshare2` (pending). (PHASE2_REPORT §4, §5, §5.1.)
+   bound (harness: victim within −5…+7 ms of its C/2 time; serving: 0 % at δ ≥ 50 ms). Short-term service decides as soon as the
+   neighbour multiplies lanes: at the same ~5.5 GB/s average, the smooth 4-QP neighbour costs nothing, while 250 ms / 1 s bursts or
+   4 GB batches put 36–43 % of tokens > 50 ms and up to 14 % > 250 ms (first-token p90 +139…+258 ms); the harness shows the same
+   per transfer (p90 +57 ms, deficit L ≈ 330 MB). The service-deficit model L(s,t) = max(0, r(t−s) − B(s,t)) separates these cases
+   where average bandwidth cannot, and says what the mediator must bound: the neighbour's aggregate over intervals shorter than
+   the tenant's transfers (a token bucket with a small burst allowance), not its average. (PHASE2_REPORT §4, §5, §5.1, §5.2.)
+
 5. **What causes the short-request blocking observed in SGLang?** — Prefill admission, not the KV sender: a short request arriving
    while an 8192-token chunk is in its forward pass waits for that forward (660–700 ms early in it, 130–190 ms late in it) under
    every transfer-order policy; one arriving during the long request's KV transfer is delayed 1–5 ms. The KV-sender FIFO
@@ -66,9 +68,17 @@ P/D-disaggregated serving, or is coordination between communication and inferenc
     and that the exposed communication term is coupled to the prefill chunking; (d) the correction that the short-request stall in
     SGLang's P/D path is prefill admission, not transfer FIFO.
 
-**Recommendation (preliminary, pending the incast and long-burst follow-ups).** Pursue the **characterisation / composition paper**
-(Outcome A for lane-equal and smoothly-mediated tenants, with the Outcome-B boundary — burst allowance of lane multipliers —
-measured and the Outcome-D coupling of exposure to prefill chunking documented). Do not build a hierarchical communication
-scheduler: the 2x2 shows no benefit from the request level. If a systems contribution is wanted, it is at the prefill scheduler
-(admission between chunks) composed with per-tenant link mediation, evaluated against a measured isolated execution — a narrower
-and better-supported target than a broader end-to-end isolation abstraction.
+**Classification.** Outcome **A** for every lane-equal neighbour and for lane multipliers held smoothly to their entitlement;
+Outcome **B** at the boundary — a lane-multiplying neighbour that respects its average but bursts, where only a bound on its
+short-term service (burst allowance) restores the per-token bound; a documented Outcome-**D** coupling — the tenant's exposure to
+the same interference changes 4x with the prefill chunk size, so communication and prefill budgets do not compose independently —
+that the measured isolated execution absorbs and an analytical one would not; **not C** (the 2x2 shows no gain from request-level
+communication scheduling); and partly **E** for the single-QP neighbour, whose violations were a baseline artefact.
+
+**Recommendation.** Pursue the **characterisation / composition paper**: the measured isolated fair-share execution as the
+reference, the precise boundary of when average fairness suffices (lanes × burstiness, with the service-deficit model as the
+predictor), the finding that an existing sender-side aggregate mediator or a fabric class is sufficient and that request-level
+communication scheduling is not needed, the shared-sender vs incast distinction, and the prefill-chunking coupling. Do not build a
+hierarchical communication scheduler. If a systems component is wanted, the evidence points to the *prefill scheduler*
+(admission between chunks, the 76 % term) composed with per-tenant link mediation with a bounded burst allowance, evaluated against
+the measured baseline — a narrower and better-supported target than a broader end-to-end isolation abstraction.
