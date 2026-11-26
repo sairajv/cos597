@@ -2,6 +2,19 @@
 
 Newest first. Record every change of substance: new experiments, changed code, corrected claims.
 
+## 2026-11-26 — Phase IV: the frozen geometric chunk schedule against independent inference jobs (results/della_p4)
+
+* Four Qwen3-8B stacks per node pair (tenant A + three independent competitors, decodes on the second node), `slurm/p4_multi.sbatch`; explicit
+  arrival lists in `tenant_trace_client.py` (natural = Poisson conditioned on count; aligned = A's 8 k arrivals); plan and Model C predictions
+  frozen before any output (`reports/PHASE4_PLAN.md`, `analysis/p4_predict.py`).  Three repetitions (18448243–5).  **Result:** real sharing
+  (A's overlapped transfers at half rate) but no consequential contention — 0.00–0.19 % of tokens beyond the C/4 reference + 50 ms for every
+  schedule; uniform 2048 is 100 ms faster than geometric on 8 k prompts (compute), contention costs it 13–25 ms; throughput identical.
+* **Erratum to Phase III:** the geometric schedule's "same compute as uniform 2048" was a pooled-mean artefact; per class it costs +100 ms (+13 %)
+  on 8 k prompts (PHASE3_REPORT §12.4, memo item 10 amended).
+* Layer-wise KV transfer: not in any SGLang release (open roadmap item; PRs #19931 / #23515 / #28529 closed unmerged); PR #28529's fork branch
+  installed in `venvs/sglang-lp` (sglang dev @ 2c88fb2, torch 2.11, flashinfer 0.6.12); smoke test 18449960: engages (post-forward transfer
+  1156 → 0.84 MB), outputs identical, composes with chunked prefill; crossed comparison 18450553 submitted (`p4_lp_cross.sbatch`).
+
 ## 2026-11-26 — Phase III H follow-up (branch `phase3`, results in `results/della_p3h/`, unfrozen; report §12)
 
 * 05:00– **Two candidate mechanisms and seven classical ideas queued** after the campaign closed (user request).  New results directory

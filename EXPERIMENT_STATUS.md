@@ -102,6 +102,16 @@ b14v / b14 / b14x / b14d, `slurm/p3_xnode.sbatch`, `slurm/p3_serving.sbatch` (pl
 | E17 | H | Receiver-driven credit controller vs static path-share pacing (3 nodes, 2 reps) | `credit_controller.py` (receiver / composed modes, loop period), blocks b19 / b19b / b19c | **Completed** (18414727, 18415651, 18416429): continuous = static; bursty B1: 100 ms loops protect nothing (receiver-mode reclaims idle windows, +13 % utilisation); **10–25 ms composed loops hold A's p95 at its entitlement (0.30–0.32, = static 1/6) with B2 at 1.5–1.8× the protective static pace and the highest utilisation (9.1 GB/s)**; max completion still above static 1/6 (statistical, not worst-case) | report §12.4 (6) |
 | E18 | D/E | Classical-theory checks: Kingman (over-predicts the wait ratio 2×), critical-path decode-slack rule (reproduces violation fractions), C+slack model (held-out MAE 21.6 ms, viol50 error 0.03 vs 0.07 for C) | `p3_theory.py`, `p3_models.py` (S) | **Completed** | report §12.4 |
 
+## F. Phase IV — the frozen chunk schedule against independent inference jobs (results `results/della_p4/`, 2026-11-26)
+
+Plan frozen with predictions before any output: [reports/PHASE4_PLAN.md](reports/PHASE4_PLAN.md); report [reports/PHASE4_REPORT.md](reports/PHASE4_REPORT.md).
+
+| # | Experiment | Implementation | Status | Job / notes |
+|---|---|---|---|---|
+| F1 | Four stacks per node pair (A + three independent Qwen3-8B competitors), schedules u2048 / u1024 / g8192, natural and aligned competitor traces, isolated paced references, three repetitions with rotated order | `slurm/p4_multi.sbatch`, `tenant_trace_client.py` (explicit arrivals), `analysis/p4_predict.py`, `analysis/p4_multi.py` | **Completed** (18448243–5): competitors on the wire 17–18 %, A's transfers overlapped 27–31 % (natural) / 43–63 % (aligned), overlapped transfers at half rate; **0.00–0.19 % of A's tokens beyond the reference + 50 ms for every schedule**; uniform 2048 fastest for 8 k prompts (825–838 ms vs 924–934), geometric costs ~100 ms prefill compute for a 13–25 ms network term; throughput identical | report §3–4, fig_p4_1 / fig_p4_2 |
+| F2 | Layer-wise KV transfer: availability check, fork-branch install, smoke test | PR #28529 branch in `venvs/sglang-lp`, `slurm/p4_lp_smoke.sbatch`, `analysis/p4_lp_smoke.py` | **Completed** (18449960): not in any release; the branch engages (426 layer-group chunks / 17 requests; post-forward transfer 1156 → 0.84 MB), outputs identical, composes with chunked prefill | report §5 |
+| F3 | Layer pipelining × chunk size under the same competitors (A on the fork venv, same-engine alone control) | `slurm/p4_lp_cross.sbatch`, `analysis/p4_lp_cross.py` | **Running** (18450553) | report §5a |
+
 ## B. Not yet done (targets for Della; plan in [RESEARCH_PLAN.md](RESEARCH_PLAN.md))
 
 | # | Research question | Experiment | Hardware needed | Communication mechanism | Implementation | Status | Notes |
