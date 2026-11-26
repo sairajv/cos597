@@ -101,7 +101,7 @@ def run_flow(tenant, fidx, cfg, is_sender, master, port, t0, stop_at, out_path, 
     dist.init_process_group("nccl", rank=rank, world_size=2, init_method=f"tcp://{master}:{port}", timeout=__import__("datetime").timedelta(seconds=300))
     store = dist.distributed_c10d._get_default_store()   # the rendezvous TCP store doubles as the control channel (Phase III burst protocol)
     nbytes = int(cfg["bytes"]); pace = float(cfg.get("pace_gbps", 0.0)) * 1e9
-    chunk = int(cfg.get("chunk", 0)) or (min(nbytes, 4 << 20) if pace > 0 else nbytes)   # pacing needs chunks: 4 MB unless given
+    chunk = int(cfg.get("chunk", 0)) or (min(nbytes, 4 << 20) if (pace > 0 or cfg.get("pace_file")) else nbytes)   # pacing needs chunks: 4 MB unless given
     nch = math.ceil(nbytes / chunk)
     buf = torch.full((nbytes,), 0xA5 if is_sender else 0, dtype=torch.uint8, device=f"cuda:{dev}")
     torch.cuda.synchronize(dev)
@@ -109,28 +109,46 @@ def run_flow(tenant, fidx, cfg, is_sender, master, port, t0, stop_at, out_path, 
         v = buf[off:off + n]
         return dist.isend(v, 1) if is_sender else dist.irecv(v, 0)
     burst_bytes = float(cfg.get("burst_bytes", 0.0)); bucket = {"tokens": burst_bytes, "t": None}   # Phase III H: a real token bucket across transfers
+    # Phase III H (b19): receiver-driven credits emulated through a shared file: a controller on the receiving node writes {flow: GB/s};
+    # a sender whose config names `pace_file` re-reads its rate every 100 ms (pace_gbps is the initial value).  Senders publish their
+    # presence/demand in <pace_file>.demand.<name> so the controller can run max-min over the active flows.
+    pace_file = cfg.get("pace_file"); pace_state = {"t": 0.0, "pace": pace}
+    def current_pace():
+        if not pace_file or not is_sender: return pace
+        now = time.perf_counter()
+        if now - pace_state["t"] > 0.1:
+            pace_state["t"] = now
+            try:
+                d = json.load(open(pace_file)); v = d.get(name, d.get(tenant))
+                if v is not None: pace_state["pace"] = float(v) * 1e9
+            except Exception: pass
+        return pace_state["pace"]
+    if pace_file and is_sender:
+        try: open(f"{pace_file}.demand.{name}", "w").write(json.dumps({"flow": name, "src_node": cfg.get("src_node"), "dst_node": cfg.get("dst_node"), "qps": int(cfg.get("env", {}).get("NCCL_IB_QPS_PER_CONNECTION", 1)), "weight": float(cfg.get("weight", 1.0)), "pattern": cfg.get("pattern"), "t": time.time()}))
+        except Exception: pass
     def transfer():
         """issue the whole transfer (chunked, optionally paced); returns (t_issue, t_done) host seconds.  One message is
         outstanding at a time (w.wait() + synchronize per chunk), so outstanding work is bounded by one chunk.
         Pacing: without burst_bytes, a per-transfer virtual clock (the first chunk of every transfer is free: Phase II semantics);
         with burst_bytes > 0, a token bucket at `pace` B/s with capacity burst_bytes that persists across transfers and refills while
         the tenant is idle, so an intermittent tenant may send burst_bytes at line rate and is then held to `pace`."""
-        t_issue = time.perf_counter(); sent = 0
+        t_issue = time.perf_counter(); sent = 0; p_now = current_pace()
         for j in range(nch):
             off = j * chunk; n = min(chunk, nbytes - off)
-            if pace > 0 and is_sender:
+            if pace_file: p_now = current_pace()
+            if p_now > 0 and is_sender:
                 if burst_bytes > 0:
                     now = time.perf_counter()
                     if bucket["t"] is None: bucket["t"] = now
-                    bucket["tokens"] = min(burst_bytes, bucket["tokens"] + (now - bucket["t"]) * pace); bucket["t"] = now
+                    bucket["tokens"] = min(burst_bytes, bucket["tokens"] + (now - bucket["t"]) * p_now); bucket["t"] = now
                     if bucket["tokens"] < n:
-                        tgt = now + (n - bucket["tokens"]) / pace
+                        tgt = now + (n - bucket["tokens"]) / p_now
                         while time.perf_counter() < tgt: pass
                         bucket["tokens"] = n; bucket["t"] = time.perf_counter()
                     bucket["tokens"] -= n
                 elif j > 0:
                     # per-transfer virtual clock: the next chunk may not start before sent/pace seconds after the first issue
-                    tgt = t_issue + sent / pace
+                    tgt = t_issue + sent / p_now
                     while time.perf_counter() < tgt: pass
             w = one_send(off, n); w.wait(); sent += n
         torch.cuda.synchronize(dev)
@@ -276,6 +294,16 @@ def main():
     master_ba = nodes[1] if len(nodes) > 1 else master
     names = [k for k in cfg if not k.startswith("_")]
     host = socket.gethostname(); t0 = args.t0; stop_at = t0 + duration
+    ctrl = None
+    for n in names:   # Phase III H (b19): receiver-driven credits emulated by a controller on the paced flows' destination node
+        if cfg[n].get("pace_file") == "auto": cfg[n]["pace_file"] = args.out + "_credits.json"
+    pf = next((cfg[n]["pace_file"] for n in names if cfg[n].get("pace_file")), None)
+    if pf:
+        dst = next((int(cfg[n].get("dst_node", 1)) for n in names if cfg[n].get("pace_file")), 1)
+        if procid == dst:
+            import subprocess
+            json.dump({}, open(pf, "w"))
+            ctrl = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "credit_controller.py"), pf, str(cfg.get("_wire_gbps", 12.2)), str(duration + (t0 - time.time()) + 5), "A"])
     ctx = mp.get_context("spawn"); q = ctx.Queue(); procs = []; fi = 0
     cnt0 = nic_counters(); wall0 = time.time()
     sampler = None
@@ -298,6 +326,9 @@ def main():
             procs.append(ctx.Process(target=run_flow, args=(n, f, c, sender_here, mhost, port, t0, stop_at, f"{args.out}_{n}{'_f%d' % f if c.get('flows', 1) > 1 else ''}.csv", q)))
     for p in procs: p.start()
     for p in procs: p.join()
+    if ctrl is not None:
+        try: ctrl.terminate(); ctrl.wait(timeout=5)
+        except Exception: pass
     if sampler is not None: sampler[1].set(); sampler[0].join(timeout=5)
     res = {}
     while not q.empty():

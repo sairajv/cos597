@@ -1,0 +1,7 @@
+kind,t_mono,t_wall,pid,room,data
+installed,1408006.726699,1795675867.679472,2066308,,{"argv":"-m --model-path /scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218 --served-model-name pd-b968826d9c46dd6066d109eabc6255 --disaggregat","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_tenants/kv_ctl_B.json"}
+patched,1408016.961741,1795675877.914508,2066308,,{"module":"sglang.srt.disaggregation.prefill"}
+patched,1408017.358136,1795675878.310902,2066308,,{"module":"sglang.srt.managers.scheduler"}
+installed,1408017.702626,1795675878.655400,2066357,,{"argv":"-c","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_tenants/kv_ctl_B.json"}
+installed,1408017.701841,1795675878.654615,2066359,,{"argv":"-c --multiprocessing-fork","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_tenants/kv_ctl_B.json"}
+installed,1408017.704506,1795675878.657277,2066358,,{"argv":"-c --multiprocessing-fork","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_tenants/kv_ctl_B.json"}

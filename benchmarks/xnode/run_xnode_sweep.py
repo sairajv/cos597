@@ -352,6 +352,31 @@ def build(rep, link_gbps, link_gbps_host=None):
         add2("b17", "A_Bin_Bsend_qp4send_send_half", dur(A3), f"[H-path] 4-QP B2 paced to 1/2 only (predicted 1/4)", A=A3, B1=Bn(1), B2=Bn(0, pace=half, env=QP4e))
         add2("b17", "A_Bin_Bsend_in_third_burst", dur(A3), f"[H-path] B1 paced to 1/3, B2 bursting 250 ms at line rate (window law inside the node's allotment)", A=A3, B1=Bn(1, pace=third), B2=Bn(0, nbytes=64 * MB, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4))
         add2("b17", "Apaced_third_Bin_Bsend_path_third", dur(A3), f"[H-path] static partition: A, B1, B2 all paced to 1/3", A=dict(A3, pace_gbps=third), B1=Bn(1, pace=third), B2=Bn(0, pace=third))
+    # ---- b19 (three nodes): receiver-driven credit allocation (credit_controller.py on N2 writes per-flow rates every 100 ms; the paced
+    # neighbours re-read them) vs static path-share pacing, with continuous and bursty neighbours; work conservation = B2's throughput when B1 is off
+    if os.environ.get("DNF_XNODE_NODES", "2") == "3":
+        A3 = dict(A_arr(256 * MB, 0.25, 44, jitter=0.15), src_node=0, dst_node=2)
+        def Bd(src_node, pattern="continuous", env=None, static=None, **kw):
+            d = {"pattern": pattern, "bytes": GB if pattern == "continuous" else 64 * MB, "chunk": 32 * MB, "flows": 1, "src_gpu": 1 if src_node == 0 else 0, "dst_gpu": 2 if src_node == 0 else 1, "src_node": src_node, "dst_node": 2}; d.update(kw)
+            if env: d["env"] = env
+            if static: d["pace_gbps"] = static
+            else: d["pace_gbps"] = link_gbps / 3.0; d["pace_file"] = "auto"
+            return d
+        third = link_gbps / 3.0; QP4e = {"NCCL_IB_QPS_PER_CONNECTION": "4"}; W19 = {"_wire_gbps": link_gbps}
+        def add3(name, label, **t): cfg = {"_duration_s": dur(A3), "_label": label, "_env": BASE_ENV, "_nic_sample_ms": 5, "_wire_gbps": link_gbps}; cfg.update(t); runs.append(("b19", f"{name}_r{rep}", cfg))
+        add3("A_alone", "[H-credit] A alone", A=A3)
+        add3("A_paced_third", f"[H-credit] A paced to 1/3", A=dict(A3, pace_gbps=third))
+        add3("A_Bin_Bsend_static", "[H-credit] static path-share pacing: B1, B2 -> 1/3", A=A3, B1=Bd(1, static=third), B2=Bd(0, static=third))
+        add3("A_Bin_Bsend_credit", "[H-credit] receiver-driven credits (controller on N2, 100 ms loop): B1, B2 paced by the controller", A=A3, B1=Bd(1), B2=Bd(0))
+        add3("A_Bin_Bsend_qp4send_credit", "[H-credit] credits with a 4-QP B2", A=A3, B1=Bd(1), B2=Bd(0, env=QP4e))
+        add3("A_Binburst_Bsend_static", "[H-credit] B1 bursting 250 ms (depth 4), B2 static 1/3: B2 cannot use B1's off windows", A=A3, B1=Bd(1, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4, static=None, pace_gbps=0), B2=Bd(0, static=third))
+        add3("A_Binburst_Bsend_credit", "[H-credit] B1 bursting 250 ms, B2 paced by credits: work conservation (B2 should take 1/2 when B1 is off)", A=A3, B1=Bd(1, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4, pace_gbps=0), B2=Bd(0))
+        add3("A_Bin_Bsend_unpaced", "[H-credit] unpaced reference (1/4)", A=A3, B1=Bd(1, static=None, pace_gbps=0), B2=Bd(0, static=None, pace_gbps=0))
+        # the bursty / unpaced B's above carry pace_gbps 0 and no pace_file: strip the auto file from them
+        for blk, nm, cfg in runs:
+            if blk == "b19":
+                for k_, t_ in cfg.items():
+                    if isinstance(t_, dict) and t_.get("pace_gbps", 1) == 0: t_.pop("pace_file", None)
     # ---- b18 (four nodes): three sources into N2 and a second flow from A's node to a third destination
     if os.environ.get("DNF_XNODE_NODES", "2") == "4":
         A4 = dict(A_arr(256 * MB, 0.25, 44, jitter=0.15), src_node=0, dst_node=2)

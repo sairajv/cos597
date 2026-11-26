@@ -4,3 +4,4 @@
 18407960 path (3-node serving)
 18409617 allowance_b20 (2 nodes)
 18409637 shape (tail-shaped chunking)
+18409829 credit_b19 (3 nodes, 2 reps)
