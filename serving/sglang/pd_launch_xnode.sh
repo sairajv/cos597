@@ -66,7 +66,7 @@ PREFILL_CMD=("$PY" -m sglang.launch_server --model-path "$PD_MODEL" --served-mod
 DECODE_CMD=("$PY" -m sglang.launch_server --model-path "$PD_MODEL" --served-model-name "$SERVED" --disaggregation-mode decode
   --host 0.0.0.0 --port "$PD_DECODE_PORT" "${BACKEND_ARGS[@]}" "${OBS[@]}" "${EXTRA[@]}" "${DEXTRA[@]}")
 LB_CMD=("$PY" -m sglang_router.launch_router --pd-disaggregation --prefill "http://$PIP:$PD_PREFILL_PORT" "$PD_BOOTSTRAP_PORT" --decode "http://$DIP:$PD_DECODE_PORT"
-  --host 0.0.0.0 --port "$PD_LB_PORT" --policy "$PD_LB_POLICY" --worker-startup-timeout-secs 900 --worker-startup-check-interval 5 --log-level info)
+  --host 0.0.0.0 --port "$PD_LB_PORT" --prometheus-port "$(( PD_LB_PORT + 21000 ))" --policy "$PD_LB_POLICY" --worker-startup-timeout-secs 900 --worker-startup-check-interval 5 --log-level info)
 
 print_env() { cat <<EOF
 PD two-node configuration ($PD_TAG)

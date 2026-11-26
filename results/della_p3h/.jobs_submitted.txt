@@ -5,3 +5,4 @@
 18409617 allowance_b20 (2 nodes)
 18409637 shape (tail-shaped chunking)
 18409829 credit_b19 (3 nodes, 2 reps)
+18410048 tenants resubmit (18408232 failed: second router's Prometheus exporter bound the same port 29000; routers now use PD_LB_PORT+21000)
