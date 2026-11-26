@@ -832,7 +832,17 @@ their information gain.  Scripts: `p3_theory.py` (Kingman, critical path), `p3_s
    senders' demand-file write used a variable defined later in the function; the `NameError` was swallowed, so the controller saw only
    the victim, wrote an empty allocation, and every "credit" run was in fact static pacing at the initial C/3 (A 0.34–0.35 = static; with
    the bursty B1, B2 stayed at 4.1 GB/s in both arms).  Those runs are kept as `xnode_b19_nocontroller` (a second replication of static
-   path-share pacing: A 0.35 / 0.35, 4-QP B2 0.32 / 0.33); the fixed block is resubmitted as job 18414727.
+   path-share pacing: A 0.35 / 0.35, 4-QP B2 0.32 / 0.33); the fixed block ran as job 18414727 (`p3_b19_summary.md`).
+   **Result with the controller working (receiver-link max-min, 100 ms loop, two repetitions):** with two continuous neighbours it
+   computes the same C/3 for both as the static configuration and A is the same (0.34 / 0.35 vs 0.34 / 0.35; 4-QP B2 0.31 vs 0.32).
+   With B1 bursting 250 ms on / 250 ms off and B2 under the controller, the controller only knew the flows that registered (B2; the
+   unpaced bursty B1 wrote no demand file), so it held B2 at C/2 throughout: **receiver utilisation 8.7 → 9.9 GB/s and B2 4.1 → 5.75
+   GB/s (+40 %), B1 3.6 → 3.1 GB/s, A unchanged** (median share 0.50 vs 0.53, p95 0.25 in both arms — A's worst case is the per-source
+   split of N0's half during B1's bursts, which no receiver-link allocation changes).  Work conservation, yes; a better guarantee, no.
+   To protect A *and* reclaim B1's off windows the allocator must (i) know that B1 exists (presence registration) and (ii) allocate with the
+   composition rule — B2 = N0's share − A's path entitlement = C/6 during B1's bursts, C/2 when B1 is off — which is block b19b (job
+   18415651; comparison: static B2 → 1/3 [A p95 0.25, B2 4.1] and static B2 → 1/6 [predicted A p95 0.33, B2 2.0]; the composed controller
+   is predicted to keep B2 ≈ 4.1 while moving A's p95 toward 0.33, limited by the 100 ms detection lag against 250 ms bursts).
 7. **Bottleneck-structure graph (Ros-Giralt et al.) as a general predictor** for 3–4 nodes: per-link composition is already the
    two-level special case in `p3_bottleneck.py` (ingress per source node, then per-QP max-min inside the node's allotment); the
    graph form adds nothing for one receiver but is the right statement for b18's three sources — to be written as the general
