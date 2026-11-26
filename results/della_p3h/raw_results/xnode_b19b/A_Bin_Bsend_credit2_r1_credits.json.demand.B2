@@ -1,0 +1,1 @@
+{"flow": "B2", "src_node": 0, "dst_node": 2, "qps": 1, "weight": 1.0, "pattern": "continuous", "register_only": false, "t": 1795682040.991857}

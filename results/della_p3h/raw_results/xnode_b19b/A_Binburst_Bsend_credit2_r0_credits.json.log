@@ -1,0 +1,340 @@
+{"t": 1795681794.8096213, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681794.9135752, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681795.0154543, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681795.117061, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681795.2182868, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681795.3192685, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681795.42064, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681795.5219748, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681795.623378, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681795.7247534, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681795.8261166, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681795.927462, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681796.0288444, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681796.1301663, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681796.2314312, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681796.3326766, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681796.4339113, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681796.5351794, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681796.6364744, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681796.7380147, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681796.8394392, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681796.9407532, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681797.0420692, "ingress_gbps": 0.0, "active": ["A"], "alloc": {}}
+{"t": 1795681797.1474757, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681797.2505546, "ingress_gbps": 0.02, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681797.3522441, "ingress_gbps": 5.96, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681797.4536405, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681797.5550478, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681797.656426, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681797.7578347, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681797.8591952, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681797.960588, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681798.0619702, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681798.1633086, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681798.264697, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681798.366081, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681798.4674673, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681798.5688057, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681798.6702566, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681798.7715945, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681798.8731, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681798.9744523, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681799.0758286, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681799.1772206, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681799.278633, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681799.3800309, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681799.481918, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681799.586157, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681799.6877124, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681799.7890291, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681799.890359, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681799.9917033, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681800.0930636, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681800.194458, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681800.2958348, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681800.3972354, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681800.4985754, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681800.5999327, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681800.70137, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681800.8027508, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681800.9040678, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681801.0054786, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681801.1068351, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681801.2081177, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681801.3094552, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681801.4108355, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681801.512236, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681801.6136093, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681801.7149575, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681801.8163614, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681801.9177387, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681802.0190444, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681802.1203415, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681802.2217124, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681802.323084, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681802.4244218, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681802.5257745, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681802.6271539, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681802.7285416, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681802.8299212, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681802.9312916, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681803.032622, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681803.1340022, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681803.2353835, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681803.3366823, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681803.4380496, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681803.539405, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681803.6407442, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681803.7421777, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681803.8435483, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681803.9449213, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681804.0463128, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681804.1476436, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681804.2490327, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681804.3505008, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681804.4519153, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681804.5533037, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681804.654635, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681804.7560134, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681804.8573983, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681804.95876, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681805.0601392, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681805.16149, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681805.2628272, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681805.3642273, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681805.4655926, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681805.5669682, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681805.6683443, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681805.76969, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681805.8710773, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681805.9724646, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681806.0738344, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681806.1752267, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681806.2765663, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681806.3779125, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681806.4792395, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681806.5806315, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681806.6820438, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681806.7834275, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681806.8847785, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681806.9861913, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681807.0876245, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681807.1890438, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681807.2903898, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681807.3917253, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681807.4930563, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681807.5944226, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681807.6957755, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681807.7971754, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681807.8985305, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681807.9998786, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681808.1012232, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681808.2025864, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681808.303953, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681808.4053288, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681808.5066836, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681808.6080394, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681808.709412, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681808.810831, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681808.912219, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681809.0135775, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681809.114959, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681809.2163374, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681809.3177278, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681809.4192162, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681809.520584, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681809.6219418, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681809.723339, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681809.824708, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681809.9260092, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681810.0273118, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681810.1286795, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681810.2300525, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681810.3313863, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681810.4327538, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681810.534139, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681810.6355119, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681810.7368867, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681810.8382587, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681810.9395888, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681811.041013, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681811.1423864, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681811.243761, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681811.3451412, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681811.4465191, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681811.5478983, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681811.6492867, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681811.7506592, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681811.8520591, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681811.9534311, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681812.0548184, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681812.1562243, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681812.257612, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681812.3589911, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681812.460335, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681812.5616896, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681812.6630638, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681812.7644782, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681812.8658557, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681812.967245, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681813.0685904, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681813.1699636, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681813.2713437, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681813.3727016, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681813.4740646, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681813.5753846, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681813.6767147, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681813.778107, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681813.8794746, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681813.98083, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681814.0822134, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681814.1835837, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681814.2849445, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681814.3863685, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681814.487882, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681814.5892751, "ingress_gbps": 2.45, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681814.6914284, "ingress_gbps": 12.01, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681814.7947638, "ingress_gbps": 9.27, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681814.8969252, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681814.9989374, "ingress_gbps": 4.38, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681815.1017625, "ingress_gbps": 10.38, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681815.2047079, "ingress_gbps": 12.41, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681815.306772, "ingress_gbps": 8.74, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681815.4081903, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681815.509555, "ingress_gbps": 0.12, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681815.6117246, "ingress_gbps": 10.95, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681815.7145636, "ingress_gbps": 12.4, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681815.8166301, "ingress_gbps": 8.5, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681815.9184766, "ingress_gbps": 7.25, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681816.021167, "ingress_gbps": 6.06, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681816.1236901, "ingress_gbps": 11.73, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681816.2265778, "ingress_gbps": 12.4, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681816.3285437, "ingress_gbps": 8.78, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681816.4308696, "ingress_gbps": 5.78, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681816.5333529, "ingress_gbps": 6.1, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681816.6362133, "ingress_gbps": 12.38, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681816.7400367, "ingress_gbps": 12.41, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681816.842246, "ingress_gbps": 4.52, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681816.9441495, "ingress_gbps": 9.32, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681817.0471854, "ingress_gbps": 7.04, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681817.1502903, "ingress_gbps": 12.38, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681817.253342, "ingress_gbps": 12.05, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681817.3563633, "ingress_gbps": 4.59, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681817.4594257, "ingress_gbps": 9.98, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681817.5638118, "ingress_gbps": 8.08, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681817.6666708, "ingress_gbps": 12.38, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681817.7700222, "ingress_gbps": 12.38, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681817.8727398, "ingress_gbps": 4.74, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681817.9753487, "ingress_gbps": 6.61, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681818.0782673, "ingress_gbps": 8.84, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681818.181328, "ingress_gbps": 12.4, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681818.2842252, "ingress_gbps": 11.91, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681818.3867514, "ingress_gbps": 3.96, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681818.4892976, "ingress_gbps": 4.94, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681818.5920298, "ingress_gbps": 10.48, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681818.6950655, "ingress_gbps": 12.39, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681818.797711, "ingress_gbps": 9.34, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681818.899084, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681819.0009432, "ingress_gbps": 3.69, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681819.1035953, "ingress_gbps": 10.43, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681819.2060015, "ingress_gbps": 12.4, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681819.3077466, "ingress_gbps": 9.5, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681819.4106498, "ingress_gbps": 9.82, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681819.513206, "ingress_gbps": 6.8, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681819.6161497, "ingress_gbps": 11.09, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681819.7191124, "ingress_gbps": 12.41, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681819.821737, "ingress_gbps": 7.85, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681819.924326, "ingress_gbps": 4.94, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681820.026883, "ingress_gbps": 8.9, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681820.1295624, "ingress_gbps": 11.95, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681820.232582, "ingress_gbps": 12.42, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681820.335184, "ingress_gbps": 5.54, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681820.437361, "ingress_gbps": 9.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681820.5401099, "ingress_gbps": 6.64, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681820.6431441, "ingress_gbps": 12.42, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681820.7460346, "ingress_gbps": 12.41, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681820.8485184, "ingress_gbps": 6.9, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681820.9517248, "ingress_gbps": 2.06, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681821.0557904, "ingress_gbps": 8.79, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681821.158705, "ingress_gbps": 12.42, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681821.2616794, "ingress_gbps": 12.38, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681821.364279, "ingress_gbps": 8.25, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681821.46612, "ingress_gbps": 1.32, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681821.568776, "ingress_gbps": 9.85, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681821.6717653, "ingress_gbps": 12.4, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681821.774768, "ingress_gbps": 12.41, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681821.8778856, "ingress_gbps": 3.76, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681821.9804456, "ingress_gbps": 1.98, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681822.0824518, "ingress_gbps": 11.1, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681822.1854403, "ingress_gbps": 12.4, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681822.2881129, "ingress_gbps": 10.76, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681822.3905349, "ingress_gbps": 1.98, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681822.4933867, "ingress_gbps": 7.81, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681822.5961251, "ingress_gbps": 9.93, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681822.6991134, "ingress_gbps": 12.42, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681822.802127, "ingress_gbps": 12.41, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681822.9042492, "ingress_gbps": 2.77, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681823.005627, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681823.10768, "ingress_gbps": 10.42, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681823.211565, "ingress_gbps": 12.16, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681823.3151007, "ingress_gbps": 7.23, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681823.4177155, "ingress_gbps": 8.89, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681823.5205646, "ingress_gbps": 6.14, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681823.6233506, "ingress_gbps": 11.61, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681823.7263315, "ingress_gbps": 12.41, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681823.8290334, "ingress_gbps": 8.95, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681823.9315796, "ingress_gbps": 2.81, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681824.034385, "ingress_gbps": 7.5, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681824.1372488, "ingress_gbps": 12.38, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681824.2404165, "ingress_gbps": 12.41, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681824.342498, "ingress_gbps": 7.33, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681824.4508007, "ingress_gbps": 2.17, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681824.5531542, "ingress_gbps": 8.69, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681824.656842, "ingress_gbps": 12.4, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681824.7599335, "ingress_gbps": 12.38, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681824.8621914, "ingress_gbps": 3.69, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681824.9635835, "ingress_gbps": 0.89, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681825.065647, "ingress_gbps": 6.59, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681825.1686494, "ingress_gbps": 12.4, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681825.271473, "ingress_gbps": 12.4, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681825.3741794, "ingress_gbps": 3.17, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681825.476877, "ingress_gbps": 5.99, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681825.57949, "ingress_gbps": 10.75, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681825.6825042, "ingress_gbps": 12.4, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681825.7848432, "ingress_gbps": 9.67, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681825.8862169, "ingress_gbps": 2.67, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681825.988276, "ingress_gbps": 0.56, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681826.090976, "ingress_gbps": 10.02, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681826.1937742, "ingress_gbps": 12.4, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681826.2969897, "ingress_gbps": 12.19, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681826.4010508, "ingress_gbps": 3.77, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681826.5025253, "ingress_gbps": 1.1, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681826.6046178, "ingress_gbps": 9.4, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681826.7076168, "ingress_gbps": 12.42, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681826.8103943, "ingress_gbps": 6.16, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681826.9144096, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681827.0178034, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681827.1203914, "ingress_gbps": 10.38, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681827.2247524, "ingress_gbps": 12.4, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681827.3284144, "ingress_gbps": 6.26, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681827.4325395, "ingress_gbps": 3.13, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681827.5360978, "ingress_gbps": 7.27, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681827.6400654, "ingress_gbps": 12.42, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681827.7451184, "ingress_gbps": 12.4, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681827.8479931, "ingress_gbps": 3.7, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681827.9498694, "ingress_gbps": 1.91, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681828.0531888, "ingress_gbps": 8.61, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681828.1573453, "ingress_gbps": 12.42, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681828.2613144, "ingress_gbps": 12.41, "active": ["A", "B1", "B2"], "alloc": {"B2": 2.034}}
+{"t": 1795681828.364186, "ingress_gbps": 4.42, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681828.4675167, "ingress_gbps": 4.76, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681828.5719657, "ingress_gbps": 6.38, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681828.6753726, "ingress_gbps": 4.48, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681828.778525, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681828.880261, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681828.9835823, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681829.0881257, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681829.1955628, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681829.297458, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}
+{"t": 1795681829.3992035, "ingress_gbps": 0.0, "active": ["A", "B2"], "alloc": {"B2": 6.101}}

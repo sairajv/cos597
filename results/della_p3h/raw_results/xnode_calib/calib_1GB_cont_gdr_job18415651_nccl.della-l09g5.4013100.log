@@ -1,0 +1,56 @@
+della-l09g5:4013100:4013100 [0] NCCL INFO cudaDriverVersion 13040
+della-l09g5:4013100:4013100 [0] NCCL INFO Bootstrap: Using ib0:172.28.6.5<0>
+della-l09g5:4013100:4013100 [0] NCCL INFO NCCL version 2.27.3+cuda12.9
+della-l09g5:4013100:4013100 [0] NCCL INFO Comm config Blocking set to 1
+della-l09g5:4013100:4013132 [0] NCCL INFO NET/Plugin: Could not find: libnccl-net.so. 
+della-l09g5:4013100:4013132 [0] NCCL INFO NCCL_IB_HCA set to mlx5_0
+della-l09g5:4013100:4013132 [0] NCCL INFO NET/IB : Using [0]mlx5_0:1/IB [RO]; OOB ib0:172.28.6.5<0>
+della-l09g5:4013100:4013132 [0] NCCL INFO Initialized NET plugin IB
+della-l09g5:4013100:4013132 [0] NCCL INFO Assigned NET plugin IB to comm
+della-l09g5:4013100:4013132 [0] NCCL INFO Using network IB
+della-l09g5:4013100:4013132 [0] NCCL INFO DMA-BUF is available on GPU device 0
+della-l09g5:4013100:4013132 [0] NCCL INFO ncclCommInitRankConfig comm 0x557e51187650 rank 1 nranks 2 cudaDev 0 nvmlDev 0 busId 1000 commId 0x3e3cfa5f40254f48 - Init START
+della-l09g5:4013100:4013132 [0] NCCL INFO RAS client listening socket at 127.0.0.1<28028>
+della-l09g5:4013100:4013132 [0] NCCL INFO Bootstrap timings total 0.001547 (create 0.000050, send 0.000259, recv 0.000428, ring 0.000090, delay 0.000004)
+della-l09g5:4013100:4013132 [0] NCCL INFO NCCL_P2P_DISABLE set by environment to 1
+della-l09g5:4013100:4013132 [0] NCCL INFO Setting affinity for GPU 0 to 0-7
+della-l09g5:4013100:4013132 [0] NCCL INFO comm 0x557e51187650 rank 1 nRanks 2 nNodes 2 localRanks 1 localRank 0 MNNVL 0
+della-l09g5:4013100:4013132 [0] NCCL INFO Trees [0] -1/-1/-1->1->0 [1] 0/-1/-1->1->-1
+della-l09g5:4013100:4013132 [0] NCCL INFO P2P Chunksize set to 131072
+della-l09g5:4013100:4013132 [0] NCCL INFO PROFILER/Plugin: Could not find: libnccl-profiler.so. 
+della-l09g5:4013100:4013135 [0] NCCL INFO [Proxy Service] Device 0 CPU core 6
+della-l09g5:4013100:4013136 [0] NCCL INFO [Proxy Service UDS] Device 0 CPU core 1
+della-l09g5:4013100:4013132 [0] NCCL INFO threadThresholds 8/8/64 | 16/8/64 | 512 | 512
+della-l09g5:4013100:4013132 [0] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 2 p2p channels per peer
+della-l09g5:4013100:4013132 [0] NCCL INFO TUNER/Plugin: Could not find: libnccl-tuner.so. Using internal tuner plugin.
+della-l09g5:4013100:4013132 [0] NCCL INFO ncclCommInitRankConfig comm 0x557e51187650 rank 1 nranks 2 cudaDev 0 nvmlDev 0 busId 1000 commId 0x3e3cfa5f40254f48 - Init COMPLETE
+della-l09g5:4013100:4013132 [0] NCCL INFO Init timings - ncclCommInitRankConfig: rank 1 nranks 2 total 0.15 (kernels 0.12, alloc 0.01, bootstrap 0.00, allgathers 0.00, topo 0.00, graphs 0.00, connections 0.00, rest 0.00)
+della-l09g5:4013100:4013137 [0] NCCL INFO NCCL_SHM_DISABLE set by environment to 1.
+della-l09g5:4013100:4013137 [0] NCCL INFO NCCL_NET_GDR_LEVEL set by environment to SYS
+della-l09g5:4013100:4013138 [0] NCCL INFO [Proxy Progress] Device 0 CPU core 6
+della-l09g5:4013100:4013137 [0] NCCL INFO Channel 00/1 : 0[0] -> 1[0] [receive] via NET/IB/0/GDRDMA/Shared
+della-l09g5:4013100:4013137 [0] NCCL INFO Channel 01/1 : 0[0] -> 1[0] [receive] via NET/IB/0/GDRDMA/Shared
+della-l09g5:4013100:4013100 [0] NCCL INFO Comm config Blocking set to 1
+della-l09g5:4013100:4013139 [0] NCCL INFO Assigned NET plugin IB to comm
+della-l09g5:4013100:4013139 [0] NCCL INFO Using network IB
+della-l09g5:4013100:4013139 [0] NCCL INFO DMA-BUF is available on GPU device 0
+della-l09g5:4013100:4013139 [0] NCCL INFO ncclCommInitRankConfig comm 0x557e5140e370 rank 1 nranks 2 cudaDev 0 nvmlDev 0 busId 1000 commId 0xa52c3f030fad6c77 - Init START
+della-l09g5:4013100:4013139 [0] NCCL INFO Bootstrap timings total 0.001046 (create 0.000043, send 0.000140, recv 0.000501, ring 0.000165, delay 0.000000)
+della-l09g5:4013100:4013139 [0] NCCL INFO Setting affinity for GPU 0 to 0-7
+della-l09g5:4013100:4013139 [0] NCCL INFO comm 0x557e5140e370 rank 1 nRanks 2 nNodes 2 localRanks 1 localRank 0 MNNVL 0
+della-l09g5:4013100:4013139 [0] NCCL INFO Trees [0] -1/-1/-1->1->0 [1] 0/-1/-1->1->-1
+della-l09g5:4013100:4013139 [0] NCCL INFO P2P Chunksize set to 131072
+della-l09g5:4013100:4013140 [0] NCCL INFO [Proxy Service] Device 0 CPU core 6
+della-l09g5:4013100:4013141 [0] NCCL INFO [Proxy Service UDS] Device 0 CPU core 3
+della-l09g5:4013100:4013139 [0] NCCL INFO threadThresholds 8/8/64 | 16/8/64 | 512 | 512
+della-l09g5:4013100:4013139 [0] NCCL INFO 2 coll channels, 2 collnet channels, 0 nvls channels, 2 p2p channels, 2 p2p channels per peer
+della-l09g5:4013100:4013139 [0] NCCL INFO ncclCommInitRankConfig comm 0x557e5140e370 rank 1 nranks 2 cudaDev 0 nvmlDev 0 busId 1000 commId 0xa52c3f030fad6c77 - Init COMPLETE
+della-l09g5:4013100:4013139 [0] NCCL INFO Init timings - ncclCommInitRankConfig: rank 1 nranks 2 total 0.01 (kernels 0.00, alloc 0.00, bootstrap 0.00, allgathers 0.00, topo 0.00, graphs 0.00, connections 0.00, rest 0.00)
+della-l09g5:4013100:4013143 [0] NCCL INFO [Proxy Progress] Device 0 CPU core 6
+della-l09g5:4013100:4013142 [0] NCCL INFO Channel 00/0 : 0[0] -> 1[0] [receive] via NET/IB/0/GDRDMA
+della-l09g5:4013100:4013142 [0] NCCL INFO Channel 01/0 : 0[0] -> 1[0] [receive] via NET/IB/0/GDRDMA
+della-l09g5:4013100:4013142 [0] NCCL INFO Channel 00/0 : 1[0] -> 0[0] [send] via NET/IB/0/GDRDMA
+della-l09g5:4013100:4013142 [0] NCCL INFO Channel 01/0 : 1[0] -> 0[0] [send] via NET/IB/0/GDRDMA
+della-l09g5:4013100:4013142 [0] NCCL INFO Connected all rings, use ring PXN 0 GDR 1
+della-l09g5:4013100:4013100 [0] NCCL INFO comm 0x557e5140e370 rank 1 nranks 2 cudaDev 0 busId 1000 - Destroy COMPLETE
+della-l09g5:4013100:4013100 [0] NCCL INFO comm 0x557e51187650 rank 1 nranks 2 cudaDev 0 busId 1000 - Destroy COMPLETE

@@ -1,0 +1,18 @@
+{"out": "/home/sv4318/cos597/results/della_p3h/raw_results/xnode_calib/calib_1GB_cont_gdr_job18416429", "role": "N2", "host": "della-l08g6", "results": {}, "transports": [], "exit": []}
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+{"out": "/home/sv4318/cos597/results/della_p3h/raw_results/xnode_calib/calib_1GB_cont_gdr_job18416429", "role": "N1", "host": "della-l08g5", "results": {"A:1": {"rows": 114, "integrity_ok": true, "realized": {"n_msgs": 113}}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0]}
+{"out": "/home/sv4318/cos597/results/della_p3h/raw_results/xnode_calib/calib_1GB_cont_gdr_job18416429", "role": "N0", "host": "della-l08g3", "results": {"A:0": {"rows": 113, "integrity_ok": true, "realized": {"n_msgs": 113, "bytes": 121332826112, "span_s": 9.928187755867839, "gbps_avg": 12.221044675579275, "busy_frac": 0.9998877914711908, "msg_ms_med": 87.8174239769578}}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0]}
+calibrated uncontended link rate [gdr]: 12.22 GB/s over 112 transfers (transports ['NET/IB/0/GDRDMA', 'NET/IB/0/GDRDMA/Shared'])
+{"out": "/home/sv4318/cos597/results/della_p3h/raw_results/xnode_calib/calib_1GB_cont_host_job18416429", "role": "N2", "host": "della-l08g6", "results": {}, "transports": [], "exit": []}
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+{"out": "/home/sv4318/cos597/results/della_p3h/raw_results/xnode_calib/calib_1GB_cont_host_job18416429", "role": "N1", "host": "della-l08g5", "results": {"A:1": {"rows": 50, "integrity_ok": true, "realized": {"n_msgs": 49}}}, "transports": ["NET/IB/0", "NET/IB/0/Shared"], "exit": [0]}
+{"out": "/home/sv4318/cos597/results/della_p3h/raw_results/xnode_calib/calib_1GB_cont_host_job18416429", "role": "N0", "host": "della-l08g3", "results": {"A:0": {"rows": 49, "integrity_ok": true, "realized": {"n_msgs": 49, "bytes": 52613349376, "span_s": 10.107540799770504, "gbps_avg": 5.205356121559718, "busy_frac": 0.9999371794246215, "msg_ms_med": 206.02339506149292}}}, "transports": ["NET/IB/0", "NET/IB/0/Shared"], "exit": [0]}
+calibrated uncontended link rate [host]: 5.21 GB/s over 48 transfers (transports ['NET/IB/0', 'NET/IB/0/Shared'])
+10 runs planned (link_gbps=12.220781002668552, A gpu 0, B gpu 1)
+[1/10] 03:37:54 b19c/A_Binburst_Bsend_credit_p10_r0: [H-credit3] composed controller at a 10 ms loop (sender re-reads every 10 ms), B1 bursting registered

@@ -1,8 +1,8 @@
 {
  "label": "4 QP bursts 0.25 s on / 0.25 s off, 64 MB messages, amp 0 GB/s",
  "role": "B",
- "host": "della-l08g2",
- "master": "della-l08g1",
+ "host": "della-l08g4",
+ "master": "della-l08g2",
  "config": {
   "B": {
    "src_gpu": 1,
@@ -22,16 +22,16 @@
   "NCCL_SHM_DISABLE": "1",
   "NCCL_IB_HCA": "mlx5_0"
  },
- "t0": 1795678665.0,
+ "t0": 1795681435.0,
  "duration_s": 130,
- "wall_start": 1795678640.904548,
- "wall_end": 1795678795.3339977,
+ "wall_start": 1795681411.0938687,
+ "wall_end": 1795681565.7354474,
  "results": {
   "B:1": {
-   "rows": 8777,
+   "rows": 9341,
    "integrity_ok": true,
    "realized": {
-    "n_msgs": 8776
+    "n_msgs": 9340
    }
   }
  },
@@ -44,27 +44,27 @@
  ],
  "nic_counters_before": {
   "mlx5_0:1": {
-   "port_xmit_data": 7377899121958,
-   "port_rcv_data": 15905618370221,
-   "port_xmit_packets": 9490851094,
-   "port_rcv_packets": 17631249020,
-   "port_xmit_wait": 601455698,
+   "port_xmit_data": 9649401527601,
+   "port_rcv_data": 27641401743964,
+   "port_xmit_packets": 12416912963,
+   "port_rcv_packets": 29193077606,
+   "port_xmit_wait": 3,
    "port_rcv_errors": 0,
    "port_xmit_discards": 0
   }
  },
  "nic_counters_after": {
   "mlx5_0:1": {
-   "port_xmit_data": 7378179651772,
-   "port_rcv_data": 16065506425660,
-   "port_xmit_packets": 9505285316,
-   "port_rcv_packets": 17804183935,
-   "port_xmit_wait": 601470882,
+   "port_xmit_data": 9649615130022,
+   "port_rcv_data": 27810737760667,
+   "port_xmit_packets": 12432109947,
+   "port_rcv_packets": 29376310542,
+   "port_xmit_wait": 6,
    "port_rcv_errors": 0,
    "port_xmit_discards": 0
   }
  },
- "slurm_job": "18409637",
+ "slurm_job": "18414232",
  "cuda_visible_devices": "0,1",
  "nic_sample_ms": 5.0
 }
