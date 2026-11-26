@@ -2,3 +2,5 @@
 18407958 path_b18 (4 nodes)
 18408232 tenants (two stacks; B 16 k prompts at 0.4 req/s, 8-QP engine, allowances 32-1500 MB; 18407959 and 18408179 cancelled before start)
 18407960 path (3-node serving)
+18409617 allowance_b20 (2 nodes)
+18409637 shape (tail-shaped chunking)

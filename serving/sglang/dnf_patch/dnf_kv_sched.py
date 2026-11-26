@@ -300,7 +300,38 @@ def patch_prefill(mod):
     _log("patched", module=mod.__name__)
 
 
-TARGETS = {"sglang.srt.disaggregation.mooncake.conn": patch_conn, "sglang.srt.disaggregation.prefill": patch_prefill}
+def patch_scheduler(mod):
+    """Phase III H (2026-11-26): tail-shaped prefill chunking.  The exposed communication of a request is its LAST chunk's KV minus the
+    compute that follows it (PHASE3_REPORT §6), so instead of uniformly small chunks (compute cost) the schedule keeps large early chunks
+    and makes the final chunk small: for the request at the head of the prefill (the in-progress chunked request, else the first waiting
+    request) with R tokens remaining, the next chunk is R if R <= tail, else min(max, R - tail) so that exactly `tail` tokens remain for the
+    last chunk.  Controlled through the JSON control file: chunk_tail (tokens, 0 = off), chunk_max (tokens, default 8192); the stack's
+    --chunked-prefill-size must be >= chunk_max.  Implemented by setting scheduler.chunked_prefill_size before each batch is planned."""
+    Sch = mod.Scheduler; orig = Sch.get_new_batch_prefill
+    def get_new_batch_prefill(self, *a, **kw):
+        cfg = CTL.refresh(); tail = int(cfg.get("chunk_tail", 0) or 0); cmax = int(cfg.get("chunk_max", 8192) or 8192)
+        base = getattr(self, "_dnf_base_chunk", None)
+        if base is None: self._dnf_base_chunk = base = self.chunked_prefill_size
+        if tail > 0:
+            req = self.chunked_req if getattr(self, "chunked_req", None) is not None else (self.waiting_queue[0] if getattr(self, "waiting_queue", None) else None)
+            size = base
+            if req is not None:
+                try:
+                    R = len(req.origin_input_ids) - int(getattr(req, "prefix_len", 0) or 0)
+                    size = R if R <= tail else min(cmax, R - tail)
+                    size = max(int(getattr(self, "page_size", 1) or 1), size)
+                except Exception as e:
+                    _log("chunk_sched_error", error=repr(e))
+            if size != self.chunked_prefill_size:
+                self.chunked_prefill_size = size; _log("chunk_sched", size=size, room=getattr(getattr(req, "disagg_kv_sender", None), "bootstrap_room", "") if req is not None else "")
+        elif self.chunked_prefill_size != base:
+            self.chunked_prefill_size = base
+        return orig(self, *a, **kw)
+    Sch.get_new_batch_prefill = get_new_batch_prefill
+    _log("patched", module=mod.__name__)
+
+
+TARGETS = {"sglang.srt.disaggregation.mooncake.conn": patch_conn, "sglang.srt.disaggregation.prefill": patch_prefill, "sglang.srt.managers.scheduler": patch_scheduler}
 
 
 class _Hook(importlib.abc.MetaPathFinder):

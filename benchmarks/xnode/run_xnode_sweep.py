@@ -283,6 +283,21 @@ def build(rep, link_gbps, link_gbps_host=None):
     add2("b14d", "A256MB_paced_half", dur(A), f"[B2d] A alone paced to 1/2 link", A=A_arr(256 * MB, 0.25, 44, jitter=0.15, pace=half))
     add2("b14d", "A64MB_alone", dur(A64), "[B2d] A=64MB alone", A=A64)
     add2("b14d", "A64MB_paced_half", dur(A64), f"[B2d] A=64MB alone paced to 1/2 link", A=A_arr(64 * MB, 0.25, 44, jitter=0.15, pace=half))
+    # ---- Phase III H (2026-11-26): the mediator's burst allowance with a real token bucket (block b20, two nodes).  Neighbour B: 4 QPs,
+    # intermittent demand (1 GB every 0.33 s = 50 % load, the b11 "batches" pattern), paced to C/2 with bucket capacity b in
+    # {0 = unpaced, 32, 128, 256, 512, 1024, 2048 MB}; victim 256 MB random arrivals.  Prediction (§2 window law, window = b / (r_on - C/2)
+    # with r_on = C x 4/5.3): b <= 128 MB (<= 35 ms) harmless, b >= 1 GB (>= 270 ms) the full per-lane loss for overlapping transfers.
+    A = A_arr(256 * MB, 0.25, 44, jitter=0.15); bper = GB / (half * 1e9)
+    def Bbatch(pace=None, burst_mb=0, qps=4):
+        d = {"pattern": "arrivals", "bytes": GB, "period_s": round(bper, 3), "n": int(dur(A) / bper) + 1, "warm_s": 0.5, "seed": 3, "src_gpu": GB_, "dst_gpu": GB_, "env": {"NCCL_IB_QPS_PER_CONNECTION": str(qps)}}
+        if pace: d["pace_gbps"] = pace; d["chunk"] = 32 * MB; d["burst_bytes"] = int(burst_mb * 1e6)
+        return d
+    add2("b20", "A256MB_alone", dur(A), "[H-allow] A alone", A=A)
+    add2("b20", "A256MB_paced_half", dur(A), f"[H-allow] A alone paced to 1/2 link", A=A_arr(256 * MB, 0.25, 44, jitter=0.15, pace=half))
+    add2("b20", "A256MB_Bbatch_qp4_unpaced", dur(A), "[H-allow] B 4 QPs, 1 GB every 0.33 s (50 % load), unpaced", A=A, B=Bbatch())
+    for bm in (32, 128, 256, 512, 1024, 2048):
+        add2("b20", f"A256MB_Bbatch_qp4_half_b{bm}", dur(A), f"[H-allow] B 4 QPs, 1 GB batches at 50 % load, paced to C/2 with a {bm} MB bucket", A=A, B=Bbatch(pace=half, burst_mb=bm))
+    add2("b20", "A256MB_Bbatch_qp1_unpaced", dur(A), "[H-allow] B 1 QP, same batches, unpaced (lane-equal control)", A=A, B=Bbatch(qps=1))
     # ---- Phase III F (2026-11-26): multiple shared bottlenecks, three nodes (needs DNF_XNODE_NODES=3).  Victim A: N0 GPU 0 -> N2 GPU 0.
     # Shared SENDER = a neighbour on N0 GPU 1 -> N2 (A's egress HCA and N2's ingress); shared RECEIVER = a neighbour on N1 -> N2 (N2's ingress
     # only).  Entitlement model under test: path-level weighted max-min (equal weights: A, B1, B2 each entitled to 1/3 of any link all three

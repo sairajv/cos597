@@ -1,0 +1,2 @@
+job_id,job_name,step,node,start,end,rc,note
+18408232,dnf-p3-tenants,calib,della-l08g2,della-l08g5,2026-11-26 01:48:24,2026-11-26 01:48:56,0,"wire=12.236 GB/s "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"]"

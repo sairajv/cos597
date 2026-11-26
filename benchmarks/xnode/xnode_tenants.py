@@ -33,6 +33,7 @@ Tenant configuration (JSON object per tenant; keys starting with "_" are run-lev
   src_gpu, dst_gpu   local CUDA device index on the sending and receiving node [0]
   pace_gbps    > 0: software pacing of this tenant's transfers to the given rate (GB/s, 1e9 B/s); used for the
                measured fair-share baseline (B in RESEARCH_PLAN terms): the tenant alone, limited to 1/N of the path
+  burst_bytes  with pace_gbps: token-bucket capacity across transfers (Phase III H allowance sweep); 0 = per-transfer virtual clock
   env          extra environment variables for this tenant's processes, e.g. {"NCCL_IB_QPS_PER_CONNECTION": "4"}
   period_s, n, jitter_s, warm_s, seed, start_offset_s, burst_s, idle_s   schedule parameters
 Run-level: _duration_s, _label, _env (environment for every process; NCCL_* transport selection).
@@ -107,16 +108,30 @@ def run_flow(tenant, fidx, cfg, is_sender, master, port, t0, stop_at, out_path, 
     def one_send(off, n):
         v = buf[off:off + n]
         return dist.isend(v, 1) if is_sender else dist.irecv(v, 0)
+    burst_bytes = float(cfg.get("burst_bytes", 0.0)); bucket = {"tokens": burst_bytes, "t": None}   # Phase III H: a real token bucket across transfers
     def transfer():
         """issue the whole transfer (chunked, optionally paced); returns (t_issue, t_done) host seconds.  One message is
-        outstanding at a time (w.wait() + synchronize per chunk), so outstanding work is bounded by one chunk."""
+        outstanding at a time (w.wait() + synchronize per chunk), so outstanding work is bounded by one chunk.
+        Pacing: without burst_bytes, a per-transfer virtual clock (the first chunk of every transfer is free: Phase II semantics);
+        with burst_bytes > 0, a token bucket at `pace` B/s with capacity burst_bytes that persists across transfers and refills while
+        the tenant is idle, so an intermittent tenant may send burst_bytes at line rate and is then held to `pace`."""
         t_issue = time.perf_counter(); sent = 0
         for j in range(nch):
             off = j * chunk; n = min(chunk, nbytes - off)
-            if pace > 0 and is_sender and j > 0:
-                # token bucket: the next chunk may not start before sent/pace seconds after the first issue
-                tgt = t_issue + sent / pace
-                while time.perf_counter() < tgt: pass
+            if pace > 0 and is_sender:
+                if burst_bytes > 0:
+                    now = time.perf_counter()
+                    if bucket["t"] is None: bucket["t"] = now
+                    bucket["tokens"] = min(burst_bytes, bucket["tokens"] + (now - bucket["t"]) * pace); bucket["t"] = now
+                    if bucket["tokens"] < n:
+                        tgt = now + (n - bucket["tokens"]) / pace
+                        while time.perf_counter() < tgt: pass
+                        bucket["tokens"] = n; bucket["t"] = time.perf_counter()
+                    bucket["tokens"] -= n
+                elif j > 0:
+                    # per-transfer virtual clock: the next chunk may not start before sent/pace seconds after the first issue
+                    tgt = t_issue + sent / pace
+                    while time.perf_counter() < tgt: pass
             w = one_send(off, n); w.wait(); sent += n
         torch.cuda.synchronize(dev)
         return t_issue, time.perf_counter()
