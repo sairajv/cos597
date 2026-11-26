@@ -1,1 +1,1 @@
-{"policy":"default","rate_gbps":0,"chunk_mb":32,"spread":0}
+{"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0}

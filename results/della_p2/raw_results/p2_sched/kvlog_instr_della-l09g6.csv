@@ -56,3 +56,7 @@ cfg,1384560.886493,1795655283.736591,453756,,{"policy":"slack","rate_gbps":0,"bu
 installed,1384560.886916,1795655283.737006,453756,,{"argv":"-c","ctl":"/home/sv4318/cos597/results/della_p2/raw_results/p2_sched/kv_ctl.json"}
 cfg,1384560.890423,1795655283.740518,453758,,{"policy":"slack","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":1,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
 installed,1384560.890706,1795655283.740796,453758,,{"argv":"-c --multiprocessing-fork","ctl":"/home/sv4318/cos597/results/della_p2/raw_results/p2_sched/kv_ctl.json"}
+cfg,1384721.771272,1795655444.621368,454893,,{"policy":"slack","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":1,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1384721.771487,1795655444.621576,454893,,{"argv":"scripts/nic_sample.py /home/sv4318/cos597/results/della_p2/raw_results/p2_sched/nicsample_H6_slack_alone_della-l09g6.csv 5 145","ctl":"/home/sv4318/cos597/results/della_p2/raw_results/p2_sched/kv_ctl.json"}
+cfg,1384824.500252,1795655547.350354,455279,,{"policy":"slack","rate_gbps":5.54,"burst_mb":32,"chunk_mb":32,"spread":1,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1384824.500510,1795655547.350600,455279,,{"argv":"scripts/nic_sample.py /home/sv4318/cos597/results/della_p2/raw_results/p2_sched/nicsample_H6_slack_half_della-l09g6.csv 5 145","ctl":"/home/sv4318/cos597/results/della_p2/raw_results/p2_sched/kv_ctl.json"}

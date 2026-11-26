@@ -30,7 +30,11 @@ P/D-disaggregated serving, or is coordination between communication and inferenc
    every transfer-order policy; one arriving during the long request's KV transfer is delayed 1–5 ms. The KV-sender FIFO
    contributes ≤ 50 ms uncontended (4 % of the excess in the frozen runs). The first campaign's "FIFO in the KV sender, 0.7 s"
    is corrected. (PHASE2_REPORT §1, §6; frozen runs + job 18386530.)
-6. **Does request-level scheduling add value beyond tenant fairness?** — pending (plan `sched` H6_*, S_*).
+6. **Does request-level scheduling add value beyond tenant fairness?** — No, not for this workload. Against the 4-QP neighbour,
+   least-slack ordering of the tenant's own transfers leaves 82 % of tokens > 50 ms (default 86 %) and raises the 250 ms rate
+   from 22 to 34 % by shifting delay onto the long requests; tenant-level fairness alone reaches the noise floor (1.2 %);
+   combining both equals fairness alone at δ ≥ 50 ms and is slightly worse at 25 ms. Uncontended, the policies move short-request
+   first tokens by ≤ 50 ms either way (§6). (PHASE2_REPORT §7; job 18386530.)
 7. **Do the findings generalise to multiple sender nodes?** — pending (`p2_incast.sbatch`, block b13).
 8. **Simplest mechanism that solves the measured problem?** — pending.
 9. **What remains unsolved by Justitia, Nuska, TENT, FairInference?** — see related_work/PHASE2_MECHANISMS.md; pending the evidence.

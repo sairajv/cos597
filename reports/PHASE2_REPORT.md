@@ -371,7 +371,37 @@ per transfer (`S_*_della-l09g3.kvlog.csv`; 204 of 528 fifo sub-batches were issu
 did see concurrent requests). **Limitation.** Uncontended only; under a lane-multiplying neighbour the transfer stage is 4x longer
 and the FIFO component grows accordingly (§7, H6 designs).
 
-## 7. RQ6 — hierarchical scheduling *(pending: plan `sched`)*
+## 7. RQ6 — is a hierarchical scheduler necessary? (plan `sched`, job 18386530, della-l09g3 → della-l09g6, non-exclusive, C = 11.08 GB/s)
+
+*(analysis/p2_fairness.py with DNF_P2_BASE_DIR=p2_main — the measured baseline B of §3 on the same node pair; and with
+DNF_P2_BASE=H6_slack_half — the policy-specific isolated reference; tables p2_sched_* and p2_sched_slackref_*)*
+
+Four designs on the standard trace against the 4-QP neighbour (the one case in which violations survive the measured baseline):
+
+| design | between tenants | within the tenant | tenant KV rate (GB/s) | first-token Δ vs B: 512 / 2 k / 8 k median | tokens > 25 / 50 / 100 / 250 ms (common reference B) | vs the slack policy's own C/2 reference: > 50 / 250 |
+|---|---|---|---|---|---|---|
+| default | per-QP arbitration | SGLang FIFO, whole request | 2.7 | +238 / +64 / +234 | 91 / **86** / 64 / **22 %** | 83 / 21 |
+| deadline only | per-QP arbitration | least slack first, 32 MB sub-batches, rooms spread over 8 workers | 2.6 | +218 / +65 / **+274** | 86 / **82** / 60 / **34 %** | 81 / 36 |
+| **fair sharing only** | neighbour paced to C/2 in aggregate | SGLang FIFO | 6.0 | −3 / −6 / −11 | **1.2 / 1.2 / 1.1 / 0.8 %** (floor) | 6.7 / 0 |
+| combined | neighbour paced to C/2 | least slack first | 5.9 | −1 / +0 / −2 | 5.7 / 1.2 / 1.1 / 0.8 % | 1.1 / 0 |
+| policy-specific references | — | least slack, alone unpaced / alone at C/2 | 9.4 / 5.6 | −3 / −20 / −82 (unpaced) | 0 / 0 / 0 / 0 (unpaced, vs B) | — |
+
+**Result (memo Q6).** Request-level transfer scheduling adds nothing that tenant-level fairness does not already provide, and on
+its own it cannot help: with the neighbour taking four lanes the tenant has 2.6–2.7 GB/s whatever order it sends in, and the
+least-slack policy merely moves the delay from the short requests (512-token Δ 238 → 218 ms) onto the long ones (8 k Δ 234 → 274
+ms; 72 % of their tokens > 250 ms instead of 3 %), leaving the token-violation fraction unchanged at δ = 50 ms and raising it at
+δ = 250 ms (22 → 34 %). Once the neighbour is held to its entitlement, the FIFO engine is already at the noise floor (1.2 % at
+δ ≥ 25 ms); adding the dispatcher on top costs a few points at δ = 25 ms (5.7 %, the interleaving overhead of §6) and nothing
+else. Against the slack policy's *own* isolated reference the ordering is the same (the slack reference is 2–4 ms faster per token
+than B, so "fair sharing only" shows 6.7 % at δ = 50 against it and "combined" 1.1 % — a reference effect, not a mechanism effect;
+both are reported so that neither design is favoured by its reference). **The hierarchical design is not needed for this
+workload**: the simplest mechanism that removes the measured problem is one that gives the tenant its aggregate share of the
+link (sender-side pacing of the neighbour, or a fabric class), and no scheduling inside the tenant was found that improves on
+FIFO once that holds. **Evidence.** 6 × 86 requests; sender logs with policy per transfer; neighbour rows; B from job 18385528 on the
+same pair (its repeat H agrees with it to the 1.2–3.5 % floor, §3). **Limitations.** One workload (Poisson 1 req/s, three prompt
+lengths); one neighbour type; the within-tenant policies could only act on the KV stage, which §6 showed to be a minor part of the
+tenant's own queueing — a workload whose transfers queue behind each other for longer (higher rate, longer prompts) might
+separate the policies; see §10.
 
 ## 8. RQ7 — three-node incast *(pending: `p2_incast.sbatch`)*
 
