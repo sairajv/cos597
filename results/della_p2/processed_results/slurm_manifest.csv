@@ -1,3 +1,4 @@
 job_id,job_name,step,node,start,end,rc,note
 18385526,dnf-p2-b11b12-ne,topology,della-l09g3,2026-11-25 18:45:48,2026-11-25 18:45:57,0,"bash scripts/discover_topology.sh environment/della/della-l09g3"
 18385526,dnf-p2-b11b12-ne,xnode_sweep,della-l09g3,della-l09g5,2026-11-25 18:45:58,2026-11-25 18:56:20,0,"run_xnode_sweep.py --only b11,b12"
+18386532,dnf-p2-b11b,xnode_sweep,della-l09g3,della-l09g5,2026-11-25 18:59:47,2026-11-25 19:12:13,0,"run_xnode_sweep.py --only b11b"

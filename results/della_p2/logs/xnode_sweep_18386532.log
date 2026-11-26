@@ -1,0 +1,28 @@
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+{"out": "/home/sv4318/cos597/results/della_p2/raw_results/xnode_calib/calib_1GB_cont_gdr_job18386532", "role": "A", "host": "della-l09g3", "results": {"A:0": {"rows": 111, "integrity_ok": true}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0]}
+{"out": "/home/sv4318/cos597/results/della_p2/raw_results/xnode_calib/calib_1GB_cont_gdr_job18386532", "role": "B", "host": "della-l09g5", "results": {"A:1": {"rows": 111, "integrity_ok": true}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0]}
+calibrated uncontended link rate [gdr]: 12.02 GB/s over 110 transfers (transports ['NET/IB/0/GDRDMA', 'NET/IB/0/GDRDMA/Shared'])
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+{"out": "/home/sv4318/cos597/results/della_p2/raw_results/xnode_calib/calib_1GB_cont_host_job18386532", "role": "A", "host": "della-l09g3", "results": {"A:0": {"rows": 49, "integrity_ok": true}}, "transports": ["NET/IB/0", "NET/IB/0/Shared"], "exit": [0]}
+{"out": "/home/sv4318/cos597/results/della_p2/raw_results/xnode_calib/calib_1GB_cont_host_job18386532", "role": "B", "host": "della-l09g5", "results": {"A:1": {"rows": 49, "integrity_ok": true}}, "transports": ["NET/IB/0", "NET/IB/0/Shared"], "exit": [0]}
+calibrated uncontended link rate [host]: 5.25 GB/s over 48 transfers (transports ['NET/IB/0', 'NET/IB/0/Shared'])
+6 runs planned (link_gbps=12.015581146037537, A gpu 0, B gpu 1)
+[1/6] 19:00:49 b11b/A256MB_Bburst50ms_256MB_r0: [RQ4] A vs B bursts 50 ms on / 50 ms off with 256 MB messages (true 50 % load)
+    MB_r0", "role": "B", "host": "della-l09g5", "results": {"A:1": {"rows": 44, "integrity_ok": true}, "B:1": {"rows": 381, "integrity_ok": true}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0, 0]} (35s) transports=['NET/IB/0/GDRDMA', 'NET/IB/0/GDRDMA/Shared'] nic={'A:mlx5_0:1:xmit_MB': 115249.5, 'A:mlx5_0:1:rcv_MB': 139.2, 'B:mlx5_0:1:xmit_MB': 152.8, 'B:mlx5_0:1:rcv_MB': 118668.4}
+[2/6] 19:01:24 b11b/A256MB_Bqp4_burst50ms_256MB_r0: [RQ3] A vs B 4 QPs bursts 50 ms on / 50 ms off with 256 MB messages
+    MB_r0", "role": "B", "host": "della-l09g5", "results": {"A:1": {"rows": 44, "integrity_ok": true}, "B:1": {"rows": 381, "integrity_ok": true}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0, 0]} (35s) transports=['NET/IB/0/GDRDMA', 'NET/IB/0/GDRDMA/Shared'] nic={'A:mlx5_0:1:xmit_MB': 115249.7, 'A:mlx5_0:1:rcv_MB': 139.8, 'B:mlx5_0:1:xmit_MB': 154.6, 'B:mlx5_0:1:rcv_MB': 118850.6}
+[3/6] 19:01:59 b11b/A256MB_Bburst20ms_64MB_r0: [RQ4] A vs B bursts 20 ms on / 20 ms off with 64 MB messages
+  TIMEOUT: b11b/A256MB_Bburst20ms_64MB_r0 after 274 s; partial outputs kept, stray processes killed, continuing
+[4/6] 19:06:33 b11b/A256MB_Bqp4_burst20ms_64MB_r0: [RQ3] A vs B 4 QPs bursts 20 ms on / 20 ms off with 64 MB messages
+  TIMEOUT: b11b/A256MB_Bqp4_burst20ms_64MB_r0 after 274 s; partial outputs kept, stray processes killed, continuing
+[5/6] 19:11:07 b11b/A256MB_alone_r0: [RQ4] A alone (reference for b11b)
+    ults/della_p2/raw_results/xnode_b11b/A256MB_alone_r0", "role": "B", "host": "della-l09g5", "results": {"A:1": {"rows": 44, "integrity_ok": true}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0]} (33s) transports=['NET/IB/0/GDRDMA', 'NET/IB/0/GDRDMA/Shared'] nic={'A:mlx5_0:1:xmit_MB': 12100.6, 'A:mlx5_0:1:rcv_MB': 14.9, 'B:mlx5_0:1:xmit_MB': 22.1, 'B:mlx5_0:1:rcv_MB': 13988.6}
+[6/6] 19:11:40 b11b/A256MB_paced_half_r0: [RQ4] A alone paced to 1/2 link = 6.0 GB/s
+    della_p2/raw_results/xnode_b11b/A256MB_paced_half_r0", "role": "B", "host": "della-l09g5", "results": {"A:1": {"rows": 44, "integrity_ok": true}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0]} (33s) transports=['NET/IB/0/GDRDMA', 'NET/IB/0/GDRDMA/Shared'] nic={'A:mlx5_0:1:xmit_MB': 12097.9, 'A:mlx5_0:1:rcv_MB': 14.6, 'B:mlx5_0:1:xmit_MB': 22.9, 'B:mlx5_0:1:rcv_MB': 13853.9}
+XNODE SWEEP DONE 19:12:13
