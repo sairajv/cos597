@@ -269,3 +269,13 @@ repeated.
   are labelled ([results/adroit/processed_results/ANOMALIES.md](results/adroit/processed_results/ANOMALIES.md)).
 * Reports separate what was **measured** from what is a **proposed explanation**.
 * "Slowdown" always states its baseline: uncontended, or fair-share.
+
+
+## Phase II (2026-11-25): end-to-end token-latency isolation with a measured fair-share baseline
+
+Branch `phase2`, results `results/della_p2/`. Question: is enforcing a tenant's fair share of communication sufficient for its
+per-token bound, or is communication/inference coordination needed? Read [reports/PHASE2_MEMO.md](reports/PHASE2_MEMO.md) (ten
+answers and the recommendation), then [reports/PHASE2_REPORT.md](reports/PHASE2_REPORT.md) (evidence), [EXPERIMENT_STATUS.md](EXPERIMENT_STATUS.md)
+§D, [related_work/PHASE2_MECHANISMS.md](related_work/PHASE2_MECHANISMS.md) and [related_work/POSITIONING.md](related_work/POSITIONING.md) §6.
+New code: `serving/sglang/dnf_patch/` (instrumented, paceable, schedulable KV sender), `slurm/p2_serving.sbatch`, `slurm/p2_incast.sbatch`,
+harness blocks b11–b13, `analysis/p2_*.py`, `scripts/nic_sample.py`.
