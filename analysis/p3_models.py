@@ -359,11 +359,21 @@ def process_plan(D, split, w, profiles):
             row = dict(plan=plan, split=split, cond=c, base=base_c, **pooled, stack=st, chunk=chunk, tenant=x["key"][0], idx=int(x["key"][1]), prompt_tokens=x["prompt_len"], bucket=x["bucket"], S_MB=x["prompt_len"] * KV_PER_TOKEN / 1e6, t_sched=x["t_arr"],
                        nb_present=nb["present"], nb_k=nb["k"], nb_pattern=nb["pattern"], nb_on_ms=1e3 * nb["on_s"], nb_off_ms=1e3 * nb["off_s"], nb_real_on_ms=1e3 * nb.get("realized_on_s", 0), nb_avg_gbps=nb["avg_gbps"], nb_amp_gbps=nb.get("amp_realized_gbps", nb["amp_gbps"]), nb_busy_frac=nb["busy_frac"], tenant_cap_gbps=(cap_mt or 0) / 1e9, wire_gbps=C / 1e9,
                        meas_delta_first_ms=x["meas"], meas_kv_total_ms=r.get("kv_total_ms", np.nan), base_kv_total_ms=b.get("kv_total_ms", np.nan), meas_kv_rate_gbps=r.get("kv_rate_gbps", np.nan), meas_wait_sched_ms=r.get("wait_sched_ms", np.nan), base_wait_sched_ms=b.get("wait_sched_ms", np.nan), meas_kv_stage_ms=r.get("kv_stage_ms", np.nan), base_kv_stage_ms=b.get("kv_stage_ms", np.nan))
+            slack = np.nan
+            try:
+                slack = max(0.0, float(b["ttft_ms"] - (b["wait_sched_ms"] + b["forward_ms"] + b["kv_stage_ms"])))   # decode-side time in the isolated run
+            except Exception: pass
+            row["slack_iso_ms"] = slack
             for model in MODELS:
                 for var in ("pros", "prosR"):
                     d = res_pros[model + ("R" if var == "prosR" else "")][:, i_]
                     row[f"pred_{model}_{var}_mean"] = float(d.mean()); row[f"pred_{model}_{var}_p50"] = float(np.median(d)); row[f"pred_{model}_{var}_max"] = float(d.max()); row[f"pred_{model}_{var}_min"] = float(d.min())
                     for dl in DELTAS: row[f"pviol_{model}_{var}_{dl}"] = float((d > dl).mean())
+                    if model == "C" and var == "prosR" and not np.isnan(slack):
+                        # C+slack: the decode stage absorbs an excess smaller than the request's isolated decode-side slack (PHASE3_REPORT §9, p3_theory (b))
+                        ds = np.where(d > slack, d, np.minimum(d, 0.0))
+                        row["pred_S_prosR_mean"] = float(ds.mean()); row["pred_S_prosR_p50"] = float(np.median(ds)); row["pred_S_prosR_max"] = float(ds.max()); row["pred_S_prosR_min"] = float(ds.min())
+                        for dl in DELTAS: row[f"pviol_S_prosR_{dl}"] = float((ds > dl).mean())
                 if model in res_expl:
                     row[f"pred_{model}_expl"] = float(res_expl[model][i_]); pa = expl_parts[model][i_]
                     row[f"expl_{model}_admission_ms"], row[f"expl_{model}_queue_ms"], row[f"expl_{model}_service_ms"] = pa
@@ -377,7 +387,7 @@ def evaluate(R, w, profiles):
         row = dict(plan=plan, split=g["split"].iloc[0], cond=cond, chunk=g["chunk"].iloc[0], n_req=len(g), nb_k=g["nb_k"].iloc[0], nb_pattern=g["nb_pattern"].iloc[0], nb_on_ms=g["nb_on_ms"].iloc[0], nb_real_on_ms=g["nb_real_on_ms"].iloc[0], nb_avg_gbps=g["nb_avg_gbps"].iloc[0], nb_busy=g["nb_busy_frac"].iloc[0],
                    meas_med=np.median(meas), meas_p90=q(meas, 90), meas_max=meas.max())
         for dl in DELTAS: row[f"meas_viol{dl}"] = float((meas > dl).mean())
-        for model in MODELS:
+        for model in MODELS + ("S",):
             for mode in ("pros", "prosR", "expl"):
                 col = f"pred_{model}_{mode}_mean" if mode != "expl" else f"pred_{model}_expl"
                 if col not in g or g[col].isna().all(): continue
@@ -433,7 +443,7 @@ def main():
         cols = ["plan", "cond", "chunk", "n_req", "nb_k", "nb_pattern", "nb_on_ms", "nb_real_on_ms", "nb_avg_gbps", "meas_med", "meas_p90", "meas_viol50", "meas_viol250"] + [f"{m}_pros_pred_med" for m in MODELS] + [f"{m}_prosR_pred_med" for m in MODELS] + [f"{m}_expl_pred_med" for m in MODELS if f"{m}_expl_pred_med" in Gs] + [f"{m}_prosR_viol50" for m in MODELS] + [f"{m}_expl_viol50" for m in MODELS if f"{m}_expl_viol50" in Gs] + [f"{m}_prosR_viol250" for m in MODELS] + [f"{m}_prosR_cover" for m in MODELS]
         md.append(Gs[[c for c in cols if c in Gs]].to_string(index=False, float_format=lambda x: f"{x:.2f}")); md.append("")
         agg = {}
-        for m in MODELS:
+        for m in MODELS + ("S",):
             for mode in ("pros", "prosR", "expl"):
                 if f"{m}_{mode}_mae" not in Gs: continue
                 a = dict(mae_med=Gs[f"{m}_{mode}_mae"].median(), mae_max=Gs[f"{m}_{mode}_mae"].max(), bias_med=Gs[f"{m}_{mode}_bias"].median(), mae_8k_med=Gs[f"{m}_{mode}_mae_8k"].median() if f"{m}_{mode}_mae_8k" in Gs else np.nan, bias_8k_med=Gs[f"{m}_{mode}_bias_8k"].median() if f"{m}_{mode}_bias_8k" in Gs else np.nan, viol50_abs_err=Gs[f"{m}_{mode}_violerr50"].abs().mean(), viol100_abs_err=Gs[f"{m}_{mode}_violerr100"].abs().mean(), viol250_abs_err=Gs[f"{m}_{mode}_violerr250"].abs().mean())
