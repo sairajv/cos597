@@ -19,3 +19,4 @@ PD two-node configuration (p2_mech_qp4)
 + kill -TERM 1632344 (prefill)
 + kill -TERM 1632351 (decode)
 + kill -TERM 1633043 (lb)
+[p2_mech_qp4 20:01:10] stop done
