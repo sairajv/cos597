@@ -3,3 +3,4 @@ job_id,job_name,step,node,start,end,rc,note
 18408232,dnf-p3-tenants,launch_instr,della-l08g2,della-l08g5,2026-11-26 01:48:57,2026-11-26 01:50:48,0,"patched=1 env="
 18408232,dnf-p3-tenants,launchB_qp8,della-l08g2,della-l08g5,2026-11-26 01:52:33,2026-11-26 01:52:33,1,"LAUNCH B FAILED"
 18409617,dnf-p3-allow-b20,xnode_sweep,della-l08g6,della-l09g5,2026-11-26 01:49:14,2026-11-26 01:56:01,0,"run_xnode_sweep.py --only b20"
+18407958,dnf-p3-path-b18,xnode_sweep,della-l08g5,della-l08g6,2026-11-26 01:57:00,2026-11-26 02:02:39,0,"run_xnode_sweep.py --only b18"

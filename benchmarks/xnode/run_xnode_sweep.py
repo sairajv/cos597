@@ -403,6 +403,21 @@ def build(rep, link_gbps, link_gbps_host=None):
         add2("b18", "A_3in_path_quarter", dur(A4), f"[H-path4] path-share pacing: B1, B2, B3 each -> 1/4 (predicted A = 1/4)", A=A4, B1=Bm(1, 2, 0, 1, pace=q), B3=Bm(3, 2, 0, 2, pace=q), B2=Bm(0, 2, 1, 2, pace=q))
         add2("b18", "A_2in_only", dur(A4), "[H-path4] B1 and B3 from other nodes only (per source node: A 1/3)", A=A4, B1=Bm(1, 2, 0, 1), B3=Bm(3, 2, 0, 2))
         add2("b18", "A_Bsend_other_dst", dur(A4), "[H-path4] B2 from A's node to ANOTHER destination N3 (egress shared per QP, ingress not: predicted 1/2)", A=A4, B2=Bm(0, 3, 1, 1))
+        # b18b (2026-11-26, after b18): in A_3in the neighbours split as B1 1/2, B2 1/4, B3 1/4 while A was idle -- B2 and B3 both land on
+        # N2's GPU 2, B1 alone on GPU 1: consistent with the receiver sharing per DESTINATION GPU (or receiving process), not per source
+        # node (b15 could not separate the two: its three flows had distinct destination GPUs AND N0 carried two of them).  Discriminators:
+        #   A_3in_B2toGPU1 : B2 (N0) -> GPU 1 with B1, B3 alone on GPU 2 (three GPUs). per-dst-GPU: B1+B2 1/2, B3 1/2; per-source: 1/3 each.
+        #   A_2in_samegpu  : B1 (N1) and B3 (N3) both -> GPU 1, no B2.     per-dst-GPU: A 1/2, B1 = B3 = 1/4; per-source: all 1/3.
+        #   A_Bin_sameasA  : B1 (N1) -> GPU 0 = A's destination GPU.       per-dst-GPU: A 1/4 (shares its GPU's half); per-source: 1/2.
+        #   A_3in repeated.
+        add2("b18b", "A_alone", dur(A4), "[H-path4b] A N0->N2 alone", A=A4)
+        add2("b18b", "A_paced_half", dur(A4), "[H-path4b] A paced to 1/2", A=dict(A4, pace_gbps=link_gbps / 2))
+        add2("b18b", "A_paced_third", dur(A4), "[H-path4b] A paced to 1/3", A=dict(A4, pace_gbps=link_gbps / 3))
+        add2("b18b", "A_paced_quarter", dur(A4), "[H-path4b] A paced to 1/4", A=dict(A4, pace_gbps=q))
+        add2("b18b", "A_3in", dur(A4), "[H-path4b] three sources into N2 (repeat of b18 A_3in)", A=A4, B1=Bm(1, 2, 0, 1), B3=Bm(3, 2, 0, 2), B2=Bm(0, 2, 1, 2))
+        add2("b18b", "A_3in_B2toGPU1", dur(A4), "[H-path4b] three sources, B2 (N0) -> GPU 1 with B1, B3 alone on GPU 2 (per-dst-GPU: B1+B2 1/2, B3 1/2; per-source: 1/3 each)", A=A4, B1=Bm(1, 2, 0, 1), B3=Bm(3, 2, 0, 2), B2=Bm(0, 2, 1, 1))
+        add2("b18b", "A_2in_samegpu", dur(A4), "[H-path4b] B1 N1 and B3 N3 both into N2 GPU 1", A=A4, B1=Bm(1, 2, 0, 1), B3=Bm(3, 2, 0, 1))
+        add2("b18b", "A_Bin_sameasA", dur(A4), "[H-path4b] B1 N1 -> N2 GPU 0 (A's destination GPU)", A=A4, B1=Bm(1, 2, 0, 0))
         add2("b18", "A_Bsend_other_dst_Bin", dur(A4), "[H-path4] B2 N0->N3 and B1 N1->N2 (predicted 1/2 x 1/2 = 1/4? no: B2 does not enter N2; A 1/2 at egress, then vs B1 at ingress per source: 1/2 -> 1/2)", A=A4, B2=Bm(0, 3, 1, 1), B1=Bm(1, 2, 0, 1))
     return runs
 

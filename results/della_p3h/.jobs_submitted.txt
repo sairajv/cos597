@@ -7,3 +7,4 @@
 18409829 credit_b19 (3 nodes, 2 reps)
 18410048 tenants resubmit (18408232 failed: second router's Prometheus exporter bound the same port 29000; routers now use PD_LB_PORT+21000)
 18410215 allowance_b20b (2 nodes; B at half its pace so the bucket refills; b20's load equalled the pace -> bistable bucket)
+18410724 path_b18b (4 nodes, 2 reps; destination-GPU vs source-node discriminators after b18 A_3in)
