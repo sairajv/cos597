@@ -1,0 +1,80 @@
+[2026-11-25 23:56:22 job=18400888] allocation: della-l08g1 (/home/sv4318/cos597/results/della_p3/logs/job_18400888_env.txt)
+
+================ topology on della-l08g1 ================
+topology record written to environment/della/della-l08g1_job18400888/ (32 files)
+[2026-11-25 23:56:29 job=18400888] topology rc=0
+	[4mGPU0	GPU1	NIC0	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NV4	NODE	0-7	0		N/A
+GPU1	NV4	 X 	SYS	24-31	1		N/A
+NIC0	NODE	SYS	 X 				
+
+Legend:
+
+  X    = Self
+
+================ smoke on della-l08g1 ================
+{"out": "/home/sv4318/cos597/results/della_p3/raw_results/smoke", "rows": {"A": 40, "B": 129}, "exit": [0, 0]}
+[2026-11-25 23:56:44 job=18400888] smoke rc=0
+
+================ rq1_baseline on della-l08g1 ================
+done 0->1 src
+done 0->1 dst
+done 1->0 src
+done 1->0 dst
+0->1 dst   4KB n= 40 med=    0.025ms p95=    0.028 p99=    0.031 max=    0.031    0.17 GB/s(med)
+0->1 dst  64KB n= 40 med=    0.025ms p95=    0.028 p99=    0.088 max=    0.125    2.65 GB/s(med)
+0->1 dst   1MB n= 40 med=    0.035ms p95=    0.044 p99=    0.047 max=    0.048   29.54 GB/s(med)
+0->1 dst  16MB n= 40 med=    0.210ms p95=    0.213 p99=    0.256 max=    0.282   79.91 GB/s(med)
+0->1 dst  64MB n= 40 med=    0.745ms p95=    0.748 p99=    0.755 max=    0.758   90.13 GB/s(med)
+0->1 dst 256MB n= 40 med=    2.882ms p95=    2.892 p99=    2.894 max=    2.895   93.13 GB/s(med)
+0->1 dst   1GB n= 40 med=   11.445ms p95=   11.461 p99=   11.512 max=   11.545   93.82 GB/s(med)
+0->1 dst   2GB n= 40 med=   22.862ms p95=   22.876 p99=   22.943 max=   22.958   93.93 GB/s(med)
+0->1 dst   4GB n= 40 med=   45.697ms p95=   45.710 p99=   45.736 max=   45.752   93.99 GB/s(med)
+0->1 dst   8GB n= 40 med=   91.866ms p95=   91.881 p99=   91.928 max=   91.941   93.51 GB/s(med)
+0->1 src   4KB n= 40 med=    0.019ms p95=    0.021 p99=    0.023 max=    0.023    0.21 GB/s(med)
+0->1 src  64KB n= 40 med=    0.019ms p95=    0.023 p99=    0.028 max=    0.029    3.37 GB/s(med)
+0->1 src   1MB n= 40 med=    0.030ms p95=    0.037 p99=    0.042 max=    0.045   34.61 GB/s(med)
+0->1 src  16MB n= 40 med=    0.198ms p95=    0.205 p99=    0.206 max=    0.206   84.93 GB/s(med)
+0->1 src  64MB n= 40 med=    0.733ms p95=    0.738 p99=    0.746 max=    0.749   91.57 GB/s(med)
+0->1 src 256MB n= 40 med=    2.873ms p95=    2.884 p99=    2.927 max=    2.953   93.42 GB/s(med)
+0->1 src   1GB n= 40 med=   11.436ms p95=   11.446 p99=   11.492 max=   11.521   93.90 GB/s(med)
+0->1 src   2GB n= 40 med=   22.854ms p95=   22.866 p99=   22.885 max=   22.897   93.96 GB/s(med)
+0->1 src   4GB n= 40 med=   45.691ms p95=   45.701 p99=   45.752 max=   45.774   94.00 GB/s(med)
+0->1 src   8GB n= 40 med=   91.861ms p95=   91.878 p99=   91.912 max=   91.915   93.51 GB/s(med)
+1->0 dst   4KB n= 40 med=    0.024ms p95=    0.029 p99=    0.031 max=    0.032    0.17 GB/s(med)
+1->0 dst  64KB n= 40 med=    0.024ms p95=    0.029 p99=    0.032 max=    0.032    2.71 GB/s(med)
+1->0 dst   1MB n= 40 med=    0.035ms p95=    0.042 p99=    0.043 max=    0.044   29.79 GB/s(med)
+1->0 dst  16MB n= 40 med=    0.210ms p95=    0.213 p99=    0.219 max=    0.221   80.04 GB/s(med)
+1->0 dst  64MB n= 40 med=    0.744ms p95=    0.749 p99=    0.751 max=    0.752   90.21 GB/s(med)
+1->0 dst 256MB n= 40 med=    2.883ms p95=    2.887 p99=    2.954 max=    2.995   93.11 GB/s(med)
+1->0 dst   1GB n= 40 med=   11.444ms p95=   11.452 p99=   11.455 max=   11.457   93.82 GB/s(med)
+1->0 dst   2GB n= 40 med=   22.862ms p95=   22.878 p99=   22.902 max=   22.916   93.93 GB/s(med)
+1->0 dst   4GB n= 40 med=   45.694ms p95=   45.706 p99=   45.707 max=   45.707   93.99 GB/s(med)
+1->0 dst   8GB n= 40 med=   91.868ms p95=   91.886 p99=   91.896 max=   91.900   93.50 GB/s(med)
+1->0 src   4KB n= 40 med=    0.018ms p95=    0.023 p99=    0.024 max=    0.024    0.23 GB/s(med)
+1->0 src  64KB n= 40 med=    0.018ms p95=    0.022 p99=    0.024 max=    0.024    3.60 GB/s(med)
+1->0 src   1MB n= 40 med=    0.029ms p95=    0.033 p99=    0.035 max=    0.035   35.73 GB/s(med)
+1->0 src  16MB n= 40 med=    0.197ms p95=    0.205 p99=    0.252 max=    0.279   85.16 GB/s(med)
+1->0 src  64MB n= 40 med=    0.732ms p95=    0.738 p99=    0.739 max=    0.739   91.65 GB/s(med)
+1->0 src 256MB n= 40 med=    2.874ms p95=    2.882 p99=    2.927 max=    2.954   93.40 GB/s(med)
+1->0 src   1GB n= 40 med=   11.434ms p95=   11.445 p99=   11.447 max=   11.448   93.91 GB/s(med)
+1->0 src   2GB n= 40 med=   22.855ms p95=   22.865 p99=   22.891 max=   22.908   93.96 GB/s(med)
+1->0 src   4GB n= 40 med=   45.686ms p95=   45.701 p99=   45.720 max=   45.728   94.01 GB/s(med)
+1->0 src   8GB n= 40 med=   91.859ms p95=   91.870 p99=   91.874 max=   91.876   93.51 GB/s(med)
+[2026-11-25 23:57:16 job=18400888] rq1_baseline rc=0
+	[4mGPU0	GPU1	NIC0	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NV4	NODE	0-7	0		N/A
+GPU1	NV4	 X 	SYS	24-31	1		N/A
+NIC0	NODE	SYS	 X 				
+
+Legend:
+
+  X    = Self
+
+================ nvlink_b16 on della-l08g1 ================
+    {"out": "/home/sv4318/cos597/results/della_p3/raw_results/nvlink_b16/A2GB_B1burst100ms_r0", "rows": {"A": 44, "B0": 517}, "exit": [0, 0]} (22.0s)
+[21/21] 00:04:47 A2GB_B1burst1000ms_r0: [G] A=2GB vs ONE process bursting 1 s on/off
+    {"out": "/home/sv4318/cos597/results/della_p3/raw_results/nvlink_b16/A2GB_B1burst1000ms_r0", "rows": {"A": 44, "B0": 567}, "exit": [0, 0]} (21.0s)
+NVLINK SWEEP DONE 00:05:08
+[2026-11-26 00:05:08 job=18400888] nvlink_b16 rc=0
+[2026-11-26 00:05:08 job=18400888] p3_nvlink done

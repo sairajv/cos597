@@ -1,0 +1,208 @@
+[2026-11-25 22:34:36 job=18398455] allocation: della-l09g3 della-l09g4 (/home/sv4318/cos597/results/della_p3/logs/job_18398455_env.txt)
+chrony della-l09g3: Stratum         : 4;System time     : 0.000016687 seconds fast of NTP time;Last offset     : +0.000006652 seconds;RMS offset      : 0.000036296 seconds;
+chrony della-l09g4: Stratum         : 4;System time     : 0.000003627 seconds fast of NTP time;Last offset     : +0.000008297 seconds;RMS offset      : 0.000009526 seconds;
+== della-l09g3
+	[4mGPU0	GPU1	NIC0	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NV4	NODE	24-39	1		N/A
+GPU1	NV4	 X 	NODE	24-39	1		N/A
+NIC0	NODE	NODE	 X 				
+
+Legend:
+== della-l09g4
+	[4mGPU0	GPU1	NIC0	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NV4	NODE	24-39	1		N/A
+GPU1	NV4	 X 	NODE	24-39	1		N/A
+NIC0	NODE	NODE	 X 				
+
+Legend:
+[2026-11-25 22:35:20 job=18398455] calibrated wire C=11.316 GB/s; C/2=5.658; C/4=2.829 (transports: "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"])
+[       A #  2] sched=   6.00s late=    0.6ms prompt=  8219 ttft= 851.418 ms itl=12.983 n=8 
+[       A #  3] sched=   8.00s late=    0.6ms prompt= 16411 ttft=2007.347 ms itl=15.348 n=8 
+[done] 4 requests, 4 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_burst/warm_instr.csv
+
+================ condition B_half (stack instr) ================
+[B_half gpu-apps della-l09g3] 3167680, sglang::scheduler, 59030 MiB
+[B_half gpu-apps della-l09g4] 1085800, sglang::scheduler, 58184 MiB
+[       A # 83] sched=  87.83s late=    0.2ms prompt=  8221 ttft= 941.156 ms itl=12.863 n=48 
+[       A # 84] sched=  88.06s late=    0.1ms prompt=   541 ttft= 704.887 ms itl= 12.86 n=48 
+[       A # 85] sched=  88.56s late=    0.7ms prompt=  2076 ttft= 250.968 ms itl=12.815 n=48 
+[done] 86 requests, 86 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_burst/B_half.csv
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-25T22:39:05.699] error: *** STEP 18398455.19 ON della-l09g3 CANCELLED AT 2026-11-25T22:39:05 DUE to SIGNAL Killed ***
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18398455.19
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18398455.20
+srun: Force Terminated StepId=18398455.20
+
+================ condition M2_qp4_burst10ms (stack instr) ================
+[M2_qp4_burst10ms gpu-apps della-l09g3] 3167680, sglang::scheduler, 59032 MiB
+[M2_qp4_burst10ms gpu-apps della-l09g3] 3168682, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 758 MiB
+[M2_qp4_burst10ms gpu-apps della-l09g4] 1085800, sglang::scheduler, 58206 MiB
+[M2_qp4_burst10ms gpu-apps della-l09g4] 1086388, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 758 MiB
+[       A # 83] sched=  87.83s late=    0.1ms prompt=  8221 ttft= 943.453 ms itl=12.798 n=48 
+[       A # 84] sched=  88.06s late=    0.1ms prompt=   541 ttft= 707.317 ms itl=12.789 n=48 
+[       A # 85] sched=  88.56s late=    0.6ms prompt=  2076 ttft= 242.297 ms itl=12.773 n=48 
+[done] 86 requests, 86 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_burst/M2_qp4_burst10ms.csv
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-25T22:41:45.300] error: *** STEP 18398455.30 ON della-l09g3 CANCELLED AT 2026-11-25T22:41:45 DUE to SIGNAL Killed ***
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18398455.30
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18398455.31
+srun: Force Terminated StepId=18398455.31
+
+================ condition M2_qp4_burst25ms (stack instr) ================
+[M2_qp4_burst25ms gpu-apps della-l09g3] 3167680, sglang::scheduler, 59032 MiB
+[M2_qp4_burst25ms gpu-apps della-l09g3] 3169169, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 770 MiB
+[M2_qp4_burst25ms gpu-apps della-l09g4] 1085800, sglang::scheduler, 58206 MiB
+[M2_qp4_burst25ms gpu-apps della-l09g4] 1086718, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 770 MiB
+[       A # 83] sched=  87.83s late=    0.5ms prompt=  8221 ttft= 952.407 ms itl=12.796 n=48 
+[       A # 84] sched=  88.06s late=    0.1ms prompt=   541 ttft= 716.538 ms itl=  12.8 n=48 
+[       A # 85] sched=  88.56s late=    0.6ms prompt=  2076 ttft= 251.516 ms itl=12.783 n=48 
+[done] 86 requests, 86 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_burst/M2_qp4_burst25ms.csv
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-25T22:44:24.654] error: *** STEP 18398455.41 ON della-l09g3 CANCELLED AT 2026-11-25T22:44:24 DUE to SIGNAL Killed ***
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18398455.41
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18398455.42
+srun: Force Terminated StepId=18398455.42
+
+================ condition M2_qp4_burst50ms (stack instr) ================
+[M2_qp4_burst50ms gpu-apps della-l09g3] 3167680, sglang::scheduler, 59032 MiB
+[M2_qp4_burst50ms gpu-apps della-l09g3] 3169705, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 802 MiB
+[M2_qp4_burst50ms gpu-apps della-l09g4] 1085800, sglang::scheduler, 58226 MiB
+[M2_qp4_burst50ms gpu-apps della-l09g4] 1087079, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 802 MiB
+[       A # 83] sched=  87.83s late=    0.4ms prompt=  8221 ttft= 944.516 ms itl=12.794 n=48 
+[       A # 84] sched=  88.06s late=    0.6ms prompt=   541 ttft= 707.985 ms itl=12.788 n=48 
+[       A # 85] sched=  88.56s late=    0.3ms prompt=  2076 ttft=  260.56 ms itl=12.783 n=48 
+[done] 86 requests, 86 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_burst/M2_qp4_burst50ms.csv
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-25T22:47:04.146] error: *** STEP 18398455.52 ON della-l09g3 CANCELLED AT 2026-11-25T22:47:04 DUE to SIGNAL Killed ***
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18398455.52
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18398455.53
+srun: Force Terminated StepId=18398455.53
+
+================ condition M2_qp4_burst100ms (stack instr) ================
+[M2_qp4_burst100ms gpu-apps della-l09g3] 3167680, sglang::scheduler, 59032 MiB
+[M2_qp4_burst100ms gpu-apps della-l09g3] 3170180, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 802 MiB
+[M2_qp4_burst100ms gpu-apps della-l09g4] 1085800, sglang::scheduler, 58226 MiB
+[M2_qp4_burst100ms gpu-apps della-l09g4] 1087389, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 802 MiB
+[       A # 83] sched=  87.83s late=    0.1ms prompt=  8221 ttft= 942.699 ms itl= 12.81 n=48 
+[       A # 84] sched=  88.06s late=    0.5ms prompt=   541 ttft= 706.015 ms itl=12.808 n=48 
+[       A # 85] sched=  88.56s late=    0.2ms prompt=  2076 ttft= 248.897 ms itl=12.796 n=48 
+[done] 86 requests, 86 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_burst/M2_qp4_burst100ms.csv
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-25T22:49:43.011] error: *** STEP 18398455.63 ON della-l09g3 CANCELLED AT 2026-11-25T22:49:43 DUE to SIGNAL Killed ***
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18398455.63
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18398455.64
+srun: Force Terminated StepId=18398455.64
+
+================ condition M2_qp4_burst250ms (stack instr) ================
+[M2_qp4_burst250ms gpu-apps della-l09g3] 3167680, sglang::scheduler, 59032 MiB
+[M2_qp4_burst250ms gpu-apps della-l09g3] 3170707, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 802 MiB
+[M2_qp4_burst250ms gpu-apps della-l09g4] 1085800, sglang::scheduler, 58226 MiB
+[M2_qp4_burst250ms gpu-apps della-l09g4] 1087733, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 802 MiB
+[       A # 83] sched=  87.83s late=    0.4ms prompt=  8221 ttft= 949.391 ms itl=12.798 n=48 
+[       A # 84] sched=  88.06s late=    0.4ms prompt=   541 ttft= 713.038 ms itl=12.803 n=48 
+[       A # 85] sched=  88.56s late=    0.3ms prompt=  2076 ttft= 315.381 ms itl=12.769 n=48 
+[done] 86 requests, 86 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_burst/M2_qp4_burst250ms.csv
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-25T22:52:22.095] error: *** STEP 18398455.74 ON della-l09g3 CANCELLED AT 2026-11-25T22:52:22 DUE to SIGNAL Killed ***
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18398455.74
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18398455.75
+srun: Force Terminated StepId=18398455.75
+
+================ condition M2_qp4_burst500ms (stack instr) ================
+[M2_qp4_burst500ms gpu-apps della-l09g3] 3167680, sglang::scheduler, 59032 MiB
+[M2_qp4_burst500ms gpu-apps della-l09g3] 3171229, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 802 MiB
+[M2_qp4_burst500ms gpu-apps della-l09g4] 1085800, sglang::scheduler, 58226 MiB
+[M2_qp4_burst500ms gpu-apps della-l09g4] 1088047, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 802 MiB
+[       A # 83] sched=  87.83s late=    0.5ms prompt=  8221 ttft=1032.429 ms itl=12.822 n=48 
+[       A # 84] sched=  88.06s late=    0.5ms prompt=   541 ttft= 810.714 ms itl=12.817 n=48 
+[       A # 85] sched=  88.56s late=    0.3ms prompt=  2076 ttft=   336.6 ms itl=12.816 n=48 
+[done] 86 requests, 86 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_burst/M2_qp4_burst500ms.csv
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-25T22:55:00.454] error: *** STEP 18398455.85 ON della-l09g3 CANCELLED AT 2026-11-25T22:55:00 DUE to SIGNAL Killed ***
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18398455.85
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18398455.86
+srun: Force Terminated StepId=18398455.86
+
+================ condition M2_qp4_burst1000ms (stack instr) ================
+[M2_qp4_burst1000ms gpu-apps della-l09g3] 3167680, sglang::scheduler, 59032 MiB
+[M2_qp4_burst1000ms gpu-apps della-l09g3] 3171828, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 802 MiB
+[M2_qp4_burst1000ms gpu-apps della-l09g4] 1085800, sglang::scheduler, 58226 MiB
+[M2_qp4_burst1000ms gpu-apps della-l09g4] 1088400, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 802 MiB
+[       A # 83] sched=  87.83s late=    0.3ms prompt=  8221 ttft= 941.746 ms itl=12.806 n=48 
+[       A # 84] sched=  88.06s late=    0.5ms prompt=   541 ttft= 705.326 ms itl=12.807 n=48 
+[       A # 85] sched=  88.56s late=    0.5ms prompt=  2076 ttft= 244.212 ms itl=12.791 n=48 
+[done] 86 requests, 86 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_burst/M2_qp4_burst1000ms.csv
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-25T22:57:38.370] error: *** STEP 18398455.96 ON della-l09g3 CANCELLED AT 2026-11-25T22:57:38 DUE to SIGNAL Killed ***
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18398455.96
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18398455.97
+srun: Force Terminated StepId=18398455.97
+
+================ condition M2_qp4_half (stack instr) ================
+[M2_qp4_half gpu-apps della-l09g3] 3167680, sglang::scheduler, 59032 MiB
+[M2_qp4_half gpu-apps della-l09g3] 3172442, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 1762 MiB
+[M2_qp4_half gpu-apps della-l09g4] 1085800, sglang::scheduler, 58226 MiB
+[M2_qp4_half gpu-apps della-l09g4] 1088817, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 1762 MiB
+[       A # 83] sched=  87.83s late=    0.5ms prompt=  8221 ttft= 943.007 ms itl=12.826 n=48 
+[       A # 84] sched=  88.06s late=    0.4ms prompt=   541 ttft= 706.738 ms itl=12.822 n=48 
+[       A # 85] sched=  88.56s late=    0.3ms prompt=  2076 ttft= 258.376 ms itl=12.813 n=48 
+[done] 86 requests, 86 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_burst/M2_qp4_half.csv
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-25T23:00:17.564] error: *** STEP 18398455.107 ON della-l09g3 CANCELLED AT 2026-11-25T23:00:17 DUE to SIGNAL Killed ***
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18398455.107
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18398455.108
+srun: Force Terminated StepId=18398455.108
+
+================ condition H_half_rep (stack instr) ================
+[H_half_rep gpu-apps della-l09g3] 3167680, sglang::scheduler, 59032 MiB
+[H_half_rep gpu-apps della-l09g4] 1085800, sglang::scheduler, 58226 MiB
+[       A # 83] sched=  87.83s late=    0.5ms prompt=  8221 ttft= 940.941 ms itl=12.806 n=48 
+[       A # 84] sched=  88.06s late=    0.5ms prompt=   541 ttft= 704.539 ms itl=12.792 n=48 
+[       A # 85] sched=  88.56s late=    0.4ms prompt=  2076 ttft= 252.126 ms itl=12.782 n=48 
+[done] 86 requests, 86 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_burst/H_half_rep.csv
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-25T23:02:02.728] error: *** STEP 18398455.117 ON della-l09g3 CANCELLED AT 2026-11-25T23:02:02 DUE to SIGNAL Killed ***
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18398455.117
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18398455.118
+srun: Force Terminated StepId=18398455.118
++ kill -TERM 3168017 (lb)
+[p3_burst_instr 23:02:11] stop done
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-25T23:02:11.387] error: *** STEP 18398455.123 ON della-l09g3 CANCELLED AT 2026-11-25T23:02:11 DUE to SIGNAL Killed ***
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18398455.123
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18398455.124
+srun: Force Terminated StepId=18398455.124
+[2026-11-25 23:02:16 job=18398455] p3_serving burst done

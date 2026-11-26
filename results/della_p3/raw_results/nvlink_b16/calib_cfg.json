@@ -1,0 +1,12 @@
+{
+ "_duration_s": 6,
+ "_label": "calibration: one continuous 1 GB flow GPU0->GPU1",
+ "A": {
+  "kind": "comm",
+  "pattern": "continuous",
+  "src": 0,
+  "dst": 1,
+  "bytes": 1073741824,
+  "chunk": 0
+ }
+}

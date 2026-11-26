@@ -1,0 +1,6 @@
+00:02:42 ctl <- {"policy":"default","rate_gbps":0,"chunk_mb":32,"spread":0}
+00:04:09 ctl <- {"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0}
+00:05:53 ctl <- {"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":6.120,"burst_mb":32}
+00:07:40 ctl <- {"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0}
+00:10:22 ctl <- {"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":6.120,"burst_mb":32}
+00:12:05 ctl <- {"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0}

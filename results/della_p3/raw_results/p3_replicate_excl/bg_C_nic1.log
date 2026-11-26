@@ -1,0 +1,6 @@
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+{"out": "/home/sv4318/cos597/results/della_p3/raw_results/p3_replicate_excl/bg_C_nic1", "role": "A", "host": "della-l09g3", "results": {"B:0": {"rows": 1440, "integrity_ok": true, "realized": {"n_msgs": 1440, "bytes": 1546188226560, "span_s": 130.0007689455524, "gbps_avg": 11.893685238181803, "busy_frac": 0.9998893948814259, "msg_ms_med": 87.73883082903922}}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0]}
+{"out": "/home/sv4318/cos597/results/della_p3/raw_results/p3_replicate_excl/bg_C_nic1", "role": "B", "host": "della-l09g4", "results": {"B:1": {"rows": 1441, "integrity_ok": true, "realized": {"n_msgs": 1440}}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0]}

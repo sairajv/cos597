@@ -1,0 +1,27 @@
+{
+ "_duration_s": 8.0,
+ "_label": "[gen-validation] B alone, 4 QPs, 5 ms on/off, depth 4, 4 MB messages",
+ "_env": {
+  "NCCL_NET_GDR_LEVEL": "SYS",
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SHM_DISABLE": "1",
+  "NCCL_IB_HCA": "mlx5_0"
+ },
+ "_nic_sample_ms": 5,
+ "B": {
+  "pattern": "burst",
+  "bytes": 4194304,
+  "chunk": 0,
+  "flows": 1,
+  "direction": "ab",
+  "src_gpu": 1,
+  "dst_gpu": 1,
+  "start_offset_s": 0.0,
+  "burst_s": 0.005,
+  "idle_s": 0.005,
+  "env": {
+   "NCCL_IB_QPS_PER_CONNECTION": "4"
+  },
+  "depth": 4
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "label": "[G] A=256MB vs four continuous competitor processes (lane multiplication: 1/5)",
+ "config": {
+  "A": {
+   "kind": "comm",
+   "pattern": "arrivals",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "period_s": 0.25,
+   "n": 44,
+   "jitter_s": 0.15,
+   "warm_s": 1.0,
+   "seed": 7
+  },
+  "B0": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "chunk": 0
+  },
+  "B1": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "chunk": 0
+  },
+  "B2": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "chunk": 0
+  },
+  "B3": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "chunk": 0
+  },
+  "_rate_gbps": 93.78991677245003
+ },
+ "duration_s": 13.65,
+ "wall_start": 1795669353.93963,
+ "wall_end": 1795669376.184048,
+ "rows": {
+  "A": 44,
+  "B3": 296,
+  "B0": 296,
+  "B2": 296,
+  "B1": 296
+ },
+ "exit_codes": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "env": null
+}

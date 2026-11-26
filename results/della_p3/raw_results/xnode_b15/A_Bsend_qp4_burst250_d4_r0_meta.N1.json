@@ -1,0 +1,76 @@
+{
+ "label": "[F] shared sender, B2 4 QPs 250 ms on/off (depth 4): the two-node boundary case re-measured on this trio",
+ "role": "N1",
+ "host": "della-l09g3",
+ "master": "della-l07g7",
+ "config": {
+  "A": {
+   "pattern": "arrivals",
+   "bytes": 268435456,
+   "period_s": 0.25,
+   "n": 44,
+   "jitter_s": 0.15,
+   "warm_s": 1.0,
+   "seed": 7,
+   "src_gpu": 0,
+   "dst_gpu": 0,
+   "direction": "ab",
+   "src_node": 0,
+   "dst_node": 2
+  },
+  "B2": {
+   "pattern": "burst",
+   "bytes": 67108864,
+   "chunk": 0,
+   "flows": 1,
+   "src_gpu": 1,
+   "dst_gpu": 2,
+   "src_node": 0,
+   "dst_node": 2,
+   "burst_s": 0.25,
+   "idle_s": 0.25,
+   "depth": 4,
+   "env": {
+    "NCCL_IB_QPS_PER_CONNECTION": "4"
+   }
+  }
+ },
+ "env": {
+  "NCCL_NET_GDR_LEVEL": "SYS",
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SHM_DISABLE": "1",
+  "NCCL_IB_HCA": "mlx5_0"
+ },
+ "t0": 1795673023.5311978,
+ "duration_s": 13.65,
+ "wall_start": 1795673003.689885,
+ "wall_end": 1795673003.6942167,
+ "results": {},
+ "exit_codes": [],
+ "nccl_transports_seen": [],
+ "nic_counters_before": {
+  "mlx5_0:1": {
+   "port_xmit_data": 13932431116227,
+   "port_rcv_data": 54038161659963,
+   "port_xmit_packets": 19131211386,
+   "port_rcv_packets": 55405771520,
+   "port_xmit_wait": 892146420,
+   "port_rcv_errors": 0,
+   "port_xmit_discards": 0
+  }
+ },
+ "nic_counters_after": {
+  "mlx5_0:1": {
+   "port_xmit_data": 13932431117152,
+   "port_rcv_data": 54038161664455,
+   "port_xmit_packets": 19131211420,
+   "port_rcv_packets": 55405771561,
+   "port_xmit_wait": 892146420,
+   "port_rcv_errors": 0,
+   "port_xmit_discards": 0
+  }
+ },
+ "slurm_job": "18400721",
+ "cuda_visible_devices": "0,1,2",
+ "nic_sample_ms": 5.0
+}

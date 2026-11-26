@@ -1,0 +1,53 @@
+{
+ "_duration_s": 13.65,
+ "_label": "[G] A=2GB vs four processes bursting 25 ms on / 25 ms off (50 %), 256 MB messages",
+ "A": {
+  "kind": "comm",
+  "pattern": "arrivals",
+  "src": 0,
+  "dst": 1,
+  "bytes": 2147483648,
+  "period_s": 0.25,
+  "n": 44,
+  "jitter_s": 0.15,
+  "warm_s": 1.0,
+  "seed": 7
+ },
+ "B0": {
+  "kind": "comm",
+  "pattern": "burst",
+  "src": 0,
+  "dst": 1,
+  "bytes": 268435456,
+  "burst_s": 0.025,
+  "idle_s": 0.025
+ },
+ "B1": {
+  "kind": "comm",
+  "pattern": "burst",
+  "src": 0,
+  "dst": 1,
+  "bytes": 268435456,
+  "burst_s": 0.025,
+  "idle_s": 0.025
+ },
+ "B2": {
+  "kind": "comm",
+  "pattern": "burst",
+  "src": 0,
+  "dst": 1,
+  "bytes": 268435456,
+  "burst_s": 0.025,
+  "idle_s": 0.025
+ },
+ "B3": {
+  "kind": "comm",
+  "pattern": "burst",
+  "src": 0,
+  "dst": 1,
+  "bytes": 268435456,
+  "burst_s": 0.025,
+  "idle_s": 0.025
+ },
+ "_rate_gbps": 93.78991677245003
+}

@@ -1,0 +1,24 @@
+{
+ "_duration_s": 13.65,
+ "_label": "[B2d] A=64MB alone paced to 1/2 link",
+ "_env": {
+  "NCCL_NET_GDR_LEVEL": "SYS",
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SHM_DISABLE": "1",
+  "NCCL_IB_HCA": "mlx5_0"
+ },
+ "_nic_sample_ms": 5,
+ "A": {
+  "pattern": "arrivals",
+  "bytes": 67108864,
+  "period_s": 0.25,
+  "n": 44,
+  "jitter_s": 0.15,
+  "warm_s": 1.0,
+  "seed": 7,
+  "src_gpu": 0,
+  "dst_gpu": 0,
+  "direction": "ab",
+  "pace_gbps": 6.1034635009009355
+ }
+}

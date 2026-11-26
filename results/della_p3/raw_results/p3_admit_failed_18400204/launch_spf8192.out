@@ -1,0 +1,57 @@
+PD two-node configuration (p3_admit_spf8192)
+  backend   : mooncake  args: --disaggregation-transfer-backend mooncake --disaggregation-ib-device mlx5_0  env: MOONCAKE_PROTOCOL=rdma
+  model     : /scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218
+  prefill   : node della-l09g3 (ib0 172.28.6.3) GPU 0  http://172.28.6.3:30000  bootstrap 8998
+  decode    : node della-l09g4 (ib0 172.28.6.4) GPU 0   http://172.28.6.4:30001
+  router    : http://della-l09g3:8000  policy round_robin
+  prefill cmd: /scratch/gpfs/MPMILANO/sv4318/venvs/sglang/bin/python -m sglang.launch_server --model-path /scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218 --served-model-name pd-b968826d9c46dd6066d109eabc6255 --disaggregation-mode prefill --host 0.0.0.0 --port 30000 --disaggregation-bootstrap-port 8998 --disaggregation-transfer-backend mooncake --disaggregation-ib-device mlx5_0 --log-level info --enable-metrics --log-requests --log-requests-level 0 --enable-request-time-stats-logging --mem-fraction-static 0.7 --attention-backend triton --sampling-backend pytorch --chunked-prefill-size 8192 --schedule-policy shortest-prefill-first
+  decode cmd : /scratch/gpfs/MPMILANO/sv4318/venvs/sglang/bin/python -m sglang.launch_server --model-path /scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218 --served-model-name pd-b968826d9c46dd6066d109eabc6255 --disaggregation-mode decode --host 0.0.0.0 --port 30001 --disaggregation-transfer-backend mooncake --disaggregation-ib-device mlx5_0 --log-level info --enable-metrics --log-requests --log-requests-level 0 --enable-request-time-stats-logging --mem-fraction-static 0.7 --attention-backend triton --sampling-backend pytorch --chunked-prefill-size 8192 --schedule-policy shortest-prefill-first
+  lb cmd     : /scratch/gpfs/MPMILANO/sv4318/venvs/sglang/bin/python -m sglang_router.launch_router --pd-disaggregation --prefill http://172.28.6.3:30000 8998 --decode http://172.28.6.4:30001 --host 0.0.0.0 --port 8000 --policy round_robin --worker-startup-timeout-secs 900 --worker-startup-check-interval 5 --log-level info
++ srun --overlap -w della-l09g3 CUDA_VISIBLE_DEVICES=0 SGLANG_HOST_IP=172.28.6.3 /scratch/gpfs/MPMILANO/sv4318/venvs/sglang/bin/python -m sglang.launch_server --model-path /scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218 --served-model-name pd-b968826d9c46dd6066d109eabc6255 --disaggregation-mode prefill --host 0.0.0.0 --port 30000 --disaggregation-bootstrap-port 8998 --disaggregation-transfer-backend mooncake --disaggregation-ib-device mlx5_0 --log-level info --enable-metrics --log-requests --log-requests-level 0 --enable-request-time-stats-logging --mem-fraction-static 0.7 --attention-backend triton --sampling-backend pytorch --chunked-prefill-size 8192 --schedule-policy shortest-prefill-first > /home/sv4318/cos597/results/della_p3/logs/p3_admit_spf8192_prefill.log
+[p3_admit_spf8192 00:15:56] prefill started on della-l09g3 pid=3234662 log=/home/sv4318/cos597/results/della_p3/logs/p3_admit_spf8192_prefill.log
++ srun --overlap -w della-l09g4 CUDA_VISIBLE_DEVICES=0 SGLANG_HOST_IP=172.28.6.4 /scratch/gpfs/MPMILANO/sv4318/venvs/sglang/bin/python -m sglang.launch_server --model-path /scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218 --served-model-name pd-b968826d9c46dd6066d109eabc6255 --disaggregation-mode decode --host 0.0.0.0 --port 30001 --disaggregation-transfer-backend mooncake --disaggregation-ib-device mlx5_0 --log-level info --enable-metrics --log-requests --log-requests-level 0 --enable-request-time-stats-logging --mem-fraction-static 0.7 --attention-backend triton --sampling-backend pytorch --chunked-prefill-size 8192 --schedule-policy shortest-prefill-first > /home/sv4318/cos597/results/della_p3/logs/p3_admit_spf8192_decode.log
+[p3_admit_spf8192 00:15:56] decode started on della-l09g4 pid=3234669 log=/home/sv4318/cos597/results/della_p3/logs/p3_admit_spf8192_decode.log
+[p3_admit_spf8192 00:17:02] prefill healthy: http://172.28.6.3:30000/health
+[p3_admit_spf8192 00:17:02] decode (pid 3234669) exited before healthy; tail of log:
+  File "/scratch/gpfs/MPMILANO/sv4318/venvs/sglang/lib/python3.12/site-packages/sglang/srt/managers/schedule_policy.py", line 334, in _validate_and_adjust_policy
+    raise ValueError(
+ValueError: Experimental shortest-prefill-first requires prefix caching
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/scratch/gpfs/MPMILANO/sv4318/venvs/sglang/lib/python3.12/site-packages/sglang/srt/managers/schedule_policy.py", line 342, in _validate_and_adjust_policy
+    return CacheAgnosticPolicy(policy)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/licensed/anaconda3/2024.6/lib/python3.12/enum.py", line 757, in __call__
+    return cls.__new__(cls, value)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/licensed/anaconda3/2024.6/lib/python3.12/enum.py", line 1171, in __new__
+    raise ve_exc
+ValueError: 'shortest-prefill-first' is not a valid CacheAgnosticPolicy
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/scratch/gpfs/MPMILANO/sv4318/venvs/sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler.py", line 6362, in run_scheduler_process
+    scheduler = Scheduler(server_args, port_args)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/gpfs/MPMILANO/sv4318/venvs/sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler.py", line 671, in __init__
+    self.init_schedule_policy()
+  File "/scratch/gpfs/MPMILANO/sv4318/venvs/sglang/lib/python3.12/site-packages/sglang/srt/managers/scheduler.py", line 1438, in init_schedule_policy
+    self.policy = SchedulePolicy(
+                  ^^^^^^^^^^^^^^^
+  File "/scratch/gpfs/MPMILANO/sv4318/venvs/sglang/lib/python3.12/site-packages/sglang/srt/managers/schedule_policy.py", line 201, in __init__
+    self.policy = self._validate_and_adjust_policy(policy, tree_cache)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/gpfs/MPMILANO/sv4318/venvs/sglang/lib/python3.12/site-packages/sglang/srt/managers/schedule_policy.py", line 344, in _validate_and_adjust_policy
+    raise ValueError(f"Unknown schedule_policy: {policy=}")
+ValueError: Unknown schedule_policy: policy='shortest-prefill-first'
+
+[2026-11-26 00:16:40] Received sigquit from a child process. It usually means the child failed.
+[2026-11-26 00:16:40] kill_process_tree called: parent_pid=1100700, include_parent=True, pid=1100700
+srun: error: della-l09g4: task 0: Killed
+srun: Terminating StepId=18400204.10
+srun: Force Terminated StepId=18400204.10
++ kill -TERM 3234662 (prefill)
+[p3_admit_spf8192 00:17:10] stop done

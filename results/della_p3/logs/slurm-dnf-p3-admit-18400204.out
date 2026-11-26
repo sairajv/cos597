@@ -1,0 +1,19 @@
+[2026-11-26 00:15:22 job=18400204] allocation: della-l09g3 della-l09g4 (/home/sv4318/cos597/results/della_p3/logs/job_18400204_env.txt)
+chrony della-l09g3: Stratum         : 4;System time     : 0.000019877 seconds slow of NTP time;Last offset     : -0.000002195 seconds;RMS offset      : 0.000012263 seconds;
+chrony della-l09g4: Stratum         : 4;System time     : 0.000005967 seconds slow of NTP time;Last offset     : -0.000000947 seconds;RMS offset      : 0.000021580 seconds;
+== della-l09g3
+	[4mGPU0	GPU1	NIC0	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NV4	NODE	8-15	0		N/A
+GPU1	NV4	 X 	SYS	24-31	1		N/A
+NIC0	NODE	SYS	 X 				
+
+Legend:
+== della-l09g4
+	[4mGPU0	GPU1	NIC0	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NV4	NODE	0-15	0		N/A
+GPU1	NV4	 X 	NODE	0-15	0		N/A
+NIC0	NODE	NODE	 X 				
+
+Legend:
+[2026-11-26 00:15:54 job=18400204] calibrated wire C=12.219 GB/s; C/2=6.109; C/4=3.055 (transports: "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"])
+[p3_admit_spf8192 00:17:11] stop done

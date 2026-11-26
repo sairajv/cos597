@@ -1,0 +1,17 @@
+{
+ "_duration_s": 13.65,
+ "_label": "[G] A=256MB alone (NVLink pair)",
+ "A": {
+  "kind": "comm",
+  "pattern": "arrivals",
+  "src": 0,
+  "dst": 1,
+  "bytes": 268435456,
+  "period_s": 0.25,
+  "n": 44,
+  "jitter_s": 0.15,
+  "warm_s": 1.0,
+  "seed": 7
+ },
+ "_rate_gbps": 93.78991677245003
+}

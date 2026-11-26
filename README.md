@@ -279,3 +279,17 @@ answers and the recommendation), then [reports/PHASE2_REPORT.md](reports/PHASE2_
 §D, [related_work/PHASE2_MECHANISMS.md](related_work/PHASE2_MECHANISMS.md) and [related_work/POSITIONING.md](related_work/POSITIONING.md) §6.
 New code: `serving/sglang/dnf_patch/` (instrumented, paceable, schedulable KV sender), `slurm/p2_serving.sbatch`, `slurm/p2_incast.sbatch`,
 harness blocks b11–b13, `analysis/p2_*.py`, `scripts/nic_sample.py`.
+
+
+## Phase III (2026-11-25/26): predictive end-to-end isolation
+
+Branch `phase3`, results `results/della_p3/` (frozen).  Question: can token-latency isolation be predicted and enforced from existing
+resource-level guarantees (average bandwidth; bandwidth plus bounded service lag), or does the inference execution structure have to
+enter the translation?  Read [reports/PHASE3_MEMO.md](reports/PHASE3_MEMO.md) (twelve answers, recommendation B: compositional
+isolation paper), then [reports/PHASE3_REPORT.md](reports/PHASE3_REPORT.md) (§1 burst generator, §2–3 burst-duration boundary in the
+harness and in serving, §4 controlled replication incl. exclusive nodes, §5 models A/B/C on 39 held-out conditions, §6 chunk size x
+context, §7 NVLink, §8 offline configuration search, §9 arrival rate, §10 admission between chunks, §11 multiple bottlenecks),
+[reports/PHASE3_PLAN.md](reports/PHASE3_PLAN.md), [EXPERIMENT_STATUS.md](EXPERIMENT_STATUS.md) §E,
+[related_work/PHASE3_ABSTRACTIONS.md](related_work/PHASE3_ABSTRACTIONS.md), [reports/PAPER_DRAFT.md](reports/PAPER_DRAFT.md).
+New code: sender-driven burst generator (`benchmarks/xnode/xnode_tenants.py`), harness blocks b14*/b15, `run_p3_nvlink.py`,
+`slurm/p3_*.sbatch`, `analysis/p3_*.py`, `scripts/p3_analyse.sh`; figures `figures/della_p3/fig_p3_*`.

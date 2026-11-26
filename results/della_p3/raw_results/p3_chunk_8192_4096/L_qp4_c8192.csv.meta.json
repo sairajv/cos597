@@ -1,0 +1,142 @@
+{
+  "args": {
+    "url": "http://della-l09g3:8000",
+    "tokenizer": "/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+    "tenants": "[{\"name\":\"L0_2048\",\"start_s\":0.999,\"period_s\":0.001,\"duration_s\":1.0005,\"prompt_tokens\":2048,\"max_tokens\":32,\"seed\":5},{\"name\":\"L0_8192\",\"start_s\":7.999,\"period_s\":0.001,\"duration_s\":8.0005,\"prompt_tokens\":8192,\"max_tokens\":32,\"seed\":5},{\"name\":\"L0_16384\",\"start_s\":14.999,\"period_s\":0.001,\"duration_s\":15.0005,\"prompt_tokens\":16384,\"max_tokens\":32,\"seed\":5},{\"name\":\"L0_32768\",\"start_s\":21.999,\"period_s\":0.001,\"duration_s\":22.0005,\"prompt_tokens\":32768,\"max_tokens\":32,\"seed\":5},{\"name\":\"L1_2048\",\"start_s\":28.999,\"period_s\":0.001,\"duration_s\":29.0005,\"prompt_tokens\":2048,\"max_tokens\":32,\"seed\":5},{\"name\":\"L1_8192\",\"start_s\":35.999,\"period_s\":0.001,\"duration_s\":36.0005,\"prompt_tokens\":8192,\"max_tokens\":32,\"seed\":5},{\"name\":\"L1_16384\",\"start_s\":42.999,\"period_s\":0.001,\"duration_s\":43.0005,\"prompt_tokens\":16384,\"max_tokens\":32,\"seed\":5},{\"name\":\"L1_32768\",\"start_s\":49.999,\"period_s\":0.001,\"duration_s\":50.0005,\"prompt_tokens\":32768,\"max_tokens\":32,\"seed\":5},{\"name\":\"L2_2048\",\"start_s\":56.999,\"period_s\":0.001,\"duration_s\":57.0005,\"prompt_tokens\":2048,\"max_tokens\":32,\"seed\":5},{\"name\":\"L2_8192\",\"start_s\":63.999,\"period_s\":0.001,\"duration_s\":64.0005,\"prompt_tokens\":8192,\"max_tokens\":32,\"seed\":5},{\"name\":\"L2_16384\",\"start_s\":70.999,\"period_s\":0.001,\"duration_s\":71.0005,\"prompt_tokens\":16384,\"max_tokens\":32,\"seed\":5},{\"name\":\"L2_32768\",\"start_s\":77.999,\"period_s\":0.001,\"duration_s\":78.0005,\"prompt_tokens\":32768,\"max_tokens\":32,\"seed\":5}]",
+    "tag": "L_qp4_c8192",
+    "out": "/home/sv4318/cos597/results/della_p3/raw_results/p3_chunk_8192_4096/L_qp4_c8192.csv",
+    "timeout": 600,
+    "lead_s": 3.0,
+    "max_tokens": 64,
+    "dry_run": false
+  },
+  "tenants": [
+    {
+      "name": "L0_2048",
+      "start_s": 0.999,
+      "period_s": 0.001,
+      "duration_s": 1.0005,
+      "prompt_tokens": 2048,
+      "max_tokens": 32,
+      "seed": 5
+    },
+    {
+      "name": "L0_8192",
+      "start_s": 7.999,
+      "period_s": 0.001,
+      "duration_s": 8.0005,
+      "prompt_tokens": 8192,
+      "max_tokens": 32,
+      "seed": 5
+    },
+    {
+      "name": "L0_16384",
+      "start_s": 14.999,
+      "period_s": 0.001,
+      "duration_s": 15.0005,
+      "prompt_tokens": 16384,
+      "max_tokens": 32,
+      "seed": 5
+    },
+    {
+      "name": "L0_32768",
+      "start_s": 21.999,
+      "period_s": 0.001,
+      "duration_s": 22.0005,
+      "prompt_tokens": 32768,
+      "max_tokens": 32,
+      "seed": 5
+    },
+    {
+      "name": "L1_2048",
+      "start_s": 28.999,
+      "period_s": 0.001,
+      "duration_s": 29.0005,
+      "prompt_tokens": 2048,
+      "max_tokens": 32,
+      "seed": 5
+    },
+    {
+      "name": "L1_8192",
+      "start_s": 35.999,
+      "period_s": 0.001,
+      "duration_s": 36.0005,
+      "prompt_tokens": 8192,
+      "max_tokens": 32,
+      "seed": 5
+    },
+    {
+      "name": "L1_16384",
+      "start_s": 42.999,
+      "period_s": 0.001,
+      "duration_s": 43.0005,
+      "prompt_tokens": 16384,
+      "max_tokens": 32,
+      "seed": 5
+    },
+    {
+      "name": "L1_32768",
+      "start_s": 49.999,
+      "period_s": 0.001,
+      "duration_s": 50.0005,
+      "prompt_tokens": 32768,
+      "max_tokens": 32,
+      "seed": 5
+    },
+    {
+      "name": "L2_2048",
+      "start_s": 56.999,
+      "period_s": 0.001,
+      "duration_s": 57.0005,
+      "prompt_tokens": 2048,
+      "max_tokens": 32,
+      "seed": 5
+    },
+    {
+      "name": "L2_8192",
+      "start_s": 63.999,
+      "period_s": 0.001,
+      "duration_s": 64.0005,
+      "prompt_tokens": 8192,
+      "max_tokens": 32,
+      "seed": 5
+    },
+    {
+      "name": "L2_16384",
+      "start_s": 70.999,
+      "period_s": 0.001,
+      "duration_s": 71.0005,
+      "prompt_tokens": 16384,
+      "max_tokens": 32,
+      "seed": 5
+    },
+    {
+      "name": "L2_32768",
+      "start_s": 77.999,
+      "period_s": 0.001,
+      "duration_s": 78.0005,
+      "prompt_tokens": 32768,
+      "max_tokens": 32,
+      "seed": 5
+    }
+  ],
+  "n_requests": {
+    "L0_2048": 1,
+    "L0_8192": 1,
+    "L0_16384": 1,
+    "L0_32768": 1,
+    "L1_2048": 1,
+    "L1_8192": 1,
+    "L1_16384": 1,
+    "L1_32768": 1,
+    "L2_2048": 1,
+    "L2_8192": 1,
+    "L2_16384": 1,
+    "L2_32768": 1
+  },
+  "host": "della-l09g3",
+  "t0_wall": 1795668208.0430057,
+  "start": "2026-11-25 23:43:28",
+  "end": "2026-11-25 23:44:52",
+  "v1_models": "{\"object\":\"list\",\"data\":[{\"id\":\"pd-b968826d9c46dd6066d109eabc6255\",\"object\":\"model\",\"owned_by\":\"local\"}]}"
+}

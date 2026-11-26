@@ -1,0 +1,38 @@
+{
+ "label": "[G] A=256MB vs one continuous 1 GB competitor process (fair share 2x)",
+ "config": {
+  "A": {
+   "kind": "comm",
+   "pattern": "arrivals",
+   "src": 0,
+   "dst": 1,
+   "bytes": 268435456,
+   "period_s": 0.25,
+   "n": 44,
+   "jitter_s": 0.15,
+   "warm_s": 1.0,
+   "seed": 7
+  },
+  "B0": {
+   "kind": "comm",
+   "pattern": "continuous",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "chunk": 0
+  },
+  "_rate_gbps": 93.78991677245003
+ },
+ "duration_s": 13.65,
+ "wall_start": 1795669331.9514825,
+ "wall_end": 1795669353.6629767,
+ "rows": {
+  "A": 44,
+  "B0": 1181
+ },
+ "exit_codes": [
+  0,
+  0
+ ],
+ "env": null
+}

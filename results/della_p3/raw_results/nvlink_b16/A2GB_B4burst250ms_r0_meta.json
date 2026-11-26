@@ -1,0 +1,72 @@
+{
+ "label": "[G] A=2GB vs four processes bursting 250 ms on / 250 ms off (50 %), 1024 MB messages",
+ "config": {
+  "A": {
+   "kind": "comm",
+   "pattern": "arrivals",
+   "src": 0,
+   "dst": 1,
+   "bytes": 2147483648,
+   "period_s": 0.25,
+   "n": 44,
+   "jitter_s": 0.15,
+   "warm_s": 1.0,
+   "seed": 7
+  },
+  "B0": {
+   "kind": "comm",
+   "pattern": "burst",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "burst_s": 0.25,
+   "idle_s": 0.25
+  },
+  "B1": {
+   "kind": "comm",
+   "pattern": "burst",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "burst_s": 0.25,
+   "idle_s": 0.25
+  },
+  "B2": {
+   "kind": "comm",
+   "pattern": "burst",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "burst_s": 0.25,
+   "idle_s": 0.25
+  },
+  "B3": {
+   "kind": "comm",
+   "pattern": "burst",
+   "src": 0,
+   "dst": 1,
+   "bytes": 1073741824,
+   "burst_s": 0.25,
+   "idle_s": 0.25
+  },
+  "_rate_gbps": 93.78991677245003
+ },
+ "duration_s": 13.65,
+ "wall_start": 1795669247.4291306,
+ "wall_end": 1795669269.7411494,
+ "rows": {
+  "A": 44,
+  "B2": 121,
+  "B3": 121,
+  "B1": 121,
+  "B0": 120
+ },
+ "exit_codes": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "env": null
+}

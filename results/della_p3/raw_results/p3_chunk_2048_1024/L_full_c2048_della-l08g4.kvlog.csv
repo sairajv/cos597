@@ -1,0 +1,3 @@
+kind,t_mono,t_wall,pid,room,data
+cfg,1407099.002058,1795668559.956540,1361851,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1407099.002381,1795668559.956852,1361851,,{"argv":"scripts/nic_sample.py /home/sv4318/cos597/results/della_p3/raw_results/p3_chunk_2048_1024/nicsample_L_full_c2048_della-l08g4.csv 5 145","ctl":"/home/sv4318/cos597/results/della_p3/raw_results/p3_chunk_2048_1024/kv_ctl.json"}

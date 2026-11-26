@@ -34,6 +34,8 @@ step "6b. frozen Della results"
 ( cd results/della && sha256sum --quiet -c SHA256SUMS ) && echo "results/della matches SHA256SUMS ($(wc -l < results/della/SHA256SUMS) files)" || { echo "DELLA RESULTS CHANGED"; fail=1; }
 step "6c. frozen Phase II results"
 if [ -f results/della_p2/SHA256SUMS ]; then ( cd results/della_p2 && sha256sum --quiet -c SHA256SUMS ) && echo "results/della_p2 matches SHA256SUMS ($(wc -l < results/della_p2/SHA256SUMS) files)" || { echo "PHASE II RESULTS CHANGED"; fail=1; }; else echo "(results/della_p2 not frozen yet)"; fi
+step "6d. frozen Phase III results"
+if [ -f results/della_p3/SHA256SUMS ]; then ( cd results/della_p3 && sha256sum --quiet -c SHA256SUMS ) && echo "results/della_p3 matches SHA256SUMS ($(wc -l < results/della_p3/SHA256SUMS) files)" || { echo "PHASE III RESULTS CHANGED"; fail=1; }; else echo "(results/della_p3 not frozen yet)"; fi
 step "7. relative links in Markdown"
 "$PY" scripts/check_links.py | tail -3 || fail=1
 echo; [ $fail = 0 ] && echo "CHECK PASSED" || echo "CHECK FAILED"; exit $fail

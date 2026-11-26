@@ -1,0 +1,101 @@
+{
+ "label": "[F] both; B2 (shared sender) with 4 QPs: per-link composition predicts 1/5 x 1/2 = 1/10",
+ "role": "N1",
+ "host": "della-l09g3",
+ "master": "della-l07g7",
+ "config": {
+  "A": {
+   "pattern": "arrivals",
+   "bytes": 268435456,
+   "period_s": 0.25,
+   "n": 44,
+   "jitter_s": 0.15,
+   "warm_s": 1.0,
+   "seed": 7,
+   "src_gpu": 0,
+   "dst_gpu": 0,
+   "direction": "ab",
+   "src_node": 0,
+   "dst_node": 2
+  },
+  "B1": {
+   "pattern": "continuous",
+   "bytes": 1073741824,
+   "chunk": 0,
+   "flows": 1,
+   "src_gpu": 0,
+   "dst_gpu": 1,
+   "src_node": 1,
+   "dst_node": 2
+  },
+  "B2": {
+   "pattern": "continuous",
+   "bytes": 1073741824,
+   "chunk": 0,
+   "flows": 1,
+   "src_gpu": 1,
+   "dst_gpu": 2,
+   "src_node": 0,
+   "dst_node": 2,
+   "env": {
+    "NCCL_IB_QPS_PER_CONNECTION": "4"
+   }
+  }
+ },
+ "env": {
+  "NCCL_NET_GDR_LEVEL": "SYS",
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SHM_DISABLE": "1",
+  "NCCL_IB_HCA": "mlx5_0"
+ },
+ "t0": 1795672740.2703185,
+ "duration_s": 13.65,
+ "wall_start": 1795672720.4308176,
+ "wall_end": 1795672755.0506294,
+ "results": {
+  "B1:0": {
+   "rows": 78,
+   "integrity_ok": true,
+   "realized": {
+    "n_msgs": 78,
+    "bytes": 83751862272,
+    "span_s": 13.60667906445451,
+    "gbps_avg": 6.155202299934425,
+    "busy_frac": 0.9999152720648415,
+    "msg_ms_med": 174.50959607958794
+   }
+  }
+ },
+ "exit_codes": [
+  0
+ ],
+ "nccl_transports_seen": [
+  "NET/IB/0/GDRDMA",
+  "NET/IB/0/GDRDMA/Shared"
+ ],
+ "nic_counters_before": {
+  "mlx5_0:1": {
+   "port_xmit_data": 13823473911011,
+   "port_rcv_data": 54038031250731,
+   "port_xmit_packets": 19018925430,
+   "port_rcv_packets": 55396193619,
+   "port_xmit_wait": 4294967295,
+   "port_rcv_errors": 0,
+   "port_xmit_discards": 0
+  }
+ },
+ "nic_counters_after": {
+  "mlx5_0:1": {
+   "port_xmit_data": 13844870870171,
+   "port_rcv_data": 54038056895723,
+   "port_xmit_packets": 19040983669,
+   "port_rcv_packets": 55398074974,
+   "port_xmit_wait": 4294967295,
+   "port_rcv_errors": 0,
+   "port_xmit_discards": 0
+  }
+ },
+ "slurm_job": "18400721",
+ "cuda_visible_devices": "0,1,2",
+ "nic_sample_ms": 5.0
+}

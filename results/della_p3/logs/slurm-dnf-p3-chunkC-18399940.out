@@ -1,0 +1,116 @@
+[2026-11-26 00:02:11 job=18399940] allocation: della-l09g3 della-l09g4 (/home/sv4318/cos597/results/della_p3/logs/job_18399940_env.txt)
+chrony della-l09g3: Stratum         : 4;System time     : 0.000052135 seconds slow of NTP time;Last offset     : -0.000041498 seconds;RMS offset      : 0.000019799 seconds;
+chrony della-l09g4: Stratum         : 4;System time     : 0.000016027 seconds slow of NTP time;Last offset     : +0.000015463 seconds;RMS offset      : 0.000038152 seconds;
+== della-l09g3
+	[4mGPU0	GPU1	NIC0	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NV4	NODE	8-15	0		N/A
+GPU1	NV4	 X 	SYS	24-31	1		N/A
+NIC0	NODE	SYS	 X 				
+
+Legend:
+== della-l09g4
+	[4mGPU0	GPU1	NIC0	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	NV4	NODE	0-15	0		N/A
+GPU1	NV4	 X 	NODE	0-15	0		N/A
+NIC0	NODE	NODE	 X 				
+
+Legend:
+[2026-11-26 00:02:42 job=18399940] calibrated wire C=12.239 GB/s; C/2=6.120; C/4=3.060 (transports: "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"])
+[       A #  2] sched=   6.00s late=    0.5ms prompt= 32796 ttft=9068.291 ms itl= 20.39 n=8 
+[       A #  3] sched=   8.00s late=    0.7ms prompt=   540 ttft=7082.281 ms itl=20.385 n=8 
+[done] 4 requests, 4 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_chunk_512/warm_c512.csv
+
+================ condition L_full_c512 (stack c512) ================
+[L_full_c512 gpu-apps della-l09g3] 3225758, sglang::scheduler, 57910 MiB
+[L_full_c512 gpu-apps della-l09g4] 1098311, sglang::scheduler, 58184 MiB
+[ L2_8192 #  0] sched=  64.00s late=    0.9ms prompt=  8227 ttft=1021.555 ms itl=12.949 n=32 
+[L2_16384 #  0] sched=  71.00s late=    0.5ms prompt= 16420 ttft=2867.007 ms itl=15.273 n=32 
+[L2_32768 #  0] sched=  78.00s late=    0.4ms prompt= 32804 ttft=9053.569 ms itl=19.252 n=32 
+[done] 12 requests, 12 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_chunk_512/L_full_c512.csv
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-26T00:05:52.946] error: *** STEP 18399940.19 ON della-l09g3 CANCELLED AT 2026-11-26T00:05:52 DUE to SIGNAL Killed ***
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18399940.19
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18399940.20
+srun: Force Terminated StepId=18399940.20
+
+================ condition L_half_c512 (stack c512) ================
+[L_half_c512 gpu-apps della-l09g3] 3225758, sglang::scheduler, 57912 MiB
+[L_half_c512 gpu-apps della-l09g4] 1098311, sglang::scheduler, 58206 MiB
+[ L2_8192 #  0] sched=  64.00s late=    0.8ms prompt=  8226 ttft=1031.594 ms itl=12.918 n=32 
+[L2_16384 #  0] sched=  71.00s late=    0.8ms prompt= 16419 ttft=2878.866 ms itl= 14.83 n=32 
+[L2_32768 #  0] sched=  78.00s late=    0.7ms prompt= 32803 ttft=9079.437 ms itl=19.285 n=32 
+[done] 12 requests, 12 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_chunk_512/L_half_c512.csv
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18399940.29
+srun: Force Terminated StepId=18399940.29
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18399940.30
+srun: Force Terminated StepId=18399940.30
+
+================ condition L_qp4_c512 (stack c512) ================
+[L_qp4_c512 gpu-apps della-l09g3] 3225758, sglang::scheduler, 57912 MiB
+[L_qp4_c512 gpu-apps della-l09g3] 3229147, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 1762 MiB
+[L_qp4_c512 gpu-apps della-l09g4] 1098311, sglang::scheduler, 58206 MiB
+[L_qp4_c512 gpu-apps della-l09g4] 1099189, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 1762 MiB
+[ L2_8192 #  0] sched=  64.00s late=    0.6ms prompt=  8227 ttft=1022.578 ms itl= 12.98 n=32 
+[L2_16384 #  0] sched=  71.00s late=    0.4ms prompt= 16420 ttft=2860.348 ms itl=15.359 n=32 
+[L2_32768 #  0] sched=  78.00s late=    0.4ms prompt= 32804 ttft=9065.065 ms itl=19.248 n=32 
+[done] 12 requests, 12 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_chunk_512/L_qp4_c512.csv
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-26T00:10:22.321] error: *** STEP 18399940.40 ON della-l09g3 CANCELLED AT 2026-11-26T00:10:22 DUE to SIGNAL Killed ***
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18399940.40
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18399940.41
+srun: Force Terminated StepId=18399940.41
+
+================ condition B_half_c512 (stack c512) ================
+[B_half_c512 gpu-apps della-l09g3] 3225758, sglang::scheduler, 57912 MiB
+[B_half_c512 gpu-apps della-l09g4] 1098311, sglang::scheduler, 58206 MiB
+[       A # 83] sched=  87.83s late=    0.5ms prompt=  8221 ttft=1096.473 ms itl=12.885 n=48 
+[       A # 84] sched=  88.06s late=    0.4ms prompt=   541 ttft= 897.203 ms itl=12.834 n=48 
+[       A # 85] sched=  88.56s late=    0.2ms prompt=  2076 ttft= 514.688 ms itl=12.767 n=48 
+[done] 86 requests, 86 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_chunk_512/B_half_c512.csv
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-26T00:12:05.033] error: *** STEP 18399940.50 ON della-l09g3 CANCELLED AT 2026-11-26T00:12:05 DUE to SIGNAL Killed ***
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18399940.50
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18399940.51
+srun: Force Terminated StepId=18399940.51
+
+================ condition D_nicqp4_c512 (stack c512) ================
+[D_nicqp4_c512 gpu-apps della-l09g3] 3225758, sglang::scheduler, 57912 MiB
+[D_nicqp4_c512 gpu-apps della-l09g3] 3231850, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 1762 MiB
+[D_nicqp4_c512 gpu-apps della-l09g4] 1098311, sglang::scheduler, 58206 MiB
+[D_nicqp4_c512 gpu-apps della-l09g4] 1099892, /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python, 1762 MiB
+[       A # 83] sched=  87.83s late=    0.4ms prompt=  8221 ttft=1078.856 ms itl=12.805 n=48 
+[       A # 84] sched=  88.06s late=    0.2ms prompt=   541 ttft= 879.619 ms itl=12.799 n=48 
+[       A # 85] sched=  88.56s late=    0.4ms prompt=  2076 ttft=  504.24 ms itl=12.773 n=48 
+[done] 86 requests, 86 ok -> /home/sv4318/cos597/results/della_p3/raw_results/p3_chunk_512/D_nicqp4_c512.csv
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-26T00:14:44.412] error: *** STEP 18399940.61 ON della-l09g3 CANCELLED AT 2026-11-26T00:14:44 DUE to SIGNAL Killed ***
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18399940.61
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18399940.62
+srun: Force Terminated StepId=18399940.62
++ kill -TERM 3226368 (lb)
+[p3_chunk_c512 00:14:58] stop done
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-26T00:14:58.665] error: *** STEP 18399940.67 ON della-l09g3 CANCELLED AT 2026-11-26T00:14:58 DUE to SIGNAL Killed ***
+srun: error: della-l09g3: task 0: Terminated
+srun: Terminating StepId=18399940.67
+srun: error: della-l09g4: task 0: Terminated
+srun: Terminating StepId=18399940.68
+srun: Force Terminated StepId=18399940.68
+[2026-11-26 00:15:03 job=18399940] p3_serving chunk done
