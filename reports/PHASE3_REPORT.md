@@ -829,10 +829,13 @@ their information gain.  Scripts: `p3_theory.py` (Kingman, critical path), `p3_s
    isolation of uniform 1024 / 512 (0.7 / 0 % vs 2 % / —) at exactly uniform 2048's compute, as the offline model predicted (predicted 8 k
    +24 ms, 0 % beyond 50 ms, 382 vs 380 ms; measured +2 ms, 0.7 %, 373 vs 373).  The reason is the one the model encodes: each chunk's
    KV (at the lane share) fits under the next, half-size chunk's compute, so the only exposed transfer is the tail's.  This is a static,
-   model-selected configuration — the one H1 result that moves the isolation-cost frontier — not an adaptive mechanism.  **Novelty to
-   check before claiming:** decreasing chunk schedules exist in chunked-prefill schedulers for latency objectives (PHASE3_ABSTRACTIONS §3
-   lists adaptive chunking systems); the claim here is the *isolation* rationale (pipeline drain of the KV transfer) and its measured
-   cost-free gain, not the schedule shape itself.
+   model-selected configuration — the one H1 result that moves the isolation-cost frontier — not an adaptive mechanism.  **Novelty (checked,
+   PHASE3_ABSTRACTIONS §8):** decreasing chunk schedules exist — Sarathi-Serve's dynamic chunking ramps the chunk size linearly for decode
+   latency; Niyama / Kairos pick it from deadline slack or decode load — so the shape is not new; the isolation rationale (size each chunk
+   so its KV at the *contended* rate fits under the next chunk's compute → a halving sequence) and the measured zero-cost gain are.
+   Layer-wise KV transfer (fabric-lib; concurrent disaggregation work) attacks the same exposed term more directly and would make the
+   schedule nearly irrelevant; Mooncake 0.3.14 in SGLang 0.5.23 transfers per chunk, so it was not tested and must be named as the
+   stronger alternative.
 5. **Jitter buffer / GCRA: choose the allowance from the model** (`p3_allowance_pred_keff*.md`, GPU plan `tenants`, job 18410048
    pending; 18408232 failed at launch, §12.1 note).  Prospective prediction with B = 16 k prompts at 0.4 req/s on 8 QPs: unpaced B puts
    2–5 % of A's requests beyond 50 ms; the largest allowance keeping A at ≤ 1 % is 300 MB at δ = 50 ms and 200 MB at δ = 25 ms; above

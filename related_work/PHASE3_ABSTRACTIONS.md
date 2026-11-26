@@ -47,3 +47,27 @@ claimed as our contribution.
   (burst length relative to the tenant's largest transfer at its fair share); (ii) the finding that the translation needs the prefill
   chunk structure (Model C vs A/B) — or the finding that it does not, if B suffices on held-out data; (iii) the explanatory
   decomposition of a token's excess into admission, sender queue and service terms with measured traces.
+
+## 8. Decreasing prefill chunk schedules and layer-wise KV transfer (checked 2026-11-26 for the H follow-up, PHASE3_REPORT §12.4)
+
+The geometric schedule measured in plan `shape` (chunks halving to a 1024- or 512-token tail: uniform-1024 isolation at uniform-2048
+compute) is a *schedule shape*; the question is whether the shape or its rationale is new.
+* **Sarathi-Serve's dynamic chunking** varies the chunk size over a request's lifetime with chunk sizes spaced *evenly* (linearly) between a
+  low and a high value, aligned to multiples of 32 — a ramp chosen for decode TBT, not a halving sequence chosen so that each chunk's
+  KV transfer fits under the next chunk's compute ([cookbook summary](https://hassan11196.github.io/llm-systems-cookbook/notebooks/01_inference/09_sarathi_chunked_prefill.html),
+  [Sarathi-Serve](https://hungchun0201.github.io/agentic-ai-survey/papers/sarathi-serve/); check the original paper's configuration).
+* **Niyama** picks the chunk size each iteration from the deadline slack of the decodes in the batch (larger chunk when slack allows)
+  ([arXiv 2503.22562](https://arxiv.org/pdf/2503.22562)); **Kairos** shrinks the chunk size as decode nodes fill ([arXiv 2607.02043](https://arxiv.org/pdf/2607.02043v1));
+  a fairness-aware chunked-prefill scheduler caps the chunk to meet tail-latency SLOs ([arXiv 2606.09061](https://arxiv.org/pdf/2606.09061)).
+  All choose the chunk for decode-side latency or deadlines; none for the exposed KV transfer under a network neighbour.
+* **Layer-wise KV transfer** is the strongest competing mechanism for the same exposed term: start each layer's transfer as soon as the
+  layer's attention output is produced inside a chunk ([fabric-lib, arXiv 2510.27656](https://arxiv.org/pdf/2510.27656); chunk-level vs
+  request-level transfer in [DistServe-style disaggregation work, arXiv 2401.11181](https://arxiv.org/pdf/2401.11181)).  It hides most
+  of the *last* chunk's KV as well (only the last layers' KV remain exposed) and would make the chunk schedule nearly irrelevant to
+  isolation; the Mooncake 0.3.14 path in SGLang 0.5.23 used here transfers per chunk after the chunk's forward, so it was not tested.
+  Dynamo documents non-blocking KV transfer that overlaps *other* requests' forwards ([NVIDIA Dynamo](https://docs.nvidia.com/dynamo/latest/knowledge-base/concepts/system-architecture/disaggregated-serving)),
+  which does not shorten the transferring request's own first token.
+**Position:** the decreasing-chunk shape is not new (Sarathi's linear ramp exists); the pipeline-drain rationale for *isolation* — size the
+chunks so every chunk's KV at the tenant's *contended* rate fits under the next chunk's compute, which gives a halving sequence — and the
+measured zero-cost gain over uniform chunks are the contribution; layer-wise transfer is the obvious stronger alternative and must be
+named as such in any write-up.
