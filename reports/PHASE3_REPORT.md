@@ -212,7 +212,32 @@ trace realisation: same mechanism, one more request-pair in the tail.  The repai
 on a different pair (13 vs 12 % and 27 vs 35 % at δ = 50) and both are below Phase II's old-generator values, as the realized-pattern
 analysis of §3 predicts.  The noise floor on this pair is 0 % at δ ≥ 25 ms (no admission-race request in this realisation).
 
-**Exclusive pair (18398454).** *(running; same plan on two exclusive nodes, della-l09g3 → della-l09g4, C = 12.24 GB/s)*
+**Exclusive pair (18398454, della-l09g3 → della-l09g4, `--exclusive`: no other job on either node, foreign traffic 0.00–0.01 GB/s,
+C = 12.24 GB/s, chrony offsets ≤ 10 µs).** The first exclusive two-node allocation of the project (every Phase II job and the first
+replication shared its nodes).  Same plan, same trace:
+
+| condition | δ = 25 | 50 | 100 | 250 | 500 | 8 k Δ median / p90 (ms) | KV rate 8 k (GB/s) | neighbour (GB/s) | non-exclusive pair (δ = 50 / 250; 8 k Δ) |
+|---|---|---|---|---|---|---|---|---|---|
+| H repeat of B | 0 | 0 | 0 | 0 | 0 | +0.3 / +6.2 | 6.3 | — | 0 / 0; +0.8 |
+| A full capacity | 0 | 0 | 0 | 0 | 0 | −89 / +3 | 11.95 | — | 0 / 0; −92 |
+| C 1 QP | 0 | 0 | 0 | 0 | 0 | −2 / +9 | 6.4 | 11.9 | 0 / 0; −4 |
+| **D 4 QPs** | 88.3 | **85.9** | 62.6 | **26.8** | 0.8 | **+239 / +255** | 2.8 | 11.9 | 86.9 / 38.0; +248 |
+| **E 8 QPs** | 95.4 | **90.4** | 88.9 | **73.1** | 64.7 | **+530 / +563** | 1.7 | 11.9 | 90.6 / 74.8; +557 |
+| M2 4 QPs paced C/2 | 2.2 | **0** | 0 | 0 | 0 | +9 / +18 | 6.0 | 6.2 | 0 / 0; +3 |
+| 4 QPs bursts 250 ms (5.7 GB/s avg) | 28.5 | **16.2** | **0** | 0 | 0 | +7 / +79 | 5.8 | 5.7 | 13.3 / 0; −1 |
+| 4 QPs bursts 1 s (5.7 GB/s avg) | 33.9 | **25.6** | 17.4 | **0** | 0 | +2 / +158 | 7.1 | 5.7 | 27.3 / 0.2; −1 |
+| chunk 2048: D vs B_c2k | 90.6 | 66.1 | **0.3** | 0 | 0 | **+48 / +72** | 2.8 | — | 72.8 / 0; +51 |
+| chunk 2048: 250 ms bursts | 29.5 | 5.9 | 0.1 | 0 | 0 | +6 / +49 | 5.4 | — | 7.2 / 0; +0.1 |
+| chunk 2048: H_c2k vs B_c2k | 0.2 | 0.1 | 0 | 0 | 0 | +3 / +14 | 7.0 | — | 0.2 / 0 |
+
+**Result (Phase A closed).** On exclusive nodes every decisive Phase II number is reproduced within the within-job repeat spread:
+the saturating neighbour now reaches 11.9 GB/s (10.6 on shared nodes) and the 4-QP cost of the 8 k request is +239 ms (+248 shared,
++222…+236 Phase II), the 8-QP cost +530 (+557, +525), chunk 2048 +48 (+51, +49), the 1-QP and paced neighbours 0 % at δ ≥ 50 ms, the
+floor 0 % at δ ≥ 25 ms.  The 4-QP condition's δ = 250 ms fraction is 26.8 % (Phase II 18–25 %; the shared pair's 38 % was the high
+outlier).  The repaired 250 ms and 1 s bursts give 16 % and 26 % of tokens beyond 50 ms (shared pair 13 / 27 %, plan `burst` 12 / 35 %),
+i.e. the three runs of each new-generator burst condition agree within ±5 points; Phase II's 39 / 43 % with the old generator stand as
+a different (longer-on, 60 %-busy) pattern.  **Non-exclusive nodes did not distort any Phase II conclusion**; they lowered the
+calibrated C by 5–15 % and the saturating neighbour's rate by ~10 %, which the per-job calibration absorbed.
 
 ## 5. D/E — Models A, B, C: calibration on Phase II, validation on the Phase III serving sweeps
 

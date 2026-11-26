@@ -43,3 +43,8 @@ job_id,job_name,step,node,start,end,rc,note
 18398454,dnf-p3-replicate-excl,cond_M2_qp4_burst1s,della-l09g3,della-l09g4,2026-11-25 23:21:59,2026-11-25 23:23:38,0,"stack=instr ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0} bg=yes"
 18398454,dnf-p3-replicate-excl,cond_H_half_rep,della-l09g3,della-l09g4,2026-11-25 23:24:02,2026-11-25 23:25:41,0,"stack=instr ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":6.121,"burst_mb":32} bg="
 18398454,dnf-p3-replicate-excl,launch_c2k,della-l09g3,della-l09g4,2026-11-25 23:25:58,2026-11-25 23:27:01,0,"patched=1 env="
+18398454,dnf-p3-replicate-excl,cond_B_half_c2k,della-l09g3,della-l09g4,2026-11-25 23:27:21,2026-11-25 23:28:59,0,"stack=c2k ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":6.121,"burst_mb":32} bg="
+18398454,dnf-p3-replicate-excl,cond_D_nicqp4_c2k,della-l09g3,della-l09g4,2026-11-25 23:29:39,2026-11-25 23:31:17,0,"stack=c2k ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0} bg=yes"
+18398454,dnf-p3-replicate-excl,cond_M2_qp4_burst250_c2k,della-l09g3,della-l09g4,2026-11-25 23:32:19,2026-11-25 23:33:58,0,"stack=c2k ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0} bg=yes"
+18398454,dnf-p3-replicate-excl,cond_H_half_c2k,della-l09g3,della-l09g4,2026-11-25 23:34:36,2026-11-25 23:36:14,0,"stack=c2k ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":6.121,"burst_mb":32} bg="
+18399938,dnf-p3-chunkA,calib,della-l09g3,della-l09g5,2026-11-25 23:36:45,2026-11-25 23:37:16,0,"wire=11.590 GB/s "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"]"

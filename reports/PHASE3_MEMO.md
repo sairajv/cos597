@@ -2,7 +2,7 @@
 
 Question: can end-to-end token-latency isolation in P/D-disaggregated serving be predicted and enforced from existing
 resource-level guarantees, or does it need a cross-resource abstraction?  Contract kept: `T^MT_k <= T^ISO_k + δ`, T^ISO measured.
-Status 2026-11-26 01:00 EST: Phases A (non-exclusive done, exclusive running), B (done), D/E first round (done); C, F, G, H pending jobs.
+Status 2026-11-26 01:20 EST: Phase A closed (non-exclusive and exclusive pairs reproduce Phase II), B done, D/E first round done; C, F, G, H pending jobs.
 
 1. **Largest tested competing burst allowance per δ target?** (serving, 4-QP neighbour at 50 % average, standard trace, one run per
    window) — δ = 25 ms: 50 ms windows (≤ 0.9 % of tokens); δ = 50 ms: 100 ms windows (0.6 %); δ = 100 ms: 250 ms windows (0 %);

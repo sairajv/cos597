@@ -1,0 +1,35 @@
+== p3_replicate_excl stack '' baseline B_half -> p3_replicate_excl
+# Phase II per-token delta-fairness — plan p3_replicate_excl (/home/sv4318/cos597/results/della_p3/raw_results/p3_replicate_excl)
+
+Baseline (measured isolated fair share): **B_half** ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":6.121,"burst_mb":32}; wire C = 12.242 GB/s (job 18398454, nodes della-l09g3 della-l09g4).
+
+## Fraction of tokens with T^MT_k > T^ISO_k + delta (all prompt lengths), per condition
+
+delta_ms         0     25    50    100   250   500   1000
+cond                                                     
+A_full           12.3   0.0   0.0   0.0   0.0   0.0   0.0
+B_half            0.0   0.0   0.0   0.0   0.0   0.0   0.0
+C_nic1           50.4   0.0   0.0   0.0   0.0   0.0   0.0
+D_nicqp4         96.5  88.3  85.9  62.6  26.8   0.8   0.0
+E_nicqp8         96.7  95.4  90.4  88.9  73.1  64.7   0.1
+H_half_rep       61.8   0.0   0.0   0.0   0.0   0.0   0.0
+M2_qp4_burst1s   49.2  33.9  25.6  17.4   0.0   0.0   0.0
+M2_qp4_burst250  52.0  28.5  16.2   0.0   0.0   0.0   0.0
+M2_qp4_half      86.6   2.2   0.0   0.0   0.0   0.0   0.0
+
+## Fraction of requests with at least one violating token
+== p3_replicate_excl stack '_c2k' baseline B_half_c2k -> p3_replicate_excl_c2k
+# Phase II per-token delta-fairness — plan p3_replicate_excl (/home/sv4318/cos597/results/della_p3/raw_results/p3_replicate_excl)
+
+Baseline (measured isolated fair share): **B_half_c2k** ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":6.121,"burst_mb":32}; wire C = 12.242 GB/s (job 18398454, nodes della-l09g3 della-l09g4).
+
+## Fraction of tokens with T^MT_k > T^ISO_k + delta (all prompt lengths), per condition
+
+delta_ms             0     25    50    100   250   500   1000
+cond                                                         
+B_half_c2k            0.0   0.0   0.0   0.0   0.0   0.0   0.0
+D_nicqp4_c2k         99.3  90.6  66.1   0.3   0.0   0.0   0.0
+H_half_c2k           70.6   0.2   0.1   0.0   0.0   0.0   0.0
+M2_qp4_burst250_c2k  59.0  29.5   5.9   0.1   0.0   0.0   0.0
+
+## Fraction of requests with at least one violating token
