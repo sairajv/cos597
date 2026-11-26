@@ -826,9 +826,15 @@ their information gain.  Scripts: `p3_theory.py` (Kingman, critical path), `p3_s
    (uniform 2048: 20 %, uniform 8192: 23 %).  **Compute cost, measured as the trace's mean prefill forward per request in the isolated run
    (the 8 k request's own forward is inflated by co-batched short requests and is not the cost):** uniform 8192 343 ms, uniform 2048 373,
    **geo-8192-1024 373**, geo-8192-512 387, uniform 1024 402 (+0 / +9 / +9 / +13 / +17 %).  So the geometric schedule delivers the
-   isolation of uniform 1024 / 512 (0.7 / 0 % vs 2 % / —) at exactly uniform 2048's compute, as the offline model predicted (predicted 8 k
+   isolation of uniform 1024 / 512 (0.7 / 0 % vs 2 % / —) at uniform 2048's *pooled mean* compute, as the offline model predicted (predicted 8 k
    +24 ms, 0 % beyond 50 ms, 382 vs 380 ms; measured +2 ms, 0.7 %, 373 vs 373).  The reason is the one the model encodes: each chunk's
-   KV (at the lane share) fits under the next, half-size chunk's compute, so the only exposed transfer is the tail's.  This is a static,
+   KV (at the lane share) fits under the next, half-size chunk's compute, so the only exposed transfer is the tail's.  **Erratum (Phase IV,
+   2026-11-26):** the pooled mean hides a per-class cost.  The per-request forward time is a batch time (a 512-token request co-batched with
+   another request's 2048 chunk is charged that chunk), so the pooled means (373 vs 373 ms here; 368 vs 354 in Phase IV's references) are
+   not a clean compute comparison.  Per prompt class, isolated, geometric costs **+100 ms on 8 k prompts (862 vs 762 ms, +13 %) and +30 ms
+   on 2 k (183 vs 152)** in both Phase III and Phase IV — the 4110-token first chunk and the high-context tail chunks are dearer than four
+   2048 chunks — while uniform 1024 costs 867 / 168.  The isolation result stands; the "same cost" claim does not: geometric buys its
+   isolation at the long prompts' expense (PHASE4_REPORT §4).  This is a static,
    model-selected configuration — the one H1 result that moves the isolation-cost frontier — not an adaptive mechanism.  **Novelty (checked,
    PHASE3_ABSTRACTIONS §5):** decreasing chunk schedules exist — Sarathi-Serve's dynamic chunking ramps the chunk size linearly for decode
    latency; Niyama / Kairos pick it from deadline slack or decode load — so the shape is not new; the isolation rationale (size each chunk

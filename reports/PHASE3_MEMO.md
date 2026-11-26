@@ -89,8 +89,10 @@ Status 2026-11-26 03:40 EST: all phases run (A–H1; H2 not built by decision); 
     and statistically rather than worst-case (A's maximum completion stays above the static protective arm's); (iv) tail-shaped prefill chunking: two-chunk tails do not help (the first chunk's KV is then the exposed one, +257 ms at
     8 k), tail-4096-1024 lands between uniform 2048 and 1024 at uniform-2048's compute cost (+66 ms), uniform 1024 costs +21 % prefill
     compute for its 2 %; **the geometric schedule (every chunk's KV hidden under the next, half-size chunk's compute) measures as
-    predicted: 0.7 % of tokens beyond 50 ms (8 k +2 ms) at exactly uniform 2048's compute (373 vs 373 ms mean prefill forward per request;
-    uniform 1024: 2 % at 402 ms), and the 512-tail variant 0 % beyond 50 / 1 % beyond 25 at 387 ms.**  A static, model-selected
+    predicted: 0.7 % of tokens beyond 50 ms (8 k +2 ms) at uniform 2048's pooled mean compute (373 vs 373 ms mean prefill forward per request;
+    uniform 1024: 2 % at 402 ms), and the 512-tail variant 0 % beyond 50 / 1 % beyond 25 at 387 ms.**  *Erratum (Phase IV): per prompt class
+    the geometric schedule costs +100 ms (+13 %) of prefill forward on 8 k prompts and +30 ms on 2 k; the pooled-mean equality came from
+    co-batching artefacts in the per-request forward times.  Isolation gain confirmed, "same cost" withdrawn (PHASE4_REPORT §4).*  A static, model-selected
     configuration that moves the isolation–cost frontier; whether the decreasing-chunk shape itself is new needs a related-work check
     (the isolation rationale is).
 11. **Do we need a new abstraction?** Not a new *mechanism*; the translation needs the execution structure: rate + burst allowance
