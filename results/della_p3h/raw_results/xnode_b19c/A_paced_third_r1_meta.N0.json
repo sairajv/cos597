@@ -1,0 +1,73 @@
+{
+ "label": "[H-credit3] A paced to 1/3",
+ "role": "N0",
+ "host": "della-l08g3",
+ "master": "della-l08g3",
+ "config": {
+  "_wire_gbps": 12.220781002668552,
+  "A": {
+   "pattern": "arrivals",
+   "bytes": 268435456,
+   "period_s": 0.25,
+   "n": 44,
+   "jitter_s": 0.15,
+   "warm_s": 1.0,
+   "seed": 7,
+   "src_gpu": 0,
+   "dst_gpu": 0,
+   "direction": "ab",
+   "src_node": 0,
+   "dst_node": 2,
+   "pace_gbps": 4.073593667556184
+  }
+ },
+ "env": {
+  "NCCL_NET_GDR_LEVEL": "SYS",
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SHM_DISABLE": "1",
+  "NCCL_IB_HCA": "mlx5_0"
+ },
+ "t0": 1795682539.4505281,
+ "duration_s": 13.65,
+ "wall_start": 1795682519.628097,
+ "wall_end": 1795682552.356038,
+ "results": {
+  "A:0": {
+   "rows": 44,
+   "integrity_ok": true,
+   "realized": {}
+  }
+ },
+ "exit_codes": [
+  0
+ ],
+ "nccl_transports_seen": [
+  "NET/IB/0/GDRDMA",
+  "NET/IB/0/GDRDMA/Shared"
+ ],
+ "nic_counters_before": {
+  "mlx5_0:1": {
+   "port_xmit_data": 8614707342588,
+   "port_rcv_data": 26508094699560,
+   "port_xmit_packets": 11364938337,
+   "port_rcv_packets": 27728822471,
+   "port_xmit_wait": 2316854096,
+   "port_rcv_errors": 0,
+   "port_xmit_discards": 0
+  }
+ },
+ "nic_counters_after": {
+  "mlx5_0:1": {
+   "port_xmit_data": 8617732988551,
+   "port_rcv_data": 26508100606038,
+   "port_xmit_packets": 11368064018,
+   "port_rcv_packets": 27729097834,
+   "port_xmit_wait": 263101,
+   "port_rcv_errors": 0,
+   "port_xmit_discards": 0
+  }
+ },
+ "slurm_job": "18416429",
+ "cuda_visible_devices": "0,1,2",
+ "nic_sample_ms": 5.0
+}
