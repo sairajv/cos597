@@ -868,6 +868,28 @@ their information gain.  Scripts: `p3_theory.py` (Kingman, critical path), `p3_s
    fraction of the protected transfer, which is the regime of per-RTT transport credits (Homa, NDP), not a 100 ms software loop.  Block
    b19c (job pending) runs the same controller at 10 and 25 ms loops, with the sender re-reading its pace at the same period, to find
    the period at which it matches static 1/6 protection while keeping B2 above static 1/6's 2.08 GB/s (prediction: 10 ms yes, 25 ms partial).
+   **b19c result (job 18416429, two repetitions; `p3_b19c_summary.md`):**
+
+   | B2's pacing (B1 bursting 250 ms on / off) | A share p95 | A completion p95 / max (ms) | B1 (GB/s) | B2 (GB/s) | receiver ingress (GB/s) |
+   |---|---|---|---|---|---|
+   | static 1/3 (path share) | 0.25 | 88 / 90 | 3.7 | 4.1 | 8.7 |
+   | static 1/6 (protective) | **0.32** | **69 / 70** | 4.5 | 2.1 | 7.5 |
+   | composed controller, 100 ms loop (b19b) | 0.25 | 87 / 88 | 3.7 | 3.6–4.0 | 8.5 |
+   | composed controller, 25 ms loop | 0.28–0.32 | 68–77 / 77–82 | 4.6–4.8 | 3.4–3.7 | **9.0–9.1** |
+   | composed controller, 10 ms loop | 0.30–0.32 | 69–74 / 81–88 | 4.4–4.5 | 3.1 | 8.5 |
+
+   (A's reference: 65 ms at its 1/3 entitlement.)  **A fast enough loop does what no static pace can:** at 10–25 ms (a tenth of the burst,
+   below A's 44 ms transfer) the controller holds A's p95 at its entitlement like the protective static pace (0.30–0.32 vs 0.32) while
+   giving B2 1.5–1.8× that pace's throughput (3.1–3.7 vs 2.1 GB/s) and the highest receiver utilisation of all arms (9.1 GB/s at 25 ms);
+   the 100 ms loop does neither.  The guarantee is statistical, not worst-case: A's maximum completion (77–88 ms) is still above static
+   1/6's 70 — the controller sees B1's bursts in only 23 % of its ticks (the 0.85 C ingress threshold is conservative) and reacts after
+   the burst has started, so transfers that begin in the first few milliseconds of a burst still meet B2 at C/2.  **Reading:** the
+   adaptive cross-resource allocator has headroom in exactly one situation — an *intermittent* neighbour on a path with two shared
+   resources, where a static pace must choose between protecting the victim (1/6) and using the neighbour's idle windows (1/3) — and
+   only if it acts within a fraction of the protected transfer time, which is the timescale of transport credits (Homa, NDP), not of a
+   control plane; its gain is utilisation (+13–20 % at the receiver, +50–75 % for the paced neighbour over the protective static pace),
+   not isolation, and it needs the composition rule of §11 built in (the receiver-link version of b19 protects nothing).  Emulated here
+   (file-based credits, hard-coded topology, one flow per neighbour); not built into the serving path.
 7. **Bottleneck-structure graph (Ros-Giralt et al.) as a general predictor** for 3–4 nodes: per-link composition is already the
    two-level special case in `p3_bottleneck.py` (ingress per source node, then per-QP max-min inside the node's allotment); the
    graph form adds nothing for one receiver but is the right statement for b18's three sources — to be written as the general
