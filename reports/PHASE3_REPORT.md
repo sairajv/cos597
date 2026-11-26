@@ -302,7 +302,7 @@ admission coin-flip and the ±14 ms noise floor are outside it — it is a stati
 ## 6. C — prefill chunk size x context length (plan `chunk`; jobs 18399938 [8192+4096, della-l09g3 → l09g5], 18399939 [2048+1024], 18399940 [512]; C = 12.1–12.2 GB/s)
 
 *(analysis/p3_chunk.py → p3_chunk_long.csv / _summary.md, fig_p3_4_chunk.png, fig_p3_6_timeline.png; per-token fairness per stack
-with scripts/p3_analyse.sh; status: 8192 / 4096 / 2048 stacks complete, 1024 / 512 running)*
+with scripts/p3_analyse.sh; status: all five stacks complete)*
 
 **Design.** Per chunk size one stack; the open-loop long-prompt sequence (2 k / 8 k / 16 k / 32 k prompts + 27-token unique prefix,
 three each, 7 s apart, 32 output tokens) alone unpaced (compute profile), alone with the KV sender at C/2 (isolated reference) and
@@ -327,9 +327,24 @@ transfer time before prefill finished.
 | 2048 | 8 k | 789 | 9 | 167 / 173 | **+56** | (pending per-token table) |
 | 2048 | 16 k | 2 086 | 3 | 346 / 346 | **+48** | |
 | 2048 | 32 k | 6 277 | 3 | 692 / 692 | **+2** | |
+| 1024 | 2 k (1 clean) | 187 | 3 | 46 / 46 | +57 | |
+| 1024 | 8 k | 895 | 2.5 | 147 / 147 | **+25** | 36 / 17 / 0 % (one stalled request excluded, ANOMALIES) |
+| 1024 | 16 k | 2 394 | 2.3 | 310 / 310 | **−7** | |
+| 1024 | 32 k | 7 279 | 2.5 | 642 / 642 | **−8** | |
+| 512 | 2 k (1 clean) | 198 | 2.2 | 27 / 27 | +7 | |
+| 512 | 8 k | 1 006 | 2.4 | 108 / 108 | **−9** | 1 / 0 / 0 % |
+| 512 | 16 k | 2 837 | 2.4 | 216 / 216 | **−10** | |
+| 512 | 32 k | 9 008 | 5.5 | 433 / 433 | **−4** | |
 
-**Standard Poisson trace under 4 QPs vs own C/2 baseline (tokens > 25 / 50 / 100 / 250 ms):** chunk 8192: 88.5 / 86.0 / 62.9 / 28.2 %
-(8 k Δ +251); chunk 4096: 86.3 / 78.5 / 48.6 / 0.3 %; chunk 2048: (replicate) 89.4 / 72.8 / 0.3 / 0 % (8 k Δ +48–51).
+**Standard Poisson trace under 4 QPs vs the own C/2 baseline of each stack (tokens > 25 / 50 / 100 / 250 ms), and the compute cost:**
+
+| chunk | tokens > 25 / 50 / 100 / 250 ms | 8 k Δ median (ms) | 8 k forward alone (ms) | 32 k forward alone (ms) |
+|---|---|---|---|---|
+| 8192 | 88.5 / **86.0** / 62.9 / 28.2 % | +251 | 742 | 5 805 |
+| 4096 | 86.3 / **78.5** / 48.6 / 0.3 % | +121 | 757 (+2 %) | 6 123 (+5 %) |
+| 2048 | 89.5 / **71.6** / 1.4 / 0 % | +48…+56 | 789 (+6 %) | 6 277 (+8 %) |
+| 1024 | 60.5 / **6.6** / 0 / 0 % | +25 | 895 (+21 %) | 7 279 (+25 %) |
+| 512 | 17.4 / **0** / 0 / 0 % | −9 | 1 006 (+36 %) | 9 008 (+55 %) |
 
 **Reading.** (i) *The exposed communication is the last chunk's KV, not the prompt's.*  With 8192-token chunks the 4-QP neighbour
 costs **+250 ms for 8 k, 16 k and 32 k prompts alike** — the 1.15 GB of the last chunk at 2.7 GB/s instead of 6 GB/s — although the
@@ -339,12 +354,15 @@ rises from 18 % at 8 k to 89 % at 32 k).  With 4096-token chunks the cost halves
 the last full chunk and takes 37 ms at 8 k, 62 ms at 16 k and 113 ms of context at 32 k (reading the context dominates a tiny chunk);
 at chunk 2048 the last 302 MB transfer takes 112 ms at the neighbour's rate, so at 32 k it is entirely hidden (**+2 ms**) while at 8 k
 75 ms remain exposed (+56).  The sensitivity to network interference therefore *decreases* with context length for a given chunk
-size, and the quantity that governs it is (last-chunk bytes / available rate) − (trailing compute).  (iii) *The compute cost of
-smaller chunks is modest here*: forward time +2 / +6 % (8 k) and +5 / +8 % (32 k) for 4096 / 2048 vs 8192; the 2 k prompt is a single
-chunk at every size and pays the full +63…+68 regardless — chunking cannot protect a request shorter than the chunk.  (iv) The
+size, and the quantity that governs it is (last-chunk bytes / available rate) − (trailing compute).  (iii) *The compute cost is modest down to 2048 and steep below*: forward time +2 / +6 % (8 k) and +5 / +8 % (32 k) for 4096 / 2048,
+but +21 / +25 % at 1024 and +36 / +55 % at 512 — the knee of the isolation–efficiency trade-off on this GPU is between 2048 and 1024;
+at 1024 the 4-QP neighbour costs an 8 k request +25 ms and 16–32 k requests nothing, at 512 nothing at any length (complete overlap:
+transfers of 75 MB at 2.7 GB/s take 28 ms, shorter than any chunk's compute).  The 2 k prompt is a single chunk at 2048 and above and
+pays the full +63…+68 regardless — chunking cannot protect a request shorter than the chunk; at 1024 it still pays +57 (two chunks,
+the last one exposed).  (iv) The
 per-token violation fractions of the Poisson trace follow the 8 k request (its tokens are 1/3 of all tokens and the short requests
-queued behind it inherit its delay): δ = 100 ms is met by chunk 4096 (0.3 % > 250, 49 % > 100) only at 250 ms and by chunk 2048 at
-100 ms.  **Evidence.** 12 requests x 3 conditions x 3 chunk sizes with per-chunk wall-clock transfer windows (fig_p3_6_timeline.png);
+queued behind it inherit its delay): against this saturating 4-QP neighbour δ = 250 ms is met from chunk 4096, δ = 100 ms from 2048,
+δ = 50 ms only at 512 (1024: 6.6 %), and δ = 25 ms by none (the 512 stack still has 17 % — the short requests' admission effects).  **Evidence.** 12 requests x 3 conditions x 3 chunk sizes with per-chunk wall-clock transfer windows (fig_p3_6_timeline.png);
 86-request traces per stack; Mooncake log `Using RDMA transport` per stack; one job per chunk-size pair, two of them on exclusive-
 quality allocations (no other jobs on l09g3/l09g5 during 18399938).  **Limitations.** Three requests per cell; one 4-QP neighbour;
 the 27-token remainder is an artefact of the trace's unique prefix — real prompts end wherever they end, so the trailing-compute
