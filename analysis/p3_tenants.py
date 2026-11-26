@@ -40,6 +40,9 @@ for c in conds:
         for dl in (25, 50, 100, 250):
             g = V[(V["cond"] == c) & (V["bucket"] == "all") & (V["delta_ms"] == dl)]
             if len(g): row[f"A_viol{dl}"] = 100 * g["tok_viol_frac"].iloc[0]
+    RqB = pd.read_csv(f"{PROC}/p3_tenants_B_requests.csv") if os.path.exists(f"{PROC}/p3_tenants_B_requests.csv") else None
+    if RqB is not None and (RqB["cond"] == c + "_B").any():   # B against B alone (p2_fairness run on the B tenant): its KV stage and first-token excess
+        gb = RqB[RqB["cond"] == c + "_B"]; row.update(B_kv_stage_med=gb["kv_stage_ms"].median(), B_kv_stage_base=gb["kv_stage_base_ms"].median(), B_d_first_med=gb["delta_first_ms"].median(), B_d_first_p90=gb["delta_first_ms"].quantile(.9), B_decode_side_med=(gb["ttft_ms"] - gb["wait_sched_ms"] - gb["forward_ms"] - gb["kv_stage_ms"]).median())
     if Rq is not None:
         g = Rq[Rq["cond"] == c]
         for bk in (512, 8192):
@@ -70,7 +73,7 @@ if len(S) and "A_viol50" in S:
     x = np.arange(len(S))
     for dl, col in ((25, "C0"), (50, "C1"), (100, "C2"), (250, "C3")):
         if f"A_viol{dl}" in S: ax.plot(x, S[f"A_viol{dl}"], marker="o", color=col, label=f"A: tokens > delta = {dl} ms (%)")
-    ax2 = ax.twinx(); ax2.bar(x, S["B_ttft_excess_med"] if "B_ttft_excess_med" in S else 0, 0.4, alpha=.2, color="grey", label="B: first-token excess vs B alone (ms, median)"); ax2.set_ylabel("B's first-token excess (ms)")
+    ax2 = ax.twinx(); ax2.bar(x, (S["B_kv_stage_med"] - S["B_kv_stage_base"]) if "B_kv_stage_med" in S else 0, 0.4, alpha=.2, color="grey", label="B: KV-stage cost vs B alone (ms, median)"); ax2.bar(x + 0.2, S["B_ttft_excess_med"] if "B_ttft_excess_med" in S else 0, 0.2, alpha=.5, color="k", label="B: first-token excess (ms, median)"); ax2.set_ylabel("B's cost (ms)")
     ax.set_xticks(x); ax.set_xticklabels(labs); ax.set_xlabel("B's burst allowance (token bucket at rate C/2)"); ax.set_ylabel("A's token violation rate (%)"); ax.legend(loc="upper left"); ax2.legend(loc="upper right")
     ax.set_title("Two real tenants: A's isolation vs the mediator's burst allowance on B (4-QP KV engine)")
     fig.tight_layout(); fig.savefig(f"{PLOTS}/fig_p3_11_tenants.png"); plt.close(fig)

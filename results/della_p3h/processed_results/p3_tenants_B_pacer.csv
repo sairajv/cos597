@@ -1,0 +1,9 @@
+cond,policy,rate_set_gbps,chunk_mb,kv_rate_8k_med,kv_rate_8k_p10,kv_rate_8k_p90,kv_rate_512_med,kv_total_512_med,kv_total_8k_med,kv_busy_frac_8k,kv_sub_rate_8k
+AB_paced_b100_B,orig,0,,,,,,,,,
+AB_paced_b1500_B,orig,0,,,,,,,,,
+AB_paced_b200_B,orig,0,,,,,,,,,
+AB_paced_b300_B,orig,0,,,,,,,,,
+AB_paced_b32_B,orig,0,,,,,,,,,
+AB_paced_b600_B,orig,0,,,,,,,,,
+AB_unpaced_B,orig,0,,,,,,,,,
+B_alone_B,orig,0,,,,,,,,,

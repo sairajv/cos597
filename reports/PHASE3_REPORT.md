@@ -575,6 +575,36 @@ candidate:** A at the floor for b ≤ 300 MB and above it for b ≥ 600 MB, with
 window that the model locates, and a B cost saving of ~45 ms per request over the 32 MB default.  **What would refute it:** no
 violations at any allowance (the mediator is unnecessary for real tenants at this link speed) or violations that do not follow b.
 
+**Result (job 18410048, della-l08g4 → della-l09g6, non-exclusive; C = 11.15 GB/s on this pair; `p3_tenants_summary.md`, `p3_tenants_B_summary.md`,
+fig_p3_11_tenants).  The first attempt (18408232) failed at launch — both routers bound Prometheus port 29000; fixed in `pd_launch_xnode.sh`.**
+* **B's traffic is what the model assumed, and the bucket does what it says.**  B (16 k prompts, 0.4 req/s offered, 8-QP engine) is
+  prefill-bound: its prefill GPU is at ρ ≈ 1 (first token 6.3 s median, 12.3 s p90, growing through the run), so it completes 0.5 req/s
+  and sends one 1.21 GB KV transfer per prefill chunk, 1.2 GB/s on average — on the wire ~10 % of the time.  From B's KV log the pacer
+  binds exactly as a token bucket should: per-transfer effective rate 5.7 / 6.1 / 6.7 / 7.4 GB/s at b = 32 / 100 / 200 / 300 MB (paced waits
+  on 85 / 73 / 57 / 38 % of the 32 MB chunks) and 9.6 GB/s = unpaced at 600 and 1500 MB (a 1.21 GB transfer drains less than 600 MB; §12.1
+  predicted "≥ 600 MB equivalent to unpaced").  B's KV stage against B alone: +92 / +79 / +61 / +43 / 0 / 0 ms — the mediator's cost to B,
+  decreasing in b as predicted (predicted +195 … +150 ms for a 2.3 GB transfer; the real engine sends per chunk, so half).
+* **B's cost never reaches B's first token.**  B's first-token excess over B alone is +3 … +14 ms (median) at every allowance, while its KV
+  stage grows by up to +92 ms: B has ~1.0 s of decode-side time per request in isolation (decode-side admission for 16 k-token requests; it shrinks to 0.93 s at b = 32 MB, exactly the KV growth),
+  and the §9 / §12.4 decode-slack rule absorbs the KV growth entirely.  A mediator on this tenant is free for the tenant.
+* **A's isolation does not follow the allowance.**  A's tokens beyond T^ISO + 50 ms: unpaced 0.9 %, b = 32 / 100 / 200 / 300 / 600 / 1500 MB
+  → 0.0 / 1.2 / 0.0 / 2.1 / 3.5 / 2.1 %; beyond 100 ms ≤ 1.2 % everywhere, beyond 250 ms ≤ 0.8 %.  A's 8 k requests are *faster* than their
+  C/2 reference by ~100 ms in every condition (median KV rate 11.3–11.9 GB/s: the wire is free when A sends); the violations are in the
+  512 / 2 k requests (p90 +6 … +22 ms, max +30 … +70 ms) — the admission coin-flip of §5 plus the occasional overlap with one of B's
+  transfers.  The repeat-noise floor of a token-violation fraction in this setting is ±1.5 points (A_iso vs H_iso at δ = 25: 0.0 %; the
+  per-condition spread here), so no allowance is distinguishable from unpaced, and the model-chosen 300 MB (predicted 0 %) measures 2.1 %.
+  The prospective prediction for unpaced (2.3–5.2 % of requests beyond 50 ms) brackets the measured 0.9–3.5 % band but the ordering
+  in b is not there.
+* **Verdict on candidate 1.**  The mediator and its model-chosen allowance are *correct* (the bucket behaves as modelled; B's cost follows
+  the model) but **unnecessary** at this link speed and tenant mix: a real KV tenant whose prefill GPU limits it to ~1 GB/s cannot hurt a
+  neighbour on a 12 GB/s link beyond the noise floor, with or without a mediator.  This is the "refute" outcome written down in §12.1 before
+  the run ("no violations at any allowance: the mediator is unnecessary for real tenants at this link speed").  Where the mediator would
+  matter is a faster KV producer (several prefill GPUs behind one NIC, or a lane multiplier on a tenant that *is* on the wire most of the
+  time): the harness blocks b20 / b20b are that case.
+* **Anomaly:** A_full (A alone unpaced, the control, not the reference) has a 6 s stall at t = 21–28 s from a foreign inbound stream on
+  the prefill node (NIC receive counter 2.1–2.6 GB/s where A receives nothing); recorded in `results/della_p3h/processed_results/ANOMALIES.md`
+  and excluded.
+
 ### 12.2 Path-share-aware pacing (harness blocks b17 [three nodes, two repetitions, job 18407957] and b18 [four nodes, 18407958]; serving plan `path`, job 18407960)
 
 **Setting.** A: N0 → N2; B2 shares A's sending HCA; B1 shares N2's ingress.  Entitlement model under test: equal-weight path max-min (each
@@ -590,6 +620,24 @@ the floor.  **What would support the candidate:** path-share pacing restores A's
 (repeated) and in serving.  **Caveat on novelty:** pacing flows to a path-level max-min allocation is the classic rate-allocation
 problem (Bertsekas–Gallager; and D3/PDQ compute path rates); the contribution would be the demonstration that per-link tenant
 entitlements do not compose and that the KV path needs path-level entitlements, not the allocation algorithm.
+
+**Result, serving (plan `path`, job 18407960, prefill della-l08g5 → decode della-l09g5, B1 from della-l08g6; C = 12.24 GB/s; reference
+A alone paced to C/3 = 4.08 GB/s; `p3_path_summary.md`).**  Tokens beyond T^ISO + δ (requests with ≥ 1 violating token in brackets):
+
+| condition | δ = 25 | δ = 50 | δ = 100 | δ = 250 | 8 k first-token excess, median | A's KV rate (GB/s) |
+|---|---|---|---|---|---|---|
+| B1 alone (receiver) / B2 alone (sender) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | −181 / −177 ms | 11.8 |
+| both unpaced | 69 % [79] | **55 % [61]** | 5 % [12] | 0 | **+84 ms** | 3.25 |
+| sender-side pacing, B2 → C/2 | 70 % [78] | **54 % [59]** | 7 % [12] | 0 | +81 ms | 3.27 |
+| **path-share pacing, B1 and B2 → C/3** | **0 % [0]** | 0 | 0 | 0 | **−6 ms** | 4.33 |
+| both unpaced, 4-QP B2 | 95 % [99] | 91 % [95] | 89 % [91] | 74 % [76] | **+543 ms** | 1.46 |
+| **path-share pacing with the 4-QP B2** | 32 % [38] | **0 % [0]** | 0 | 0 | +23 ms | 3.90 |
+
+The serving stack reproduces the harness point for point: unpaced, A's 1.15 GB goes at C/4 instead of C/3 (+84 ms predicted +96; KV
+rate 3.25 = 0.27 C); sender-side pacing of B2 to its two-tenant entitlement changes nothing (+81 ms, 54 %); path-share pacing puts
+A at its reference (0 % beyond 25 ms, 8 k −6 ms); the 4-QP B2 takes A to 0.12 C (+543 ms, 74 % of tokens beyond 250 ms) and path-share
+pacing neutralises it (0 % beyond 50 ms; a residual 32 % beyond 25 ms, +23 ms at 8 k, from the paced 4-QP flow's 32 MB chunks at
+line rate inside its share — the §2 window law at the chunk scale).  Each neighbour alone leaves A at 1/2 > 1/3 (negative excess).
 
 **Result, three nodes with two repetitions (b17, job 18407957, N0 = della-l08g5, N1 = della-l08g6, N2 = della-l09g5; C = 12.24 GB/s;
 `p3_b17_summary.md`, `p3_b17_runs.csv`, fig_p3_12_xnode_b17).**  The repetitions agree to ±0.005 of C (standard deviation of the
