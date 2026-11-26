@@ -29,7 +29,10 @@ P/D-disaggregated serving, or is coordination between communication and inferenc
    while an 8192-token chunk is in its forward pass waits for that forward (660–700 ms early in it, 130–190 ms late in it) under
    every transfer-order policy; one arriving during the long request's KV transfer is delayed 1–5 ms. The KV-sender FIFO
    contributes ≤ 50 ms uncontended (4 % of the excess in the frozen runs). The first campaign's "FIFO in the KV sender, 0.7 s"
-   is corrected. (PHASE2_REPORT §1, §6; frozen runs + job 18386530.)
+   is corrected. Chunked prefill 2048 does not remove the stall (SGLang keeps the whole batch budget for the in-progress chunked
+   request; +678 ms unchanged) but cuts the tenant's *network* exposure 4x (4-QP neighbour: +49 instead of +234 ms per 8 k
+   request) because three quarters of the KV now overlaps compute — the communication term is coupled to the prefill schedule.
+   (PHASE2_REPORT §1, §6, §6.1; frozen runs + jobs 18386530, 18386531.)
 6. **Does request-level scheduling add value beyond tenant fairness?** — No, not for this workload. Against the 4-QP neighbour,
    least-slack ordering of the tenant's own transfers leaves 82 % of tokens > 50 ms (default 86 %) and raises the 250 ms rate
    from 22 to 34 % by shifting delay onto the long requests; tenant-level fairness alone reaches the noise floor (1.2 %);

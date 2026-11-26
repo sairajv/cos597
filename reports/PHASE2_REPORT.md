@@ -371,6 +371,41 @@ per transfer (`S_*_della-l09g3.kvlog.csv`; 204 of 528 fifo sub-batches were issu
 did see concurrent requests). **Limitation.** Uncontended only; under a lane-multiplying neighbour the transfer stage is 4x longer
 and the FIFO component grows accordingly (§7, H6 designs).
 
+### 6.1 The compute-side knob: chunked prefill 2048 (plan `chunk`, job 18386531, della-l07g5 → della-l09g5, non-exclusive, C = 10.20 GB/s)
+
+*(same stack with `--chunked-prefill-size 2048`; own paced-half baseline `B_half_c2k` (5.10 GB/s set) and repeat `H_half_c2k`;
+tables p2_chunk_*, p2_chunk_sequences*)*
+
+| | chunked prefill 8192 (default; §3, §6) | chunked prefill 2048 |
+|---|---|---|
+| 8 k request alone: forward / exposed KV stage | 711 / **67 ms** (one 1.15 GB send after the forward) | 795 / **2.4 ms** (4 × 288 MB sends, each behind the next chunk's compute) |
+| 8 k isolated fair-share first token (own C/2 baseline) | 917 ms | **828 ms** |
+| 4-QP neighbour, 8 k first-token Δ vs own baseline (median / p90) | **+234 / +245** | **+49 / +71** |
+| 4-QP neighbour, 2 k / 512 Δ median | +64 / +238 | +60 / +23 |
+| 4-QP neighbour, tokens > 50 / 100 / 250 ms | 86 / 64 / 22 % | 64 / **1.3 / 0 %** |
+| 1-QP neighbour, tokens > 50 ms | 1.2 % (floor) | 0.3 % |
+| baseline repeat H vs B, tokens > 25 / 50 ms | 3.5 / 3.5 % | 0 / 0 % (one race request fewer) |
+| short request 0.10 s into a long prefill (s2S) | +659…+683 ms | **+678 ms** |
+| short request 0.40 / 0.60 s into a long prefill (s10S / s3S) | +379 / +177 | **+381 / +202** |
+| 512-token requests, Poisson trace: median prefill-scheduling wait | 72–99 ms | **174–181 ms** |
+| 4-QP neighbour + least-slack sender | — | +67 / +63 / +19 (no gain over FIFO) |
+
+**Reading.** (i) *GPU–communication coupling is first order.* The same neighbour, the same bytes and the same per-QP arbitration
+cost the tenant 234 ms per 8 k request with 8192-token chunks and 49 ms with 2048-token chunks, because the smaller chunks let
+three quarters of the KV leave while the GPU is still computing: the exposed communication term is not a property of the network
+share alone but of how the prefill scheduler slices the request. A delay model with an independent communication budget would
+mis-predict either configuration by a factor of ~4; the measured C/2 execution absorbs this automatically (its own isolated time
+also falls by 90 ms), which is one more reason to measure T^ISO rather than estimate it. (ii) *The compute-side knob does not fix
+the admission stall.* With 2048-token chunks the long request still occupies every scheduler iteration until its last chunk
+(SGLang gives the in-progress chunked request the whole token budget of the next batch and admits new requests only when it
+leaves budget), so a short request arriving during its prefill waits exactly as long (+678 ms), and under the Poisson trace the
+512-token requests' median scheduling wait *doubles* (more iterations to wait behind). Removing the stall needs admission between
+chunks — a budget reserved for new arrivals or a time-based batch budget in FairBatching's style — which is a change to the prefill
+scheduler, not to the transfer engine. (iii) The least-slack sender again adds nothing (+67 vs +49 ms for 8 k).
+**Evidence.** 8 conditions, own baseline and repeat, sequences; sender log per chunk (4 main transfers per 8 k request, 288 MB
+each). **Limitation.** One chunk size besides the default; the throughput cost of smaller chunks (8 k forward 795 vs 711 ms,
++12 %) is part of the trade-off and is reported, not optimised.
+
 ## 7. RQ6 — is a hierarchical scheduler necessary? (plan `sched`, job 18386530, della-l09g3 → della-l09g6, non-exclusive, C = 11.08 GB/s)
 
 *(analysis/p2_fairness.py with DNF_P2_BASE_DIR=p2_main — the measured baseline B of §3 on the same node pair; and with

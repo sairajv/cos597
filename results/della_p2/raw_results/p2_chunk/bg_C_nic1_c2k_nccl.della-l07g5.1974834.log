@@ -60,3 +60,5 @@ della-l07g5:1974834:1975790 [1] NCCL INFO Channel 01/0 : 1[1] -> 0[1] [receive] 
 della-l07g5:1974834:1975790 [1] NCCL INFO Channel 00/0 : 0[1] -> 1[1] [send] via NET/IB/0/GDRDMA
 della-l07g5:1974834:1975790 [1] NCCL INFO Channel 01/0 : 0[1] -> 1[1] [send] via NET/IB/0/GDRDMA
 della-l07g5:1974834:1975790 [1] NCCL INFO Connected all rings, use ring PXN 0 GDR 1
+della-l07g5:1974834:1974834 [1] NCCL INFO comm 0x5633b65375b0 rank 0 nranks 2 cudaDev 1 busId 81000 - Destroy COMPLETE
+della-l07g5:1974834:1974834 [1] NCCL INFO comm 0x5633b62b0e00 rank 0 nranks 2 cudaDev 1 busId 81000 - Destroy COMPLETE
