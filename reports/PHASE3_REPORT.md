@@ -551,6 +551,46 @@ match the sum of flows), `NET/IB/0/GDRDMA` everywhere, LIDs recorded.  **Limitat
 converging sources); whether the per-source arbitration sits in the switch's egress port or N2's HCA cannot be told from the hosts
 (Phase II); non-exclusive nodes (foreign traffic ≤ 0.1 GB/s on the three HCAs); no real-serving replication of the two-bottleneck case.
 
+## 12. H2 tests — the two candidate mechanisms (results/della_p3h; hypotheses and predictions recorded 2026-11-26 05:10, before the data)
+
+Requested after the campaign closed: test whether either candidate algorithm beats the strong static baselines.
+
+### 12.1 Model-chosen burst allowance for a tenant-level mediator (plan `tenants`, job 18408232)
+
+**Setting.** Two real tenants on the same sender NIC: A = the standard trace on its own stack (1-QP KV engine); B = a second Qwen3-8B
+stack (GPU 1 of both nodes) with an 8-QP KV engine (`MC_NUM_QP_PER_EP=8`, a lane multiplier) serving 16 k-token prompts at 0.4 req/s
+(2.3 GB of KV per request; its prefill GPU ~76 % busy).  B's aggregate KV sender is the mediator: rate C/2 with a token-bucket burst
+allowance b ∈ {32, 100, 200, 300, 600, 1500} MB; controls: B unpaced, B alone, A alone at C/2 (reference) and unpaced, repeat.
+**Baselines the mechanism must beat:** unpaced (default SGLang/Mooncake), the conventional pacer (C/2 with the Phase II default 32 MB
+burst), the best fixed allowance from the sweep (oracle).  **Metrics:** A's token-violation fractions; B's first-token excess over B
+alone (B's cost of being mediated), B's throughput; wire utilisation.
+**Prospective predictions (analysis/p3_allowance.py, p3_allowance_pred_keff{2.3,4.0}.md, committed before the run):** B's bursts
+cost A at most the overlap of a 2.3 GB transfer at B's lane share with A's 190 ms transfer; unpaced B puts 2.3 % (k_eff 2.3) to 5.2 %
+(k_eff 4) of A's requests beyond δ = 50 ms and 3–7 % beyond 25 ms, nothing beyond 100 ms — a real KV tenant is a weak aggressor on
+a 12 GB/s link because its prefill GPU cannot generate more than ~1 GB/s of KV.  **Model-chosen allowance: 300 MB at δ = 50 ms
+(predicted 0 %), 200 MB at δ = 25 ms**; the rule of thumb from §2 gives 170–310 MB.  Allowances ≥ 600 MB are predicted to be
+equivalent to unpaced (a 2.3 GB transfer drains at most ~500 MB of bucket).  B's cost: +150 ms per request at 300 MB, +195 ms at 32 MB,
++65…+113 ms unpaced-equivalent (its transfer at its lane share instead of line rate: A is on the wire).  **What would support the
+candidate:** A at the floor for b ≤ 300 MB and above it for b ≥ 600 MB, with B's cost decreasing in b — i.e. a measurable allowance
+window that the model locates, and a B cost saving of ~45 ms per request over the 32 MB default.  **What would refute it:** no
+violations at any allowance (the mediator is unnecessary for real tenants at this link speed) or violations that do not follow b.
+
+### 12.2 Path-share-aware pacing (harness blocks b17 [three nodes, two repetitions, job 18407957] and b18 [four nodes, 18407958]; serving plan `path`, job 18407960)
+
+**Setting.** A: N0 → N2; B2 shares A's sending HCA; B1 shares N2's ingress.  Entitlement model under test: equal-weight path max-min (each
+of three flows 1/3 of the receiver link).  **Mechanism:** pace every competing flow to its path-level share (here B1 → C/3 and B2 → C/3),
+instead of to its per-link two-tenant share (B2 → C/2, which §11 showed leaves A at 1/4).  **Predictions (per-link composition, §11):**
+unpaced 1/4; B2 → 1/2 only: 1/4; B2 → 1/3 only: **1/6** (worse: the sender node still saturates its egress and gets half the ingress);
+B1 → 1/3 only: 1/3; both → 1/3: **1/3**, also with a 4-QP B2 (pacing neutralises the lanes); static three-way partition: 1/3.
+Four nodes: three sources into N2 → A at 1/6 unpaced, 1/4 with all three paced to 1/4; a B2 from A's node to *another* destination
+costs A its egress half only.  **Serving (plan `path`):** the same with the real KV path (prefill N0 → decode N2), reference = A alone
+paced to C/3; conditions: each neighbour alone, both, sender-side pacing (B2 → C/2), path-share pacing (both → C/3), with a 4-QP B2.
+Expected: unpaced both → the 8 k request's 1.15 GB at C/4 instead of C/3 (+96 ms); sender-side pacing no better; path-share pacing at
+the floor.  **What would support the candidate:** path-share pacing restores A's 1/3 where sender-side pacing does not, in the harness
+(repeated) and in serving.  **Caveat on novelty:** pacing flows to a path-level max-min allocation is the classic rate-allocation
+problem (Bertsekas–Gallager; and D3/PDQ compute path rates); the contribution would be the demonstration that per-link tenant
+entitlements do not compose and that the KV path needs path-level entitlements, not the allocation algorithm.
+
 ## 9. Limitations (running list)
 
 1. Non-exclusive nodes for most jobs (one or two other users' single-GPU jobs per node; foreign traffic recorded per run; one request
