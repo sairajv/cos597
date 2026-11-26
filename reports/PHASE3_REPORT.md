@@ -591,6 +591,78 @@ the floor.  **What would support the candidate:** path-share pacing restores A's
 problem (Bertsekas–Gallager; and D3/PDQ compute path rates); the contribution would be the demonstration that per-link tenant
 entitlements do not compose and that the KV path needs path-level entitlements, not the allocation algorithm.
 
+### 12.3 The token-bucket allowance in the harness (block b20, job 18409617, della-l08g6 → della-l09g5, C = 12.24 GB/s; block b20b, job 18410215, pending)
+
+**Setting.** Victim A: 256 MB random arrivals on one QP, reference A alone paced to C/2 (43.4 ms per transfer).  Neighbour B: 1 GiB batches
+on a 4-QP lane, unpaced or paced to C/2 by a token bucket that persists across transfers (`burst_bytes`, refilled at the pace rate) with
+allowance b ∈ {32, 128, 256, 512, 1024, 2048} MB; lane-equal control: the same batches on 1 QP.  Analysis `analysis/p3_allow_harness.py`
+(`p3_b20_summary.md`, fig_p3_13).
+**Result.** The sweep is bistable, and the token-bucket arithmetic says why.  b20's batch period was set to GiB/(C/2) = 175 ms, which is
+B's *entire* pace: B is backlogged from the first batch on, never idle, so the bucket never refills.  Allowances up to 512 MB drain once
+during the first batch (which goes at line rate, 95 ms) and B then runs at exactly C/2 for the rest of the run (every later batch 175 ms);
+A's 43 transfers are at the reference (median excess −0.9…+0.2 ms, maximum +0.9 ms, 0 % beyond +10 ms) — the paced neighbour is
+invisible, as in Phase II.  Allowances of 1024 and 2048 MB hold more than a batch's net drain (1 GiB × (1 − (C/2)/r_on) ≈ 515 MB at
+r_on = C·4/5.3), so B bursts *every* batch at line rate (88–92 ms per batch) and the result is indistinguishable from unpaced:
+A's median excess +19 ms, p95 +54 ms, 40 % of transfers beyond +25 ms and 23 % beyond +50 ms (unpaced: +19 / +58 / 40 % / 23 %).
+The lane-equal 1-QP control is at the reference (excess ≤ +0.4 ms) with B at the same 6.2 GB/s — the lane multiplier, not the bytes,
+is the aggressor, as in §2.  The knee is where the bucket model puts it (between 512 and 1024 MB ≈ 515 MB), so the mechanism is
+implemented as specified; but the allowance *boundary* that the §2 window law predicts for this victim (b ≤ 64 MB harmless, ≥ 362 MB the
+full per-lane loss) was not exercised because B never burst at the intermediate allowances.  **Lesson recorded:** a burst allowance only
+matters for an *intermittent* tenant (offered load below its pace); a tenant at or above its pace is simply paced, and the allowance
+then only decides whether it bursts never or always.  Block b20b repeats the sweep with B at half its pace (1 GiB every 350 ms,
+25 % of the wire), allowances 32 … 1024 MB; predictions (window = b/(r_on − C/2) = 10 / 21 / 41 / 82 / 164 / 328 ms): 32 and 64 MB
+harmless, 128 MB partial (+≤ 21 ms for the ~⅓ of A's transfers that overlap a window), ≥ 362 MB (whole batch at line rate, 116 ms)
+the unpaced per-lane loss (+43 ms) for overlapping transfers.
+
+### 12.4 Classical ideas applied to the data (analysis-only unless stated; results/della_p3h/processed_results)
+
+Seven ideas from older systems and other fields were evaluated against the existing data before any new GPU job, in the order of
+their information gain.  Scripts: `p3_theory.py` (Kingman, critical path), `p3_shape.py` (tail-shaped chunking), `p3_allowance.py`
+(model-chosen allowance), `p3_models.py` (C+slack), `p3_allow_harness.py`.
+
+1. **Critical path / slack stealing (PERT, Liu–Layland slack) → the decode-slack rule.**  Per request, the first token is late only if the
+   KV stage's growth under the neighbour exceeds the decode-side slack the request had in isolation (decode entry → first token).  The
+   rule "violates δ iff communication-bound and KV growth > δ" reproduces the measured violation fractions of plan `rate` at every
+   rate and both chunk sizes: δ = 50 ms rule 0.74 / 0.67 / 0.71 / 0.44 / 0.44 / 0.15 vs measured 0.74 / 0.64 / 0.71 / 0.41 / 0.45 / 0.15
+   (0.5 / 2 / 3 req/s × 8192 / 2048); δ = 100 ms 0.46 / 0.00 / 0.65 / 0.01 / 0.42 / 0.00 vs 0.46 / 0.00 / 0.65 / 0.11 / 0.43 / 0.06.
+   The communication-bound fraction falls from 95 % at 0.5 req/s to 45 % (8192) and 22 % (2048) at 3 req/s: near capacity half to
+   three quarters of the requests are decode-bound and no transfer protection can help them (§9's absorption, now a per-request rule).
+   The non-communication-bound requests have median excess −0.5…+0.5 ms and 0–3 % violations at δ = 50.
+2. **The same rule inside Model C ("C+slack", `S_prosR`).**  A predicted excess smaller than the request's isolated decode-side slack is
+   absorbed (set to min(d, 0)).  Full held-out rerun (`p3_models_h5`, 24 phases, calibration = Phase II, held-out = Phase III burst /
+   replicate / replicate_excl / chunk × 3 / rate): C_prosR median-error MAE 24.9 ms, δ = 50 / 100 / 250 violation-fraction errors
+   0.07 / 0.03 / 0.04; **S_prosR 21.6 ms and 0.03 / 0.02 / 0.05** — the slack term removes the over-prediction of violations at
+   δ = 50 (the 2048-chunk and near-capacity families) without changing the 8192 predictions.  A and B are unchanged at 68 ms / 0.19.
+   This is a one-line addition to the dependency-aware model that uses only the isolated profile (prospective-legal).
+3. **Kingman / G/G/1 for the KV-sender FIFO** (`p3_theory.md` (a)).  With the sender's service time doubled by the 4-QP neighbour
+   (E[S] 80–90 → 190–210 ms), ρ rises from 0.04–0.27 to 0.10–0.60; Kingman's ρ/(1−ρ)·E[S] scaling predicts the mean sender wait to
+   grow 6–9× while it grows 2.9–4.3×.  The formula captures the direction (tail grows faster than the median: p90 excess 300 → 680 ms
+   while the median falls to +6 ms at 3 req/s) but overpredicts by 2×: the arrivals at the sender are not independent of the service
+   (prefill FCFS already smooths them, c_a² < 1) and decode admission caps the queue.  Useful as a qualitative explanation of §8, not as
+   a predictor; Model C's explicit FIFO is the predictor.
+4. **Tail-shaped chunking (pipeline drain / Johnson's rule: schedule the small job last)** (`p3_shape_pred.md`, GPU plan `shape`, job
+   18409637 pending).  Offline with Model C: against the saturating 4-QP neighbour, uniform 8192 / 4096 / 2048 / 1024 / 512 give an 8 k
+   median excess of +208 / +104 / +53 / +22 / +1 ms at a mean prefill forward of 308 / 350 / 380 / 410 / 453 ms per request (the
+   per-chunk overhead).  A two-chunk tail schedule [7195, 1024] does *not* help (+208: the first chunk's 1 GB of KV at the lane share
+   outlasts the 1024-token compute, so the exposed transfer moves to the previous chunk) — the last-chunk law holds only when each
+   chunk's KV fits under the next chunk's compute.  Geometric schedules do: **geo-8192-tail1024-r0.5 ([4109, 2055, 1027, 1024, 4])
+   predicts +24 ms at 8 k, 0 % beyond 50 ms, at 382 ms forward — uniform-1024's isolation at uniform-2048's cost**; tail-4096-1024
+   ([4096, 3099, 1024]) +26 ms at 360 ms.  Under 250 ms bursts both are at 0 % beyond 50 ms.  The serving plan `shape` measures
+   uniform 8192 / 2048 / 1024, tail-4096-1024, geo-8192-1024 (r 0.5 and 0.35) and tail-8192-1024 against each schedule's own C/2
+   reference (implemented as a per-batch `chunked_prefill_size` injector in `dnf_kv_sched.patch_scheduler`, controlled by the ctl file).
+5. **Jitter buffer / GCRA: choose the allowance from the model** (`p3_allowance_pred_keff*.md`, GPU plan `tenants`, job 18410048
+   pending; 18408232 failed at launch, §12.1 note).  Prospective prediction with B = 16 k prompts at 0.4 req/s on 8 QPs: unpaced B puts
+   2–5 % of A's requests beyond 50 ms; the largest allowance keeping A at ≤ 1 % is 300 MB at δ = 50 ms and 200 MB at δ = 25 ms; above
+   600 MB equivalent to unpaced.  §12.3's harness lesson applies: B offers 0.4 × 2.3 GB = 0.9 GB/s against a 6.1 GB/s pace, so it *is*
+   intermittent and the bucket cycles.
+6. **Receiver-driven credits (Homa / NDP / pHost) for the two-bottleneck case** (block b19, job 18409829 pending): a 100 ms controller on
+   the receiver computes the weighted max-min path share of each active flow from the senders' demand files and writes each sender's
+   pace; compared with static path-share pacing (b17) and with a bursty B1 whose silence should let B2 reclaim the ingress.
+7. **Bottleneck-structure graph (Ros-Giralt et al.) as a general predictor** for 3–4 nodes: per-link composition is already the
+   two-level special case in `p3_bottleneck.py` (ingress per source node, then per-QP max-min inside the node's allotment); the
+   graph form adds nothing for one receiver but is the right statement for b18's three sources — to be written as the general
+   procedure once b17 / b18 are in.
+
 ## 9. Limitations (running list)
 
 1. Non-exclusive nodes for most jobs (one or two other users' single-GPU jobs per node; foreign traffic recorded per run; one request
