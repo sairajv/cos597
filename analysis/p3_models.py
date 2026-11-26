@@ -195,16 +195,25 @@ def chunk_samples(df, chunk):
         for j, x in enumerate(m):
             if j > 0 and prev_end > x["t0"] - 0.001: ctx += sizes[j]; prev, prev_end = x["t0"], x["t1"]; continue   # queued behind its own previous chunk: not a compute sample
             out.append((sizes[j], ctx, (x["t0"] - prev) * 1e3)); ctx += sizes[j]; prev, prev_end = x["t0"], x["t1"]
+        if len(m) == len(sizes) - 1 and not pd.isna(r.get("p_prefill_finished_time", np.nan)):
+            # the trailing remainder chunk (its KV merges into the last transfer): compute = last transfer start -> prefill finished
+            out.append((sizes[-1], ctx, (r["p_prefill_finished_time"] - m[-1]["t0"]) * 1e3))
     return out
 
 def fit_profile(samples):
-    if len(samples) < 6: return dict(a=15.0, b=0.081, c=6e-6, n=len(samples), rmse=np.nan)
-    X = np.array([[1.0, s[0], s[0] * s[1]] for s in samples], float); y = np.array([s[2] for s in samples], float)
-    coef, *_ = np.linalg.lstsq(X, y, rcond=None); res = y - X @ coef
-    return dict(a=float(coef[0]), b=float(coef[1]), c=float(coef[2]), n=len(samples), rmse=float(np.sqrt(np.mean(res ** 2))))
+    """chunk forward (ms) = a + b n_new + c n_new n_ctx + d n_ctx.  The d term is the per-chunk cost of reading the context (a 27-token
+    remainder chunk takes 36 ms at 8 k and 114 ms at 32 k of context, p3_chunk timelines); without it the trailing remainder chunk's
+    duration, which hides the last transfer, is under-estimated for long contexts.  Non-negative least squares by projection."""
+    if len(samples) < 8: return dict(a=15.0, b=0.081, c=6e-6, d=3e-3, n=len(samples), rmse=np.nan, max_ctx=0)
+    X = np.array([[1.0, s[0], s[0] * s[1], s[1]] for s in samples], float); y = np.array([s[2] for s in samples], float)
+    coef, *_ = np.linalg.lstsq(X, y, rcond=None)
+    if (coef < 0).any():   # drop negative terms and refit on the rest
+        keep = coef >= 0; c2, *_ = np.linalg.lstsq(X[:, keep], y, rcond=None); coef = np.zeros(4); coef[keep] = c2
+    res = y - X @ coef
+    return dict(a=float(coef[0]), b=float(coef[1]), c=float(coef[2]), d=float(coef[3]), n=len(samples), rmse=float(np.sqrt(np.mean(res ** 2))), max_ctx=int(max(s[0] + s[1] for s in samples)))
 
 def fwd_ms(prof, n_new, n_ctx):
-    return max(2.0, prof["a"] + prof["b"] * n_new + prof["c"] * n_new * n_ctx)
+    return max(2.0, prof["a"] + prof["b"] * n_new + prof["c"] * n_new * n_ctx + prof.get("d", 0.0) * n_ctx)
 
 # ------------------------------------------------------------------ the simulators
 def simulate_trace(reqs, chunk, prof, service, collapsed, admission="fcfs", d_dec_ms=10.0):
@@ -268,13 +277,17 @@ def process_plan(D, split, w, profiles):
         st = df["stack"].iloc[0]; chunk = int(df["chunk"].iloc[0])
         mr = re.search(r"_r([0-9.]+)_c(\d+)", c)
         base_c = f"B_half_r{mr.group(1)}_c{mr.group(2)}" if mr else bases.get(st)
+        if c.startswith("L_"): base_c = re.sub(r"^L_(qp4|full)_", "L_half_", c)   # long-prompt sequence: its own paced reference
         if base_c is None or base_c not in frames or c == base_c or c in rate_bases: continue
         ctl = json.loads(df["ctl"].iloc[0]) if df["ctl"].iloc[0] else {}
         if ctl.get("policy", "default") != "default": continue
         base = frames[base_c].set_index(["tenant", "idx"]); nb = neighbour_of(D, c, C)
         cap_mt = ctl.get("rate_gbps", 0) * 1e9 or None
         # profile: prospective uses the CALIBRATION profile of the same chunk size (never the predicted run's own); fall back to any calib profile of that chunk
-        prof = next((p for k_, p in profiles.items() if p["chunk"] == chunk and p["calib"] and p["n"] >= 6), None) or next((p for k_, p in profiles.items() if p["calib"] and p["n"] >= 6), None) or profiles[(plan, st)]
+        # the isolated compute profile of this chunk size with the widest context coverage (isolated runs of any plan are legitimate
+        # prospective inputs; a profile fitted on <= 8 k prompts extrapolates badly to 32 k), else any profile
+        cands = [p for p in profiles.values() if p["chunk"] == chunk and p["n"] >= 8]
+        prof = max(cands, key=lambda p: (p.get("max_ctx", 0), p["n"])) if cands else (next((p for p in profiles.values() if p["n"] >= 8), None) or profiles[(plan, st)])
         df = df.sort_values("t_sched").reset_index(drop=True)
         reqs = []
         for _, r in df.iterrows():
@@ -414,7 +427,7 @@ def main():
     json.dump({f"{k[0]}/{k[1]}": v for k, v in profiles.items()}, open(f"{PROC}/{TAG}_profile.json", "w"), indent=1)
     md = [f"# Phase III models A / B / C — first-token excess over the measured isolated execution (lane weight w = {w:.2f}, {NPH} phases)\n",
           "pros = prospective (calibration compute profile, FCFS admission from arrivals, CONFIGURED neighbour pattern, random phase); prosR = prospective with the neighbour's REALIZED envelope (on/off/amplitude from the neighbour's own rows; tenant-blind: nothing from the tenant's run); expl = explanatory (measured MT admission, isolated per-chunk compute of the same request, measured sender occupancy, realized neighbour intervals). mae = mean |pred - meas| per request (ms); cover = fraction of requests with meas <= phase-max prediction + 5 ms; viol<d> = fraction of requests with excess > d ms.\n",
-          "## compute profile per stack (chunk forward ms = a + b n_new + c n_new n_ctx)\n", pd.DataFrame(profiles.values())[["plan", "stack", "chunk", "calib", "n", "a", "b", "c", "rmse"]].to_string(index=False, float_format=lambda x: f"{x:.4g}"), ""]
+          "## compute profile per stack (chunk forward ms = a + b n_new + c n_new n_ctx)\n", pd.DataFrame(profiles.values())[["plan", "stack", "chunk", "calib", "n", "max_ctx", "a", "b", "c", "d", "rmse"]].to_string(index=False, float_format=lambda x: f"{x:.4g}"), ""]
     for split, Gs in Cd.groupby("split"):
         md.append(f"## {split} conditions\n")
         cols = ["plan", "cond", "chunk", "n_req", "nb_k", "nb_pattern", "nb_on_ms", "nb_real_on_ms", "nb_avg_gbps", "meas_med", "meas_p90", "meas_viol50", "meas_viol250"] + [f"{m}_pros_pred_med" for m in MODELS] + [f"{m}_prosR_pred_med" for m in MODELS] + [f"{m}_expl_pred_med" for m in MODELS if f"{m}_expl_pred_med" in Gs] + [f"{m}_prosR_viol50" for m in MODELS] + [f"{m}_expl_viol50" for m in MODELS if f"{m}_expl_viol50" in Gs] + [f"{m}_prosR_viol250" for m in MODELS] + [f"{m}_prosR_cover" for m in MODELS]
