@@ -1,6 +1,6 @@
 # Experiment status
 
-Last updated: 2026-11-25 21:25 EST (Phase II complete: D0–D7 and fairshare2; results frozen).
+Last updated: 2026-11-25 23:10 EST (Phase III started: §E; Phase II frozen).
 **Update this file after every experiment suite** (see [AGENTS.md](AGENTS.md)).
 
 Status values: **Completed** · **Completed but needs validation** · **Implemented but not tested** ·
@@ -71,6 +71,28 @@ coordination needed? Report: [reports/PHASE2_REPORT.md](reports/PHASE2_REPORT.md
 | D5 | RQ5 controlled sequences and transfer-order policies; RQ6 2x2 (default / fair-only / deadline-only / combined) | 25-request sequence trace under default / fifo / rr / srtf / edf / slack; Poisson trace vs 4-QP neighbour under the four designs, plus policy-specific isolated references | plan `sched` | **Completed** (18386530): short requests during a long prefill wait 130–700 ms under every policy, during a long transfer 1–5 ms; policies move first tokens ≤ 50 ms; 2x2: fair-only at the floor, deadline-only 82 % > 50 ms (shifts delay to long requests), combined = fair-only | PHASE2_REPORT §6–7 |
 | D6 | RQ5 compute-side remedy and GPU–communication coupling | `--chunked-prefill-size 2048`: B, A, C, D, sequences, slack | plan `chunk` | **Completed** (18386531): exposed KV stage of the 8 k request 67 → 2 ms; 4-QP neighbour costs +49 instead of +234 ms (0 % > 250 ms); short-request admission stall unchanged (+678 ms); slack sender no gain | PHASE2_REPORT §6.1 |
 | D7 | RQ7 incast | 3 nodes (non-exclusive), block b13 (receiver-side vs sender-side contention, QPs, bursts, SL, duplex) | `slurm/p2_incast.sbatch`, harness 3-node roles | **Completed** (18392997; 18386533 and 18392764 failed for harness reasons, ANOMALIES): a 1/4/8-QP neighbour from a third node leaves the victim exactly its per-sender half (ratio 1.00); the same 4-QP neighbour on the victim's node takes 4/5; per-QP arbitration is a shared-sender property | PHASE2_REPORT §8 |
+
+## E. Phase III — predictive end-to-end isolation (branch `phase3`, results `results/della_p3/`, started 2026-11-25 22:30)
+
+Plan and hypotheses: [reports/PHASE3_PLAN.md](reports/PHASE3_PLAN.md); evidence: [reports/PHASE3_REPORT.md](reports/PHASE3_REPORT.md).
+Code: `benchmarks/xnode/xnode_tenants.py` (sender-driven burst protocol, `depth` pipelining, per-burst records), harness blocks
+b14v / b14 / b14x / b14d, `slurm/p3_xnode.sbatch`, `slurm/p3_serving.sbatch` (plans replicate / burst / chunk / rate),
+`analysis/p3_burst.py`, `analysis/p3_models.py`.
+
+| # | Phase | Experiment | Implementation | Status | Job / notes |
+|---|---|---|---|---|---|
+| E1 | A | Controlled replication of the eight decisive Phase II conditions on one pair, chunk 8192 then 2048, own baselines and repeat | plan `replicate` | **In progress** | 18398453 (non-exclusive, della-l08g[1-2]); 18398454 exclusive twin pending |
+| E2 | B1 | Burst generator repaired and validated (sender-driven windows, count protocol, realized-pattern records) | `xnode_tenants.py`, block b14v, `p3_burst.py` | **Completed** (18398452): windows 5/10/25/100 ms realized 4.5/9.6/23.7/95.7 ms, duty 0.45–0.49, no deadlock; one outstanding message caps 4 MB messages at ~5.6 GB/s in-burst → `depth` added, block b14d | PHASE3_REPORT §1 |
+| E3 | B2 | Harness burst-duration sweep 5 ms … 1 s (4 QPs, 256 MB victim), expansion (1/8 QPs, 64 MB / 1 GB, amplitude vs duration) | blocks b14, b14x | **In progress** | 18398452 |
+| E4 | B2 | Short windows at line rate (depth 4) | block b14d | **Implemented but not tested** | to submit after 18398452 |
+| E5 | B3 | Serving burst-duration sweep (4-QP neighbour, 10 ms … 1 s, smooth control, B/H) | plan `burst` | **In progress** | 18398455 (della-l09g[3-4]) |
+| E6 | C1 | Chunk size 512–8192 x prompts 2 k–32 k, open-loop sequence alone / C/2 / 4 QPs, standard trace C/2 / 4 QPs | plan `chunk` | **Implemented but not tested** | to submit |
+| E7 | C2 | Arrival rates 0.5 / 2 / 3 req/s x chunk 8192 / 2048 | plan `rate` | **Implemented but not tested** | to submit |
+| E8 | D | Models A / B / C, explanatory and prospective modes | `analysis/p3_models.py` | **Not implemented** | |
+| E9 | E | Held-out validation | `analysis/p3_models.py` | **Not implemented** | |
+| E10 | F | Multiple bottlenecks (3 nodes) | block b15 | **Not implemented** | |
+| E11 | G | Substrates (NVLink, host-staged) | | **Not implemented** | |
+| E12 | H | Offline optimisation / adaptive controller | | **Not implemented** | conditional on E8–E9 |
 
 ## B. Not yet done (targets for Della; plan in [RESEARCH_PLAN.md](RESEARCH_PLAN.md))
 

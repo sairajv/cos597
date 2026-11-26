@@ -2,6 +2,19 @@
 
 Newest first. Record every change of substance: new experiments, changed code, corrected claims.
 
+## 2026-11-25 — Phase III (branch `phase3`, results in `results/della_p3/`)
+
+* 22:30–23:10 **Phase III started** (plan: `reports/PHASE3_PLAN.md`; status: EXPERIMENT_STATUS §E). Burst generator repaired in
+  `benchmarks/xnode/xnode_tenants.py`: the sender alone decides on/off windows, never starts a message its running estimate says
+  would end after the window, publishes the message count through the rendezvous TCP store and sends terminal messages, so the
+  receiver needs no clock agreement (the 20 ms deadlock of Phase II is gone); per-message and per-burst records (`*_B_bursts.csv`,
+  `realized` in the meta file); `burst_gbps` paces inside a window; `depth` bounded pipelining (CUDA events) after block b14v showed
+  one outstanding 4 MB message caps the in-burst rate at ~5.6 GB/s. Harness blocks b14v (validation), b14 (5 ms–1 s sweep, 4 QPs,
+  256 MB victim), b14x (1/8 QPs, 64 MB / 1 GB victims, amplitude vs duration), b14d (depth 4 at 5–100 ms). `slurm/p3_xnode.sbatch`,
+  `slurm/p3_serving.sbatch` (plans `replicate`, `burst`, `chunk`, `rate`; chrony offsets recorded per node). `analysis/p3_burst.py`.
+  Prompt buckets in `analysis/p2_common.py` generalised to 512–32768 (Phase II re-analysis unchanged, checked). Submitted: 18398452
+  (b14v+b14+b14x), 18398453 (replicate, non-exclusive), 18398454 (replicate, `--exclusive`, suffix `_excl`), 18398455 (burst).
+
 ## 2026-11-25 — Phase II (branch `phase2`, results in `results/della_p2/`)
 
 * 21:00–21:25 **fairshare2 (18391211)** closes the campaign: a 4-QP neighbour at the same ~5.5 GB/s average costs nothing when smooth

@@ -266,6 +266,23 @@ def build(rep, link_gbps, link_gbps_host=None):
     add2("b14x", "A256MB_Bqp4_burst250ms_amp75", dur(A), f"[B2x] A vs B 4 QPs 250 ms on / 125 ms off at 0.75 C inside the window (50 % average: amplitude lowered, duration kept)", A=A, B=Bb(0.25, 0.125, amp=0.75 * link_gbps))
     add2("b14x", "A256MB_Bqp4_burst250ms_duty25", dur(A), "[B2x] A vs B 4 QPs 250 ms on / 750 ms off at full amplitude (25 % average: duty lowered, amplitude kept)", A=A, B=Bb(0.25, 0.75))
     add2("b14x", "A256MB_Bqp4_burst100ms_amp75", dur(A), f"[B2x] A vs B 4 QPs 100 ms on / 50 ms off at 0.75 C inside the window (50 % average)", A=A, B=Bb(0.10, 0.05, amp=0.75 * link_gbps))
+    # b14d (2026-11-25 23:05): short windows with bounded pipelining depth 4, so that 5-50 ms windows are driven at line rate
+    # (b14v showed one outstanding 4 MB message caps the in-burst rate at ~5.6 GB/s; the depth-1 points of b14 at 5-10 ms are therefore
+    # low-amplitude as well as short).  Validation alone first, then the victim.
+    def Bd(burst_s, idle_s, qps=4, depth=4):
+        d = Bb(burst_s, idle_s, qps=qps); d["depth"] = depth; return d
+    for dm in (5, 10, 25):
+        add2("b14d", f"Bqp4_burst{dm}ms_d4_alone", 8.0, f"[gen-validation] B alone, 4 QPs, {dm} ms on/off, depth 4, {msg_for(dm/1e3)//MB} MB messages", B=Bd(dm / 1e3, dm / 1e3))
+    for dm in (5, 10, 25, 50, 100):
+        add2("b14d", f"A256MB_Bqp4_burst{dm}ms_d4", dur(A), f"[B2d] A=256MB vs B 4 QPs bursts {dm} ms on/off (50 %), depth 4", A=A, B=Bd(dm / 1e3, dm / 1e3))
+    for dm in (5, 10, 25):
+        add2("b14d", f"A64MB_Bqp4_burst{dm}ms_d4", dur(A64), f"[B2d] A=64MB vs B 4 QPs bursts {dm} ms on/off (50 %), depth 4", A=A64, B=Bd(dm / 1e3, dm / 1e3))
+    for dm in (5, 25):
+        add2("b14d", f"A256MB_Bqp8_burst{dm}ms_d4", dur(A), f"[B2d] A=256MB vs B 8 QPs bursts {dm} ms on/off (50 %), depth 4", A=A, B=Bd(dm / 1e3, dm / 1e3, qps=8))
+    add2("b14d", "A256MB_alone", dur(A), "[B2d] A=256MB alone (reference)", A=A)
+    add2("b14d", "A256MB_paced_half", dur(A), f"[B2d] A alone paced to 1/2 link", A=A_arr(256 * MB, 0.25, 44, jitter=0.15, pace=half))
+    add2("b14d", "A64MB_alone", dur(A64), "[B2d] A=64MB alone", A=A64)
+    add2("b14d", "A64MB_paced_half", dur(A64), f"[B2d] A=64MB alone paced to 1/2 link", A=A_arr(64 * MB, 0.25, 44, jitter=0.15, pace=half))
     return runs
 
 def nic_delta(meta_a, meta_b):

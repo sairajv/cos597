@@ -21,6 +21,8 @@ Tenant configuration (JSON object per tenant; keys starting with "_" are run-lev
                             bytes and rates are written to <out>_<tenant>_bursts.csv and to the meta record ("realized").
                             burst_gbps > 0 paces the messages inside each window (burst amplitude independent of duration).
                             Choose `bytes` (the message size) well below burst_s x link rate (e.g. 1/8 of the window).
+                            depth (default 1): messages outstanding at once on both sides (bounded pipelining; 2-4 lets 4-8 MB
+                            messages reach line rate inside 5-10 ms windows, which one outstanding message cannot: b14v).
   bytes        transfer size per flow
   chunk        0 = one NCCL send per transfer; else each transfer is issued as ceil(bytes/chunk) sends of `chunk` bytes
   flows        number of (sender, receiver) process pairs for this tenant [1]
@@ -148,46 +150,82 @@ def run_flow(tenant, fidx, cfg, is_sender, master, port, t0, stop_at, out_path, 
                 while time.time() < stop_at:
                     tw = time.time(); ti, td = transfer(); rows.append(row(k, None, tw, ti, td)); k += 1
             elif pat == "burst":
-                b = 0
+                # bounded pipelining: up to `depth` messages outstanding (default 1).  With one outstanding message the per-message
+                # NCCL launch/sync cost caps the in-burst rate of small messages (4 MB: ~6 GB/s, measured in b14v); depth 2-4 hides it
+                # so that short windows can be driven at line rate.  Completion of each message is observed through a CUDA event
+                # recorded after its wait(); outstanding work is bounded by depth messages.
+                depth = max(1, int(cfg.get("depth", 1))); pend = []   # (issue_wall, event, nbytes_msg)
+                def drain_one():
+                    tw_, ev_, nb_ = pend.pop(0); ev_.synchronize(); td_ = time.time()
+                    return tw_, td_, nb_
+                b = 0; last_done_est = 0.0
                 while True:
                     ws = win_start + b * (burst + idle); we = ws + burst
                     if ws >= stop_at: break
                     sleep_until_wall(ws)
-                    sent_b = 0; nb = 0; tb0 = None; tb1 = None; busy = 0.0
+                    sent_b = 0; nb = 0; tb0 = None; tb1 = None; busy_iv = []
                     while True:
                         now = time.time(); est = ema if ema is not None else nbytes / 8e9
-                        if now + est > we: break          # this message would overrun the window
+                        if max(now, last_done_est) + est > we: break   # this message would end after the window
                         if amp > 0 and tb0 is not None:
-                            tgt = tb0 + sent_b / amp       # amplitude pacing within the window, anchored at the first message
+                            tgt = tb0 + sent_b / amp                   # amplitude pacing within the window, anchored at the first message
                             if tgt > we: break
                             sleep_until_wall(tgt)
-                        tw = time.time(); ti, td = transfer(); dt = td - ti
-                        ema = dt if ema is None else 0.7 * ema + 0.3 * dt
-                        rows.append(row(k, None, tw, ti, td, burst=b)); k += 1; sent_b += nbytes; nb += 1; busy += dt
-                        if tb0 is None: tb0 = tw
-                        tb1 = tw + dt
+                        if len(pend) >= depth:
+                            tw_, td_, nb_ = drain_one(); rows.append(row(k, None, tw_, 0.0, td_ - tw_, burst=b)); k += 1; busy_iv.append((tw_, td_)); tb1 = td_
+                            ema = (td_ - max(tw_, prev_done)) if ema is None else 0.7 * ema + 0.3 * (td_ - max(tw_, prev_done)); prev_done = td_
+                        tw = time.time()
+                        for j in range(nch):
+                            off = j * chunk; n = min(chunk, nbytes - off); w = one_send(off, n); w.wait()
+                        ev = torch.cuda.Event(); ev.record(); pend.append((tw, ev, nbytes))
+                        if tb0 is None: tb0 = tw; prev_done = tw
+                        sent_b += nbytes; nb += 1; last_done_est = max(tw, last_done_est) + est
+                    while pend:   # end of the window: drain everything that is outstanding (bounded by depth messages)
+                        tw_, td_, nb_ = drain_one(); rows.append(row(k, None, tw_, 0.0, td_ - tw_, burst=b)); k += 1; busy_iv.append((tw_, td_)); tb1 = td_
+                        ema = (td_ - max(tw_, prev_done)) if ema is None else 0.7 * ema + 0.3 * (td_ - max(tw_, prev_done)); prev_done = td_
+                    last_done_est = 0.0
+                    busy = 0.0; cur = None
+                    for a_, c_ in sorted(busy_iv):
+                        if cur is None or a_ > cur[1]:
+                            if cur: busy += cur[1] - cur[0]
+                            cur = [a_, c_]
+                        else: cur[1] = max(cur[1], c_)
+                    if cur: busy += cur[1] - cur[0]
                     bursts.append({"burst": b, "t_on_sched": ws - t0, "t_off_sched": we - t0, "t_first_issue": (tb0 - t0) if tb0 else float("nan"), "t_last_done": (tb1 - t0) if tb1 else float("nan"),
                                    "on_ms_realized": ((tb1 - tb0) * 1e3) if tb0 else 0.0, "n_msgs": nb, "bytes": sent_b, "busy_ms": busy * 1e3, "gbps_realized": (sent_b / (tb1 - tb0) / 1e9) if (tb0 and tb1 > tb0) else 0.0})
                     b += 1
             else:
                 raise SystemExit(f"unknown pattern {pat}")
             store.set(key, str(k))
-            transfer()   # terminal message, same chunking as every other message (counted by the receiver as message k)
+            for _ in range(max(1, int(cfg.get("depth", 1)))): transfer()   # terminal messages (depth of them), same chunking as every other message
             if rows:
-                span = rows[-1]["t_done"] - rows[0]["t_issue"]; tot = sum(r["bytes"] for r in rows); act = sum(r["host_ms"] for r in rows) / 1e3
+                span = rows[-1]["t_done"] - rows[0]["t_issue"]; tot = sum(r["bytes"] for r in rows)
+                act = 0.0; cur = None   # union of message intervals (messages may overlap when depth > 1)
+                for a_, c_ in sorted((r["t_issue"], r["t_done"]) for r in rows):
+                    if cur is None or a_ > cur[1]:
+                        if cur: act += cur[1] - cur[0]
+                        cur = [a_, c_]
+                    else: cur[1] = max(cur[1], c_)
+                if cur: act += cur[1] - cur[0]
                 realized = {"n_msgs": k, "bytes": tot, "span_s": span, "gbps_avg": tot / span / 1e9 if span > 0 else 0.0, "busy_frac": act / span if span > 0 else 0.0, "msg_ms_med": sorted(r["host_ms"] for r in rows)[len(rows) // 2]}
                 if bursts:
                     on = [x["on_ms_realized"] for x in bursts if x["n_msgs"]]; off = [(bursts[i + 1]["t_first_issue"] - bursts[i]["t_last_done"]) * 1e3 for i in range(len(bursts) - 1) if bursts[i]["n_msgs"] and bursts[i + 1]["n_msgs"]]
                     realized.update({"n_bursts": len(bursts), "on_ms_sched": burst * 1e3, "off_ms_sched": idle * 1e3, "on_ms_mean": sum(on) / len(on) if on else 0.0, "on_ms_max": max(on) if on else 0.0, "off_ms_mean": sum(off) / len(off) if off else 0.0, "off_ms_min": min(off) if off else 0.0,
                                      "burst_gbps_mean": sum(x["gbps_realized"] for x in bursts if x["n_msgs"]) / max(1, len(on)), "msgs_per_burst": sum(x["n_msgs"] for x in bursts) / len(bursts)})
         else:
-            k = 0; n_total = None
+            depth = max(1, int(cfg.get("depth", 1))); k = 0; n_total = None; pend = []; posted = 0
             while True:
-                tw = time.time(); ti, td = transfer(); rows.append(row(k, None, tw, ti, td)); k += 1
+                while n_total is None and len(pend) < depth or (n_total is not None and posted < n_total + depth and len(pend) < depth):
+                    tw = time.time()
+                    for j in range(nch):
+                        off = j * chunk; n = min(chunk, nbytes - off); w = one_send(off, n); w.wait()
+                    ev = torch.cuda.Event(); ev.record(); pend.append((tw, ev)); posted += 1
+                if not pend: break
+                tw_, ev_ = pend.pop(0); ev_.synchronize(); td_ = time.time(); rows.append(row(k, None, tw_, 0.0, td_ - tw_)); k += 1
                 if n_total is None and store.check([key]): n_total = int(store.get(key))
-                if n_total is not None and k >= n_total + 1: break
+                if n_total is not None and k >= n_total + depth and not pend: break
                 if time.time() > stop_at + 180: realized = {"error": "receiver gave up waiting for the sender's count"}; break
-            realized.update({"n_msgs": k - 1})
+            realized.update({"n_msgs": k - depth})
     ok = True
     if not is_sender: ok = bool((buf[:min(nbytes, 1 << 20)] == 0xA5).all().item())
     dist.barrier(); dist.destroy_process_group()
