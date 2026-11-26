@@ -1,0 +1,103 @@
+"""p3_bottleneck.py — Phase III F: does per-resource fairness compose along a path with two shared bottlenecks (block b15, three nodes)?
+
+Victim A: N0 GPU0 -> N2 GPU0 (256 MB random arrivals).  B2 shares A's SENDING HCA (N0 GPU1 -> N2), B1 shares only the RECEIVER's ingress
+(N1 -> N2).  For every run: A's completion (median / p95), its ratio to the in-block references (alone, paced 1/2, 1/3, 1/4 of C), the
+neighbours' delivered throughput, and A's measured share of the wire (bytes / completion / C) against two entitlement models:
+  path max-min (equal weights per FLOW on every link, demands propagated link by link: a flow limited upstream demands less downstream);
+  per-link composition as measured in Phase II: the sending HCA shares per queue pair (A at w/(w + k2) of N0's egress against a k2-QP B2),
+  the receiver's ingress shares per SOURCE NODE (N0's aggregate vs N1), so A gets (its fraction of N0's egress) x (N0's share of N2's ingress).
+Both are stated per run in `pred_pathmaxmin` and `pred_perlink` (fractions of C); a paced neighbour has demand = its pace.
+Outputs: processed_results/p3_b15_runs.csv, p3_b15_summary.md; figure fig_p3_9_bottlenecks.png.
+"""
+import os, sys, glob, json, warnings
+import numpy as np, pandas as pd
+warnings.filterwarnings("ignore")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from analysis_common import RAW, PROC, PLOTS, clean_arrivals, q
+import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+plt.rcParams.update({"font.size": 9, "axes.titlesize": 10, "legend.fontsize": 7.5, "figure.dpi": 150})
+W = float(os.environ.get("DNF_P3_W", "1.3"))
+d = f"{RAW}/xnode_b15"
+cal = sorted(glob.glob(f"{RAW}/xnode_calib/calib_1GB_cont_gdr_job*_A.csv"))
+C = None
+if cal:
+    c = pd.read_csv(cal[-1]); c = c[c["i"] > 0]; C = c["bytes"].sum() / (c["t_done"].max() - c["t_issue"].min())
+
+def qps(t): return int((t.get("env") or {}).get("NCCL_IB_QPS_PER_CONNECTION", 1))
+def demand(t, C):
+    """neighbour demand as a fraction of C: pace if paced, duty-weighted line rate if bursty (and 1 inside a window), else saturating"""
+    if t.get("pace_gbps"): return t["pace_gbps"] * 1e9 / C, t["pace_gbps"] * 1e9 / C
+    if t.get("pattern") == "burst": on = t["burst_s"] / (t["burst_s"] + t["idle_s"]); return on, 1.0   # (average, inside a window)
+    return 1.0, 1.0
+
+def maxmin(demands, weights):
+    """weighted max-min allocation of one unit of capacity among flows with the given demands (fractions) and weights"""
+    alloc = {k: 0.0 for k in demands}; rem = 1.0; active = set(demands)
+    while active and rem > 1e-12:
+        tot_w = sum(weights[k] for k in active); grew = False
+        for k in list(active):
+            share = rem * weights[k] / tot_w
+            if demands[k] - alloc[k] <= share + 1e-12:
+                rem -= demands[k] - alloc[k]; alloc[k] = demands[k]; active.discard(k); grew = True
+        if grew: continue
+        for k in active: alloc[k] += rem * weights[k] / tot_w
+        rem = 0.0
+    return alloc
+
+def predict(cfg, C, inside_window):
+    """A's predicted share of C under the two models; inside_window=True evaluates bursty neighbours as ON."""
+    B1 = cfg.get("B1"); B2 = cfg.get("B2"); dA = 1.0
+    d1 = (demand(B1, C)[1 if inside_window else 0]) if B1 else 0.0; d2 = (demand(B2, C)[1 if inside_window else 0]) if B2 else 0.0
+    # path max-min, per flow, equal weights: link 1 (N0 egress): A, B2 ; link 2 (N2 ingress): A (demand limited by link 1), B1, B2 (limited by link 1)
+    a1 = maxmin({"A": dA, **({"B2": d2} if B2 else {})}, {"A": 1, "B2": 1})
+    a2 = maxmin({"A": a1["A"], **({"B1": d1} if B1 else {}), **({"B2": a1.get("B2", 0)} if B2 else {})}, {"A": 1, "B1": 1, "B2": 1})
+    pm = a2["A"]
+    # per-link composition: egress per QP (weights w vs k2), ingress per SOURCE NODE (N0 aggregate vs N1 aggregate)
+    e = maxmin({"A": dA, **({"B2": d2} if B2 else {})}, {"A": W, "B2": qps(B2) if B2 else 1})
+    n0 = e["A"] + e.get("B2", 0.0)
+    ing = maxmin({"N0": n0, **({"N1": d1} if B1 else {})}, {"N0": 1, "N1": 1})
+    pl = ing["N0"] * (e["A"] / n0 if n0 > 0 else 0.0)
+    return pm, pl
+
+rows = []; refs = {}
+metas = sorted(glob.glob(f"{d}/*_meta.A.json")) if os.path.isdir(d) else []
+for m in metas:
+    run = os.path.basename(m)[:-len("_meta.A.json")]; meta = json.load(open(m)); cfg = meta["config"]; A = cfg.get("A")
+    df = pd.read_csv(f"{d}/{run}_A.csv"); dcl, nd = clean_arrivals(df)
+    med = dcl["host_ms"].median()
+    if "B1" not in cfg and "B2" not in cfg:
+        key = "alone" if not A.get("pace_gbps") else f"paced_{A['pace_gbps'] * 1e9 / C:.2f}"; refs[key] = med
+for m in metas:
+    run = os.path.basename(m)[:-len("_meta.A.json")]; meta = json.load(open(m)); cfg = meta["config"]; A = cfg.get("A")
+    df = pd.read_csv(f"{d}/{run}_A.csv"); dcl, nd = clean_arrivals(df)
+    row = dict(run=run, label=meta.get("label", ""), n=len(dcl), wire_gbps=C / 1e9, fct_med=dcl["host_ms"].median(), fct_p95=q(dcl["host_ms"], 95), fct_max=dcl["host_ms"].max(),
+               share_med=float(dcl["bytes"].median()) / (dcl["host_ms"].median() / 1e3) / C, share_p95=float(dcl["bytes"].median()) / (q(dcl["host_ms"], 95) / 1e3) / C)
+    for k, v in refs.items(): row[f"ratio_to_{k}"] = row["fct_med"] / v
+    bursty = any((cfg.get(b) or {}).get("pattern") == "burst" for b in ("B1", "B2"))
+    pm, pl = predict(cfg, C, inside_window=False); row.update(pred_pathmaxmin=pm, pred_perlink=pl)
+    if bursty:
+        pm_on, pl_on = predict(cfg, C, inside_window=True); row.update(pred_pathmaxmin_on=pm_on, pred_perlink_on=pl_on)
+    for b in ("B1", "B2"):
+        f = f"{d}/{run}_{b}.csv"
+        if os.path.exists(f):
+            bb = pd.read_csv(f); bb = bb[bb["i"] > 0]
+            if len(bb): row[f"{b}_gbps"] = bb["bytes"].sum() / (bb["t_done"].max() - bb["t_issue"].min()) / 1e9; row[f"{b}_qps"] = qps(cfg[b]); row[f"{b}_pace"] = cfg[b].get("pace_gbps", 0.0)
+    # NIC bytes: N0 xmit (A + B2), N2 rcv (all)
+    for role, col in (("N0", "xmit_bytes"), ("N2", "rcv_bytes")):
+        nf = f"{d}/{run}_nic.{role}.csv"
+        if os.path.exists(nf) and os.path.getsize(nf) > 100:
+            s = pd.read_csv(nf); s = s[s["dev"].str.startswith("mlx5_0")].sort_values("t"); w0, w1 = dcl["t_issue"].min(), dcl["t_done"].max(); s = s[(s["t"] >= w0) & (s["t"] <= w1)]
+            if len(s) > 2: row[f"nic_{role}_gbps"] = (s[col].iloc[-1] - s[col].iloc[0]) / (s["t"].iloc[-1] - s["t"].iloc[0]) / 1e9
+    rows.append(row)
+R = pd.DataFrame(rows)
+if not len(R): print("no b15 runs under", d); sys.exit(0)
+R.to_csv(f"{PROC}/p3_b15_runs.csv", index=False)
+md = [f"# Phase III F — multiple shared bottlenecks (block b15, three nodes; C = {C/1e9:.2f} GB/s; w = {W})\n", f"References (A alone / paced): {json.dumps({k: round(v, 1) for k, v in refs.items()})} ms.  share = A's median rate / C.  pred_pathmaxmin: equal-weight per-flow max-min propagated along the path; pred_perlink: per-QP at the sending HCA x per-source-node at the receiver (Phase II reading).\n"]
+cols = ["run", "n", "fct_med", "fct_p95", "share_med", "share_p95", "pred_pathmaxmin", "pred_perlink", "pred_pathmaxmin_on", "pred_perlink_on", "B1_gbps", "B1_qps", "B1_pace", "B2_gbps", "B2_qps", "B2_pace", "nic_N0_gbps", "nic_N2_gbps"] + [c for c in R.columns if c.startswith("ratio_to_")]
+md.append(R[[c for c in cols if c in R]].to_string(index=False, float_format=lambda x: f"{x:.2f}")); md.append("")
+open(f"{PROC}/p3_b15_summary.md", "w").write("\n".join(md)); print("\n".join(md))
+fig, ax = plt.subplots(figsize=(11, 4.2)); S = R[R["run"].str.contains("_B")]; x = np.arange(len(S)); w = 0.27
+ax.bar(x - w, S["share_med"], w, label="measured: A's median share of C"); ax.bar(x, S["pred_pathmaxmin"], w, label="path max-min (equal weights per flow)"); ax.bar(x + w, S["pred_perlink"], w, label="per-link composition (per-QP egress x per-source ingress)")
+ax.set_xticks(x); ax.set_xticklabels([r.replace("_r0", "").replace("A_", "") for r in S["run"]], rotation=30, ha="right", fontsize=7); ax.set_ylabel("A's share of the wire"); ax.legend(); ax.set_title("Three nodes: shared sender (B2 on N0), shared receiver (B1 from N1), both; 256 MB victim N0 -> N2")
+fig.suptitle(f"Della HDR100 GPUDirect, C = {C/1e9:.1f} GB/s, 43 transfers per run, one run per condition", fontsize=7.5); fig.tight_layout(); fig.savefig(f"{PLOTS}/fig_p3_9_bottlenecks.png"); plt.close(fig)
+print("->", PROC, PLOTS)
