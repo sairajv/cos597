@@ -298,6 +298,20 @@ def build(rep, link_gbps, link_gbps_host=None):
     for bm in (32, 128, 256, 512, 1024, 2048):
         add2("b20", f"A256MB_Bbatch_qp4_half_b{bm}", dur(A), f"[H-allow] B 4 QPs, 1 GB batches at 50 % load, paced to C/2 with a {bm} MB bucket", A=A, B=Bbatch(pace=half, burst_mb=bm))
     add2("b20", "A256MB_Bbatch_qp1_unpaced", dur(A), "[H-allow] B 1 QP, same batches, unpaced (lane-equal control)", A=A, B=Bbatch(qps=1))
+    # b20b (2026-11-26, after b20): b20's period GB/(C/2) made B's offered load EQUAL to its pace, so the bucket never refilled (bistable:
+    # <= 512 MB no bursting at all, >= 1 GB every batch at line rate).  Here B offers 1 GB every 2 x GB/(C/2) = 0.35 s (25 % of the wire,
+    # 50 % of its pace): with a full bucket a batch goes at r_on = C x 4/5.3 for b/(r_on - C/2) s (window), the bucket refills between
+    # batches.  Window law: window <= 21 ms (b <= 64 MB) harmless for the 256 MB victim (42 ms fair-share transfer); b >= 362 MB = the whole
+    # batch at line rate (116 ms) -> the unpaced per-lane loss for overlapping transfers.
+    bper2 = 2 * bper
+    def Bbatch2(pace=None, burst_mb=0, qps=4):
+        d = Bbatch(pace, burst_mb, qps); d["period_s"] = round(bper2, 3); d["n"] = int(dur(A) / bper2) + 1; return d
+    add2("b20b", "A256MB_alone", dur(A), "[H-allow2] A alone", A=A)
+    add2("b20b", "A256MB_paced_half", dur(A), f"[H-allow2] A alone paced to 1/2 link", A=A_arr(256 * MB, 0.25, 44, jitter=0.15, pace=half))
+    add2("b20b", "A256MB_Bbatch_qp4_unpaced", dur(A), "[H-allow2] B 4 QPs, 1 GB every 0.35 s (25 % of the wire), unpaced", A=A, B=Bbatch2())
+    for bm in (32, 64, 128, 256, 512, 1024):
+        add2("b20b", f"A256MB_Bbatch_qp4_half_b{bm}", dur(A), f"[H-allow2] B 4 QPs, 1 GB every 0.35 s, paced to C/2 with a {bm} MB bucket", A=A, B=Bbatch2(pace=half, burst_mb=bm))
+    add2("b20b", "A256MB_Bbatch_qp1_unpaced", dur(A), "[H-allow2] B 1 QP, same batches, unpaced (lane-equal control)", A=A, B=Bbatch2(qps=1))
     # ---- Phase III F (2026-11-26): multiple shared bottlenecks, three nodes (needs DNF_XNODE_NODES=3).  Victim A: N0 GPU 0 -> N2 GPU 0.
     # Shared SENDER = a neighbour on N0 GPU 1 -> N2 (A's egress HCA and N2's ingress); shared RECEIVER = a neighbour on N1 -> N2 (N2's ingress
     # only).  Entitlement model under test: path-level weighted max-min (equal weights: A, B1, B2 each entitled to 1/3 of any link all three
