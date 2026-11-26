@@ -7,7 +7,7 @@
 set -u
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd); cd "$REPO"
 source configs/sites/della.env
-export DNF_SITE=della DNF_RESULTS_DIR=$REPO/results/della_p3 DNF_FIGURES_DIR=$REPO/figures/della_p3
+export DNF_SITE=della DNF_RESULTS_DIR=${DNF_RESULTS_DIR:-$REPO/results/della_p3} DNF_FIGURES_DIR=${DNF_FIGURES_DIR:-$REPO/figures/della_p3}
 PY=$DNF_ANALYSIS_PYTHON
 case ${1:-} in
   serving)
