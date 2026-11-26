@@ -1,0 +1,36 @@
+{"out": "/home/sv4318/cos597/results/della_p2/raw_results/xnode_calib/calib_1GB_cont_gdr_job18392764", "role": "N2", "host": "della-l09g5", "results": {}, "transports": [], "exit": []}
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+{"out": "/home/sv4318/cos597/results/della_p2/raw_results/xnode_calib/calib_1GB_cont_gdr_job18392764", "role": "N0", "host": "della-l08g4", "results": {"A:0": {"rows": 114, "integrity_ok": true}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0]}
+{"out": "/home/sv4318/cos597/results/della_p2/raw_results/xnode_calib/calib_1GB_cont_gdr_job18392764", "role": "N1", "host": "della-l09g4", "results": {"A:1": {"rows": 114, "integrity_ok": true}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0]}
+calibrated uncontended link rate [gdr]: 12.27 GB/s over 113 transfers (transports ['NET/IB/0/GDRDMA', 'NET/IB/0/GDRDMA/Shared'])
+{"out": "/home/sv4318/cos597/results/della_p2/raw_results/xnode_calib/calib_1GB_cont_host_job18392764", "role": "N2", "host": "della-l09g5", "results": {}, "transports": [], "exit": []}
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+{"out": "/home/sv4318/cos597/results/della_p2/raw_results/xnode_calib/calib_1GB_cont_host_job18392764", "role": "N0", "host": "della-l08g4", "results": {"A:0": {"rows": 45, "integrity_ok": true}}, "transports": ["NET/IB/0", "NET/IB/0/Shared"], "exit": [0]}
+{"out": "/home/sv4318/cos597/results/della_p2/raw_results/xnode_calib/calib_1GB_cont_host_job18392764", "role": "N1", "host": "della-l09g4", "results": {"A:1": {"rows": 45, "integrity_ok": true}}, "transports": ["NET/IB/0", "NET/IB/0/Shared"], "exit": [0]}
+calibrated uncontended link rate [host]: 4.82 GB/s over 44 transfers (transports ['NET/IB/0', 'NET/IB/0/Shared'])
+14 runs planned (link_gbps=12.268344819315848, A gpu 0, B gpu 1)
+[1/14] 20:46:47 b13/A_alone_r0: [incast] A=256MB N0->N2 alone
+    7/results/della_p2/raw_results/xnode_b13/A_alone_r0", "role": "N2", "host": "della-l09g5", "results": {"A:1": {"rows": 44, "integrity_ok": true}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0]} (33s) transports=['NET/IB/0/GDRDMA', 'NET/IB/0/GDRDMA/Shared'] nic={'A:mlx5_0:1:xmit_MB': 12096.3, 'A:mlx5_0:1:rcv_MB': 14.8, 'B:mlx5_0:1:xmit_MB': 20.6, 'B:mlx5_0:1:rcv_MB': 13375.1}
+[2/14] 20:47:20 b13/A_paced_half_r0: [incast] A alone paced to 1/2 link (6.1 GB/s)
+    ults/della_p2/raw_results/xnode_b13/A_paced_half_r0", "role": "N0", "host": "della-l08g4", "results": {"A:0": {"rows": 44, "integrity_ok": true}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0]} (33s) transports=['NET/IB/0/GDRDMA', 'NET/IB/0/GDRDMA/Shared'] nic={'A:mlx5_0:1:xmit_MB': 12098.7, 'A:mlx5_0:1:rcv_MB': 14.8, 'B:mlx5_0:1:xmit_MB': 20.4, 'B:mlx5_0:1:rcv_MB': 13266.3}
+[3/14] 20:47:53 b13/A_Bin_r0: [incast] A N0->N2 vs B continuous 1GB N1->N2 (receiver-side contention, 1 QP each)
+   FAILED rc= 137 /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+srun: First task exited 60s ago
+srun: StepId=18392764.14 tasks 1-2: running
+srun: StepId=18392764.14 task 0: exited
+srun: Terminating StepId=18392764.14
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+srun: error: della-l09g4: task 1: Killed
+srun: Terminating StepId=18392764.14
+srun: error: della-l09g5: task 2: Killed
+
+[4/14] 20:49:27 b13/A_Bin_qp4_r0: [incast] A vs B N1->N2 with 4 QPs

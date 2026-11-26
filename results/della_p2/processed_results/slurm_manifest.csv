@@ -73,3 +73,4 @@ job_id,job_name,step,node,start,end,rc,note
 18386531,dnf-p2-chunk,cond_S_slack_c2k,della-l07g5,della-l09g5,2026-11-25 20:20:47,2026-11-25 20:21:37,0,"stack=c2k ctl={"policy":"slack","chunk_mb":32,"spread":1,"rate_gbps":0} bg="
 18386531,dnf-p2-chunk,cond_D_nicqp4_slack_c2k,della-l07g5,della-l09g5,2026-11-25 20:22:16,2026-11-25 20:23:55,0,"stack=c2k ctl={"policy":"slack","chunk_mb":32,"spread":1,"rate_gbps":0} bg=yes"
 18386531,dnf-p2-chunk,cond_H_half_c2k,della-l07g5,della-l09g5,2026-11-25 20:24:21,2026-11-25 20:25:59,0,"stack=c2k ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":5.098,"burst_mb":32} bg="
+18386533,dnf-p2-incast,xnode_sweep,della-l08g4,della-l09g4,2026-11-25 20:44:38,2026-11-25 20:45:10,1,"run_xnode_sweep.py --only b13"
