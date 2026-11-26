@@ -33,7 +33,9 @@ def trace_A(seed=41, rate=1.0, dur=DUR, lens=(512, 2048, 8192)):
 
 def comp_arrivals(A):
     arr = [r["t_arr"] for r in A]; eight = arr[2::3]; two = arr[1::3]; ali = sorted(eight + two[::2]); n = len(ali)
-    nat = {s: sorted(random.Random(s).uniform(0.5, DUR) for _ in range(n)) for s in (101, 102, 103)}
+    nat = {}
+    for s in (101, 102, 103):
+        r = random.Random(s); nat[s] = sorted(r.uniform(0.5, DUR) for _ in range(n))   # one generator per seed (as in p4_multi.sbatch)
     return nat, ali
 
 def comp_sends(arrivals, prof):
@@ -49,16 +51,17 @@ def service_for_A(release_lists, w):
     [(t0, t1, rate_A)] with rate_A = C w / (w + n_active)"""
     ev = sorted((t, S_B) for L in release_lists for t in L)
     # simulate processor sharing among competitor transfers to get their active intervals
-    t = 0.0; active = []; segs = []; i = 0
-    while i < len(ev) or active:
+    t = 0.0; active = []; segs = []; i = 0; guard = 0
+    while (i < len(ev) or active) and guard < 200000:
+        guard += 1
         t_next_arr = ev[i][0] if i < len(ev) else float("inf")
         if not active: t = t_next_arr; active.append([ev[i][1]]); i += 1; continue
         n = len(active); rate = C / n; rem_min = min(a[0] for a in active); t_fin = t + rem_min / rate
         t_end = min(t_fin, t_next_arr)
         segs.append((t, t_end, C * w / (w + n)))
         for a in active: a[0] -= (t_end - t) * rate
-        active = [a for a in active if a[0] > 1e-6]; t = t_end
-        if t_next_arr <= t_fin + 1e-12 and i < len(ev): active.append([ev[i][1]]); i += 1
+        active = [a for a in active if a[0] > 1.0]; t = t_end   # bytes remaining
+        if t_next_arr <= t_fin + 1e-9 and i < len(ev): active.append([ev[i][1]]); i += 1
     return segs
 
 def main():
