@@ -21,3 +21,18 @@
 | Publication figures | analysis/p3_figures.py → fig_p3_1_boundary, fig_p3_2_heatmap, fig_p3_3_allowance, fig_p3_4b_chunk_trace, fig_p3_5_replication, fig_p3_7_deficit (+ the per-analysis figures above) |
 | Related work | related_work/PHASE3_ABSTRACTIONS.md, POSITIONING.md §7 |
 | Regeneration | `scripts/p3_analyse.sh harness|serving|models`, `DNF_SITE=della DNF_RESULTS_DIR=results/della_p3 DNF_ANALYSIS_OUT=<dir> python analysis/p3_*.py` (frozen directory refuses in-place writes) |
+
+# Phase III H follow-up artifacts (results/della_p3h, 2026-11-26; report §12)
+
+| Item | Where |
+|---|---|
+| Jobs | results/della_p3h/.jobs_submitted.txt (IDs and what each tested, incl. failed launches), logs/job_*_env.txt, processed_results/slurm_manifest.csv, xnode_manifest.csv |
+| Raw data | raw_results/xnode_b17 (3 nodes, path-share pacing, 2 reps), xnode_b18, xnode_b18b (4 nodes), xnode_b19 (credits; xnode_b19_nocontroller = the first run, static pacing), xnode_b20 / xnode_b20b (allowance), xnode_calib, p3_tenants (two stacks), p3_path (3-node serving), p3_shape (chunk schedules) |
+| Anomalies | results/della_p3h/processed_results/ANOMALIES.md (A_full foreign-traffic stall) |
+| Two tenants | analysis/p3_allowance.py (prospective choice: p3_allowance_pred_keff{2.3,4.0}.md), p2_fairness via scripts/p3_analyse.sh (p3_tenants_* for A vs A_iso; p3_tenants_B_* for B vs B_alone_B), analysis/p3_tenants.py → p3_tenants_summary.md, p3_tenants_B.csv; fig_p3_11_tenants.png |
+| Path-share pacing / composition | analysis/p3_bottleneck.py (DNF_P3_BLOCK; `predict_graph`, `predict_timeslice`) → p3_b17_*, p3_b18_*, p3_b18b_*, p3_b19_*; fig_p3_12_xnode_b17/b18/b18b.png; serving: p3_path_* (reference B_third) |
+| Burst allowance (harness) | analysis/p3_allow_harness.py → p3_b20_*, p3_b20b_*; fig_p3_13_allowance_harness(_b20b).png |
+| Chunk schedules | analysis/p3_shape.py (offline: p3_shape_pred.csv/.md), serving plan `shape` (DNF_P3_SCHEDS) → p3_shape_<sched>_* per schedule against its own B_half_<sched>; injector serving/sglang/dnf_patch/dnf_kv_sched.py `patch_scheduler` (ctl keys chunk_max / chunk_tail / chunk_ratio) |
+| Classical checks | analysis/p3_theory.py → p3_theory.md (Kingman, critical path / decode slack); analysis/p3_models.py model S → p3_models_h5_* |
+| Receiver credits | benchmarks/xnode/credit_controller.py (100 ms loop on the receiver), xnode_tenants.py `pace_file` / demand files |
+| Regeneration | `export DNF_SITE=della DNF_RESULTS_DIR=$PWD/results/della_p3h DNF_FIGURES_DIR=$PWD/figures/della_p3`, then the scripts above |
