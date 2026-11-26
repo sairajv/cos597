@@ -14,6 +14,7 @@ import sys, os, glob, json, time
 pace_file, C, dur = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]); victim = sys.argv[4] if len(sys.argv) > 4 else "A"
 victim_src = int(sys.argv[5]) if len(sys.argv) > 5 else 0
 mode = sys.argv[6] if len(sys.argv) > 6 else "receiver"   # "receiver": equal max-min over the receiver link (b19); "composed": per-link composition
+period = float(sys.argv[7]) / 1e3 if len(sys.argv) > 7 else 0.1   # control-loop period in s (b19c: 10 / 25 ms against 250 ms bursts; b19/b19b 100 ms)
 # (b19b, 2026-11-26): the receiver shares per SOURCE NODE (PHASE3_REPORT §11/§12.2), so each active source node gets C / n_sources; on the
 # victim's node the paced flows get the node's share minus the victim's path entitlement C / (n_active_flows + 1); other nodes' flows split
 # their node's share.  Flows whose demand file says register_only are presence-only (an unpaced bursty neighbour): never written, detected
@@ -24,7 +25,7 @@ def rcv_bytes():
     except Exception: return 0
 t_end = time.time() + dur; last_b = rcv_bytes(); last_t = time.time(); log = open(pace_file + ".log", "a")
 while time.time() < t_end:
-    time.sleep(0.1)
+    time.sleep(period)
     flows = {}
     for f in glob.glob(pace_file + ".demand.*"):
         try: d = json.load(open(f)); flows[d["flow"]] = d

@@ -401,6 +401,17 @@ def build(rep, link_gbps, link_gbps_host=None):
         add3b("A_Binburst_Bsend_static_sixth", "[H-credit2] B1 bursting, B2 static 1/6 (protects A at the cost of B2)", A=A3, B1=Bd(1, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4, paced=False), B2=Bd(0, static=link_gbps / 6.0))
         add3b("A_Binburst_Bsend_credit2", "[H-credit2] B1 bursting (registered, unpaced), B2 by the composed controller: 1/6 in bursts, 1/2 off", A=A3, B1=Bburst_reg, B2=Bd(0))
         add3b("A_Bin_Bsend_credit2", "[H-credit2] continuous B1, B2 both by the composed controller (B1 1/2, B2 1/6: A at 1/3)", A=A3, B1=Bd(1), B2=Bd(0))
+        # b19c (after b19b): the 100 ms loop detected B1's 250 ms bursts in only ~24 % of the ticks and cut B2 half a burst late -> A unprotected
+        # (p95 0.25) AND B2 below static.  Loop periods 10 and 25 ms: can a software controller act within a fraction of the burst?  Prediction:
+        # 10 ms -> A p95 toward 0.32 (static-1/6 level) with B2 ~3.5-4 GB/s; 25 ms partial.  Also the paced sender re-reads its pace every 100 ms
+        # (`current_pace`), so the sender's reaction is bounded below by that unless shortened: _pace_reread_ms sets it.
+        for per in (10, 25):
+            def add3c(name, label, _p=per, **t): cfg = {"_duration_s": dur(A3), "_label": label, "_env": BASE_ENV, "_nic_sample_ms": 5, "_wire_gbps": link_gbps, "_controller": "composed", "_controller_period_ms": _p, "_pace_reread_ms": _p}; cfg.update(t); runs.append(("b19c", f"{name}_r{rep}", cfg))
+            add3c(f"A_Binburst_Bsend_credit_p{per}", f"[H-credit3] composed controller at a {per} ms loop (sender re-reads every {per} ms), B1 bursting registered", A=A3, B1=Bburst_reg, B2=Bd(0))
+        def add3c0(name, label, **t): cfg = {"_duration_s": dur(A3), "_label": label, "_env": BASE_ENV, "_nic_sample_ms": 5, "_wire_gbps": link_gbps}; cfg.update(t); runs.append(("b19c", f"{name}_r{rep}", cfg))
+        add3c0("A_paced_third", "[H-credit3] A paced to 1/3", A=dict(A3, pace_gbps=third))
+        add3c0("A_Binburst_Bsend_static", "[H-credit3] B1 bursting, B2 static 1/3", A=A3, B1=Bd(1, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4, paced=False), B2=Bd(0, static=third))
+        add3c0("A_Binburst_Bsend_static_sixth", "[H-credit3] B1 bursting, B2 static 1/6", A=A3, B1=Bd(1, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4, paced=False), B2=Bd(0, static=link_gbps / 6.0))
     # ---- b18 (four nodes): three sources into N2 and a second flow from A's node to a third destination
     if os.environ.get("DNF_XNODE_NODES", "2") == "4":
         A4 = dict(A_arr(256 * MB, 0.25, 44, jitter=0.15), src_node=0, dst_node=2)

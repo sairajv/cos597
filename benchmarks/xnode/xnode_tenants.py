@@ -117,7 +117,7 @@ def run_flow(tenant, fidx, cfg, is_sender, master, port, t0, stop_at, out_path, 
     def current_pace():
         if not pace_file or not is_sender: return pace
         now = time.perf_counter()
-        if now - pace_state["t"] > 0.1:
+        if now - pace_state["t"] > float(cfg.get("_pace_reread_ms", 100)) / 1e3:
             pace_state["t"] = now
             try:
                 d = json.load(open(pace_file)); v = d.get(name, d.get(tenant))
@@ -301,6 +301,7 @@ def main():
     for n in names:   # Phase III H (b19): receiver-driven credits emulated by a controller on the paced flows' destination node
         for key in ("pace_file", "demand_file"):
             if cfg[n].get(key) == "auto": cfg[n][key] = args.out + "_credits.json"
+        if cfg[n].get("pace_file") and "_pace_reread_ms" in cfg: cfg[n]["_pace_reread_ms"] = cfg["_pace_reread_ms"]   # run-level period -> the paced flows
     pf = next((cfg[n]["pace_file"] for n in names if cfg[n].get("pace_file")), None)
     if pf:
         dst = next((int(cfg[n].get("dst_node", 1)) for n in names if cfg[n].get("pace_file")), 1)
@@ -308,7 +309,7 @@ def main():
             import subprocess
             json.dump({}, open(pf, "w"))
             vsrc = str(int(cfg.get("A", {}).get("src_node", 0))) if isinstance(cfg.get("A"), dict) else "0"
-            ctrl = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "credit_controller.py"), pf, str(cfg.get("_wire_gbps", 12.2)), str(duration + (t0 - time.time()) + 5), "A", vsrc, str(cfg.get("_controller", "receiver"))])
+            ctrl = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "credit_controller.py"), pf, str(cfg.get("_wire_gbps", 12.2)), str(duration + (t0 - time.time()) + 5), "A", vsrc, str(cfg.get("_controller", "receiver")), str(cfg.get("_controller_period_ms", 100))])
     ctx = mp.get_context("spawn"); q = ctx.Queue(); procs = []; fi = 0
     cnt0 = nic_counters(); wall0 = time.time()
     sampler = None

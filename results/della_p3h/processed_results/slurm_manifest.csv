@@ -64,3 +64,4 @@ job_id,job_name,step,node,start,end,rc,note
 18414232,dnf-p3-shape-geo,cond_D_nicqp4_u2048,della-l08g2,della-l08g4,2026-11-26 03:21:27,2026-11-26 03:23:05,0,"stack=instr ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0,"chunk_max":2048,"chunk_tail":2048,"chunk_ratio":0} bg=yes"
 18414232,dnf-p3-shape-geo,cond_M2_qp4_burst250_u2048,della-l08g2,della-l08g4,2026-11-26 03:24:06,2026-11-26 03:25:44,0,"stack=instr ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0,"chunk_max":2048,"chunk_tail":2048,"chunk_ratio":0} bg=yes"
 18414232,dnf-p3-shape-geo,cond_H_half_u8192,della-l08g2,della-l08g4,2026-11-26 03:26:10,2026-11-26 03:27:48,0,"stack=instr ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":6.117,"burst_mb":32,"chunk_max":8192,"chunk_tail":0,"chunk_ratio":0} bg="
+18415651,dnf-p3-credit-b19b,xnode_sweep,della-l08g6,della-l09g5,2026-11-26 03:26:34,2026-11-26 03:34:34,0,"run_xnode_sweep.py --only b19b"

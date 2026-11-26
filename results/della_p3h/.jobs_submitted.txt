@@ -11,3 +11,4 @@
 18414232 shape_geo (geometric schedules g8192_1024 / g8192_512 + in-job u2048 control; 18409637 ran the pre-geometric schedule list)
 18414727 credit_b19 resubmit (18409829's senders never published demand files: NameError on `name` swallowed; its runs kept as xnode_b19_nocontroller = static pacing)
 18415651 credit_b19b (composed controller: per-source allocation protecting A's path share; bursty B1 registered; static 1/6 comparison)
+18416429 credit_b19c (composed controller at 10 / 25 ms loops vs static 1/3 and 1/6; 2 reps)

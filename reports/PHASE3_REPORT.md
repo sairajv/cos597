@@ -858,6 +858,16 @@ their information gain.  Scripts: `p3_theory.py` (Kingman, critical path), `p3_s
    composition rule — B2 = N0's share − A's path entitlement = C/6 during B1's bursts, C/2 when B1 is off — which is block b19b (job
    18415651; comparison: static B2 → 1/3 [A p95 0.25, B2 4.1] and static B2 → 1/6 [predicted A p95 0.33, B2 2.0]; the composed controller
    is predicted to keep B2 ≈ 4.1 while moving A's p95 toward 0.33, limited by the 100 ms detection lag against 250 ms bursts).
+   **b19b result (job 18415651, two repetitions; `p3_b19b_summary.md`):** with two *continuous* neighbours the composed controller
+   allocates B1 = C/2, B2 = C/6 and A gets 0.34 / 0.35 (p95 0.32) — the same A as static path-share pacing with a different split among
+   the neighbours (6.15 / 2.07 GB/s instead of 4.1 / 4.1).  With the bursty B1: static B2 → 1/3 leaves A's p95 at 0.25 (B2 4.1, B1 3.6,
+   ingress 8.7 GB/s); **static B2 → 1/6 protects A (p95 0.32, its 1/3 entitlement) at B2's cost (2.08) and B1's gain (4.5), ingress 7.5**;
+   the **composed controller at a 100 ms loop protects nothing and loses work: A's p95 0.25, B2 3.6–4.0, ingress 8.55** — it saw B1 active
+   in only 55 of ~230 ticks (B1 is on half the time), so it cut B2 half a burst late and the cut then overlapped B1's off window.  The
+   loop is too slow for the boundary's timescale (the victim's 44 ms transfer; 250 ms bursts): a feedback controller must act within a
+   fraction of the protected transfer, which is the regime of per-RTT transport credits (Homa, NDP), not a 100 ms software loop.  Block
+   b19c (job pending) runs the same controller at 10 and 25 ms loops, with the sender re-reading its pace at the same period, to find
+   the period at which it matches static 1/6 protection while keeping B2 above static 1/6's 2.08 GB/s (prediction: 10 ms yes, 25 ms partial).
 7. **Bottleneck-structure graph (Ros-Giralt et al.) as a general predictor** for 3–4 nodes: per-link composition is already the
    two-level special case in `p3_bottleneck.py` (ingress per source node, then per-QP max-min inside the node's allotment); the
    graph form adds nothing for one receiver but is the right statement for b18's three sources — to be written as the general
