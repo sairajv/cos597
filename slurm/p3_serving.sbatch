@@ -228,14 +228,16 @@ case $PLAN in
               # sequences (short requests arriving during a long prefill), standard trace at C/2 and under a 4-QP neighbour
     BASE_EXTRA=$PD_EXTRA_ARGS; CH=${DNF_P3_CHUNKS:-8192+2048}
     for c in ${CH//+/ }; do
-      export PD_EXTRA_ARGS="$BASE_EXTRA --chunked-prefill-size $c --schedule-policy ${DNF_P3_POLICY:-shortest-prefill-first}"
+      # the policy goes to the PREFILL server only: the decode server runs without a radix cache and rejects shortest-prefill-first
+      # ("requires prefix caching" -> "Unknown schedule_policy", job 18400204)
+      export PD_EXTRA_ARGS="$BASE_EXTRA --chunked-prefill-size $c" PD_PREFILL_EXTRA_ARGS="--schedule-policy ${DNF_P3_POLICY:-shortest-prefill-first}"
       launch_stack spf$c 1 || exit 1
       set_ctl '{'"$DEF"',"rate_gbps":0}';                        run_cond "S_default_spf$c" "$SEQ_SPEC"
       set_ctl '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32}';   run_cond "B_half_spf$c" "[$A_SPEC]"
       set_ctl '{'"$DEF"',"rate_gbps":0}';                        run_cond "A_full_spf$c" "[$A_SPEC]"
       run_cond "D_nicqp4_spf$c" "[$A_SPEC]" "$BG_QP4"
       set_ctl '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32}';   run_cond "H_half_spf$c" "[$A_SPEC]"
-      stop_stack
+      stop_stack; unset PD_PREFILL_EXTRA_ARGS
     done ;;
   *) echo "unknown DNF_P2_PLAN=$PLAN"; exit 2 ;;
 esac
