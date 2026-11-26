@@ -14,7 +14,7 @@ def _h(*a):
     global stop; stop = True
 signal.signal(signal.SIGTERM, _h); signal.signal(signal.SIGINT, _h)
 t_end = time.time() + dur
-with open(out, "w") as f:
+with open(out, "w", buffering=1) as f:   # line-buffered: the srun step may be killed without a chance to flush
     f.write("t_wall,dev,xmit_bytes,rcv_bytes\n"); nxt = time.time()
     while not stop and time.time() < t_end:
         now = time.time()
@@ -23,3 +23,4 @@ with open(out, "w") as f:
         nxt += period; d = nxt - time.time()
         if d > 0: time.sleep(d)
         else: nxt = time.time()
+    f.flush()
