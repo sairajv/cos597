@@ -7,7 +7,7 @@
 #SBATCH --cpus-per-task=16
 #SBATCH --gres=gpu:3
 #SBATCH --mem=128G
-#SBATCH --time=00:30:00
+#SBATCH --time=00:45:00
 #SBATCH --requeue
 #SBATCH --output=/scratch/gpfs/MPMILANO/sv4318/dnf_runs/slurm-%x-%j.out
 # Phase III F (2026-11-26): block b15 (multiple shared bottlenecks) on three nodes; results in results/della_p3.  Derived from p2_incast.sbatch:
@@ -32,7 +32,7 @@ for n in "${NODES[@]}"; do [ -d "environment/della/$n" ] || step topology "$n" b
 HCA=$(grep -h -oE 'mlx5_[0-9]+' "environment/della/$N0/rdma-link.txt" 2>/dev/null | sort | uniq -c | sort -rn | awk 'NR==1{print $2}')
 export DNF_IB_HCA=${DNF_IB_HCA_OVERRIDE:-${HCA:-$DNF_IB_HCA}}
 export DNF_XNODE_LINK_GBPS=${DNF_XNODE_LINK_GBPS:-0}   # 0 = calibrate in-job
-export DNF_XNODE_A_GPU=${DNF_XNODE_A_GPU:-0} DNF_XNODE_B_GPU=${DNF_XNODE_B_GPU:-1} DNF_XNODE_NODES=3 DNF_XNODE_ONLY=${DNF_XNODE_ONLY:-b15}
+export DNF_XNODE_A_GPU=${DNF_XNODE_A_GPU:-0} DNF_XNODE_B_GPU=${DNF_XNODE_B_GPU:-1} DNF_XNODE_NODES=${DNF_XNODE_NODES:-3} DNF_XNODE_ONLY=${DNF_XNODE_ONLY:-b15}
 for n in "${NODES[@]}"; do echo "node $n: $(on_node "$n" bash -c 'for p in /sys/class/infiniband/*/ports/*; do echo "$(basename $(dirname $(dirname $p))) lid=$(cat $p/lid) sm_lid=$(cat $p/sm_lid)"; done' | tr "\n" " ")"; done
 DNF_XNODE_ONLY=${DNF_XNODE_ONLY//[+:]/,}   # sbatch --export splits on commas: pass block lists as b1+b2+b3
 for n in "${NODES[@]}"; do echo "== $n GPUs visible to this job"; on_node "$n" nvidia-smi topo -m 2>&1 | head -12; done   # b10 needs --gres=gpu:4 (third tenant on GPU 2)

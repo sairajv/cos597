@@ -312,6 +312,48 @@ def build(rep, link_gbps, link_gbps_host=None):
         add2("b15", "A_Bsend_burst250_d4", dur(A3), "[F] shared sender, B2 250 ms on/off (depth 4)", A=A3, B2=Bn(0, nbytes=64 * MB, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4))
         add2("b15", "A_Bsend_qp4_burst250_d4", dur(A3), "[F] shared sender, B2 4 QPs 250 ms on/off (depth 4): the two-node boundary case re-measured on this trio", A=A3, B2=Bn(0, nbytes=64 * MB, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4, env=QP4e))
         add2("b15", "A_Bin_Bsend_burst250_in", dur(A3), "[F] both; B1 (receiver side) bursts 250 ms, B2 continuous: does receiver-side burstiness add to the sender-side share?", A=A3, B1=Bn(1, nbytes=64 * MB, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4), B2=Bn(0))
+    # ---- Phase III H (2026-11-26): path-share-aware pacing on three nodes (block b17).  Entitlement = equal-weight path max-min: A, B1, B2
+    # each 1/3 of N2's ingress.  Predictions (per-link composition, PHASE3_REPORT §11): unpaced 1/4; B2 paced to its two-node share 1/2 -> A 1/4;
+    # B2 alone paced to 1/3 -> A 1/6 (N0 still saturates its egress and loses half the ingress); B1 alone paced to 1/3 -> A 1/3; both paced to 1/3
+    # (path-share pacing) -> A 1/3, also against a 4-QP B2.  Two repetitions (--reps 2).
+    if os.environ.get("DNF_XNODE_NODES", "2") == "3":
+        A3 = dict(A_arr(256 * MB, 0.25, 44, jitter=0.15), src_node=0, dst_node=2)
+        def Bn(src_node, nbytes=GB, env=None, pace=None, pattern="continuous", src_gpu=None, dst_gpu=None, **kw):
+            d = {"pattern": pattern, "bytes": nbytes, "chunk": 0, "flows": 1, "src_gpu": (1 if src_node == 0 else 0) if src_gpu is None else src_gpu, "dst_gpu": (2 if src_node == 0 else 1) if dst_gpu is None else dst_gpu, "src_node": src_node, "dst_node": 2}; d.update(kw)
+            if env: d["env"] = env
+            if pace: d["pace_gbps"] = pace; d["chunk"] = 32 * MB
+            return d
+        QP4e = {"NCCL_IB_QPS_PER_CONNECTION": "4"}; third = link_gbps / 3.0
+        add2("b17", "A_alone", dur(A3), "[H-path] A alone", A=A3)
+        add2("b17", "A_paced_third", dur(A3), f"[H-path] A alone paced to 1/3 ({third:.2f} GB/s): the path-level entitlement", A=dict(A3, pace_gbps=third))
+        add2("b17", "A_paced_quarter", dur(A3), f"[H-path] A alone paced to 1/4", A=dict(A3, pace_gbps=link_gbps / 4))
+        add2("b17", "A_Bin_Bsend", dur(A3), "[H-path] unpaced: B1 N1->N2, B2 N0->N2 (predicted 1/4)", A=A3, B1=Bn(1), B2=Bn(0))
+        add2("b17", "A_Bin_Bsend_send_half", dur(A3), f"[H-path] sender-side pacing to the two-node entitlement: B2 -> 1/2 (predicted 1/4)", A=A3, B1=Bn(1), B2=Bn(0, pace=half))
+        add2("b17", "A_Bin_Bsend_send_third", dur(A3), f"[H-path] B2 alone paced to its path share 1/3 (predicted 1/6: the sender node still saturates)", A=A3, B1=Bn(1), B2=Bn(0, pace=third))
+        add2("b17", "A_Bin_Bsend_in_third", dur(A3), f"[H-path] B1 alone paced to 1/3 (predicted 1/3)", A=A3, B1=Bn(1, pace=third), B2=Bn(0))
+        add2("b17", "A_Bin_Bsend_path_third", dur(A3), f"[H-path] path-share pacing: B1 -> 1/3 and B2 -> 1/3 (predicted 1/3)", A=A3, B1=Bn(1, pace=third), B2=Bn(0, pace=third))
+        add2("b17", "A_Bin_Bsend_qp4send_path_third", dur(A3), f"[H-path] path-share pacing with a 4-QP B2 (predicted 1/3: pacing neutralises the lanes)", A=A3, B1=Bn(1, pace=third), B2=Bn(0, pace=third, env=QP4e))
+        add2("b17", "A_Bin_Bsend_qp4send", dur(A3), "[H-path] unpaced with a 4-QP B2 (predicted 1/10)", A=A3, B1=Bn(1), B2=Bn(0, env=QP4e))
+        add2("b17", "A_Bin_Bsend_qp4send_send_half", dur(A3), f"[H-path] 4-QP B2 paced to 1/2 only (predicted 1/4)", A=A3, B1=Bn(1), B2=Bn(0, pace=half, env=QP4e))
+        add2("b17", "A_Bin_Bsend_in_third_burst", dur(A3), f"[H-path] B1 paced to 1/3, B2 bursting 250 ms at line rate (window law inside the node's allotment)", A=A3, B1=Bn(1, pace=third), B2=Bn(0, nbytes=64 * MB, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4))
+        add2("b17", "Apaced_third_Bin_Bsend_path_third", dur(A3), f"[H-path] static partition: A, B1, B2 all paced to 1/3", A=dict(A3, pace_gbps=third), B1=Bn(1, pace=third), B2=Bn(0, pace=third))
+    # ---- b18 (four nodes): three sources into N2 and a second flow from A's node to a third destination
+    if os.environ.get("DNF_XNODE_NODES", "2") == "4":
+        A4 = dict(A_arr(256 * MB, 0.25, 44, jitter=0.15), src_node=0, dst_node=2)
+        def Bm(src_node, dst_node, src_gpu, dst_gpu, nbytes=GB, env=None, pace=None):
+            d = {"pattern": "continuous", "bytes": nbytes, "chunk": 0, "flows": 1, "src_gpu": src_gpu, "dst_gpu": dst_gpu, "src_node": src_node, "dst_node": dst_node}
+            if env: d["env"] = env
+            if pace: d["pace_gbps"] = pace; d["chunk"] = 32 * MB
+            return d
+        q = link_gbps / 4.0
+        add2("b18", "A_alone", dur(A4), "[H-path4] A N0->N2 alone", A=A4)
+        add2("b18", "A_paced_quarter", dur(A4), f"[H-path4] A paced to 1/4 (four flows into N2: path entitlement)", A=dict(A4, pace_gbps=q))
+        add2("b18", "A_paced_third", dur(A4), f"[H-path4] A paced to 1/3", A=dict(A4, pace_gbps=link_gbps / 3))
+        add2("b18", "A_3in", dur(A4), "[H-path4] three sources into N2: B1 N1->N2, B3 N3->N2, B2 N0 GPU1->N2 (per-link: N0 gets 1/3 of the ingress, A half of it = 1/6)", A=A4, B1=Bm(1, 2, 0, 1), B3=Bm(3, 2, 0, 2), B2=Bm(0, 2, 1, 2))
+        add2("b18", "A_3in_path_quarter", dur(A4), f"[H-path4] path-share pacing: B1, B2, B3 each -> 1/4 (predicted A = 1/4)", A=A4, B1=Bm(1, 2, 0, 1, pace=q), B3=Bm(3, 2, 0, 2, pace=q), B2=Bm(0, 2, 1, 2, pace=q))
+        add2("b18", "A_2in_only", dur(A4), "[H-path4] B1 and B3 from other nodes only (per source node: A 1/3)", A=A4, B1=Bm(1, 2, 0, 1), B3=Bm(3, 2, 0, 2))
+        add2("b18", "A_Bsend_other_dst", dur(A4), "[H-path4] B2 from A's node to ANOTHER destination N3 (egress shared per QP, ingress not: predicted 1/2)", A=A4, B2=Bm(0, 3, 1, 1))
+        add2("b18", "A_Bsend_other_dst_Bin", dur(A4), "[H-path4] B2 N0->N3 and B1 N1->N2 (predicted 1/2 x 1/2 = 1/4? no: B2 does not enter N2; A 1/2 at egress, then vs B1 at ingress per source: 1/2 -> 1/2)", A=A4, B2=Bm(0, 3, 1, 1), B1=Bm(1, 2, 0, 1))
     return runs
 
 def nic_delta(meta_a, meta_b):

@@ -47,7 +47,8 @@ HCA=$(grep -h -oE 'mlx5_[0-9]+' "environment/della/$N0/rdma-link.txt" 2>/dev/nul
 export DNF_IB_HCA=${DNF_IB_HCA_OVERRIDE:-${HCA:-$DNF_IB_HCA}}
 MODEL=$RQ10_MODEL_8B; [ "${DNF_PD_MODEL:-8b}" = small ] && MODEL=$RQ10_MODEL
 OUT=$ROOT/raw_results/p3_${PLAN}${DNF_P2_SUFFIX:-}; mkdir -p "$OUT"
-export PD_PREFILL_NODE=$N0 PD_DECODE_NODE=$N1 PD_PREFILL_GPU=0 PD_DECODE_GPU=0 PD_IB_DEVICE=$DNF_IB_HCA PD_BACKEND=mooncake PD_MODEL=$MODEL
+# decode node = the LAST node of the allocation: two nodes N0 -> N1; three nodes (plan path) N0 -> N2
+export PD_PREFILL_NODE=$N0 PD_DECODE_NODE=${NODES[$(( ${#NODES[@]} - 1 ))]} PD_PREFILL_GPU=0 PD_DECODE_GPU=0 PD_IB_DEVICE=$DNF_IB_HCA PD_BACKEND=mooncake PD_MODEL=$MODEL
 export PD_EXTRA_ARGS=${PD_EXTRA_ARGS:---mem-fraction-static 0.7 --attention-backend triton --sampling-backend pytorch}
 SG=serving/sglang; SPY=$DNF_SGLANG_PYTHON; GB=1073741824
 for n in "${NODES[@]}"; do echo "== $n"; on_node "$n" nvidia-smi topo -m 2>&1 | head -6; done
@@ -58,10 +59,10 @@ CAL=$OUT/calib; mkdir -p "$CAL"
 cat > "$CAL/calib_cfg.json" <<JSON
 {"_duration_s": 10, "_label": "calibration: continuous 1GB GPUDirect alone (GPU 1 -> GPU 1)", "_nic_sample_ms": 5,
  "_env": {"NCCL_NET_GDR_LEVEL": "SYS", "NCCL_P2P_DISABLE": "1", "NCCL_SHM_DISABLE": "1", "NCCL_IB_HCA": "$DNF_IB_HCA"},
- "A": {"pattern": "continuous", "bytes": $GB, "src_gpu": 0, "dst_gpu": 0}}
+ "A": {"pattern": "continuous", "bytes": $GB, "src_gpu": 0, "dst_gpu": 0$( [ ${#NODES[@]} -gt 2 ] && echo ', "src_node": 0, "dst_node": '$(( ${#NODES[@]} - 1 )) )}}
 JSON
 t0=$(date +%F' '%T)
-srun --nodes=2 --ntasks=2 --ntasks-per-node=1 --export=ALL --kill-on-bad-exit=1 "$DNF_PYTHON" benchmarks/xnode/xnode_tenants.py --config "$CAL/calib_cfg.json" --out "$CAL/calib" --t0 $(( $(date +%s) + 20 )) > "$CAL/calib.log" 2>&1
+srun --nodes=${#NODES[@]} --ntasks=${#NODES[@]} --ntasks-per-node=1 --export=ALL --kill-on-bad-exit=1 "$DNF_PYTHON" benchmarks/xnode/xnode_tenants.py --config "$CAL/calib_cfg.json" --out "$CAL/calib" --t0 $(( $(date +%s) + 20 )) > "$CAL/calib.log" 2>&1
 WIRE=$("$DNF_ANALYSIS_PYTHON" - "$CAL/calib_A.csv" <<'PY'
 import sys, pandas as pd
 d = pd.read_csv(sys.argv[1]); d = d[d["i"] > 0]
@@ -168,6 +169,69 @@ bgburst() {  # bgburst <qps> <on_s> <off_s> [amp_gbps]  -> 4-QP (or n-QP) neighb
 # per-request compute / communication structure per chunk size); 32 output tokens
 LSEQ_SPEC="["; i=0; for rep in 0 1 2; do for L in 2048 8192 16384 32768; do t=$("$DNF_ANALYSIS_PYTHON" -c "print(1.0+7.0*$i)"); [ $i -gt 0 ] && LSEQ_SPEC+=","; LSEQ_SPEC+=$(one "L${rep}_$L" $t $L); i=$((i+1)); done; done; LSEQ_SPEC+="]"
 
+# ---------------- Phase III H (2026-11-26): second SGLang stack (tenant B) and three-node neighbours ----------------
+# launch_stack_b <tag> [extra env...]: a second Qwen3-8B stack on GPU 1 of both nodes with its own ports, control file and KV log
+CTLB=$OUT/kv_ctl_B.json
+set_ctl_b() { echo "$1" > "$CTLB.tmp" && mv -f "$CTLB.tmp" "$CTLB"; echo "$(date +%T) ctlB <- $1" >> "$OUT/ctl_history.txt"; sleep 0.5; }
+LB_URL_B=""; STACK_B=""
+launch_stack_b() {
+  local tag=$1; shift
+  export PD_TAG_B=p3_${PLAN}_${tag}
+  ( export PD_TAG=$PD_TAG_B PD_PREFILL_GPU=1 PD_DECODE_GPU=1 PD_PREFILL_PORT=30010 PD_DECODE_PORT=30011 PD_BOOTSTRAP_PORT=8999 PD_LB_PORT=8001 \
+           PYTHONPATH=$REPO/serving/sglang/dnf_patch${PYTHONPATH:+:$PYTHONPATH} DNF_KV_SCHED=1 DNF_KV_LOG=$OUT/kvlogB_${tag}_%h.csv DNF_KV_CTL=$CTLB \
+           SGLANG_DISAGGREGATION_QUEUE_SIZE=8 SGLANG_DISAGGREGATION_THREAD_POOL_SIZE=8
+    for kv in "$@"; do export "$kv"; done
+    bash $SG/pd_launch_xnode.sh start 2>&1 | tee "$OUT/launchB_${tag}.out" | tail -1 > "$OUT/.lburl_B"
+    { echo "stackB=$tag extra=$* backend=$PD_BACKEND model=$MODEL"; echo "prefill $N0 GPU 1; decode $N1 GPU 1; ports 30010/30011/8999/8001"; env | grep -E '^(MC_|MOONCAKE|NCCL_|SGLANG_|PD_|DNF_KV|PYTHONPATH)' | sort; } > "$OUT/path_recordB_${tag}.txt" 2>&1 )
+  LB_URL_B=$(cat "$OUT/.lburl_B"); STACK_B=$tag
+  [[ "$LB_URL_B" == http* ]] || { manifest "launchB_$tag" "$N0,$N1" "$(date +%F' '%T)" 1 "LAUNCH B FAILED"; return 1; }
+  manifest "launchB_$tag" "$N0,$N1" "$(date +%F' '%T)" 0 "env=$*"
+  "$SPY" $SG/tenant_trace_client.py --url "$LB_URL_B" --tokenizer "$MODEL" --tag warmB_$tag --tenants '[{"name":"B","period_s":2,"duration_s":9,"prompt_tokens":[512,2048,8192,16384],"max_tokens":8,"seed":2}]' --out "$OUT/warmB_${tag}.csv" 2>&1 | tail -2
+}
+stop_stack_b() { ( export PD_TAG=$PD_TAG_B PD_PREFILL_GPU=1 PD_DECODE_GPU=1 PD_PREFILL_PORT=30010 PD_DECODE_PORT=30011 PD_BOOTSTRAP_PORT=8999 PD_LB_PORT=8001; bash $SG/pd_launch_xnode.sh stop 2>&1 | tail -1 ); cp "$ROOT/logs/${PD_TAG_B}_launch_meta.json" "$OUT/launch_metaB_${STACK_B}.json" 2>/dev/null; }
+mark_logs_b() { for s in prefill decode; do wc -l < "$ROOT/logs/${PD_TAG_B}_$s.log" > "$OUT/.markB_$s"; done; for f in "$OUT"/kvlogB_${STACK_B}_*.csv; do [ -f "$f" ] && wc -l < "$f" > "$f.mark"; done; }
+save_logs_b() { for s in prefill decode; do tail -n +$(( $(cat "$OUT/.markB_$s") + 1 )) "$ROOT/logs/${PD_TAG_B}_$s.log" > "$OUT/${1}_B_$s.log"; done
+  for f in "$OUT"/kvlogB_${STACK_B}_*.csv; do [ -f "$f" ] || continue; m=0; [ -f "$f.mark" ] && m=$(cat "$f.mark"); { head -1 "$f"; tail -n +$(( m + 1 )) "$f"; } > "$OUT/${1}_B_$(basename "$f" .csv | sed "s/kvlogB_${STACK_B}_//").kvlog.csv"; done; }
+# run_cond2 <name> <A tenants json> <B tenants json|-> : A's and B's clients run concurrently against their own stacks (B's output <name>_B.csv)
+run_cond2() {
+  local name=$1 spec=$2 specb=$3; local dur_total=$(( DUR + 45 ))
+  banner "condition $name (stacks $STACK / $STACK_B)"; cp "$CTL" "$OUT/ctl_$name.json" 2>/dev/null; cp "$CTLB" "$OUT/ctlB_$name.json" 2>/dev/null; mark_logs; mark_logs_b; nic_counters "$name" before
+  SAMPLERS=(); for n in "${NODES[@]}"; do srun --overlap -N1 -n1 -w "$n" --export=ALL python3 scripts/nic_sample.py "$OUT/nicsample_${name}_$n.csv" 5 $(( dur_total + 10 )) > /dev/null 2>&1 & SAMPLERS+=($!); done
+  local t1 bpid="" rc=0; t1=$(date +%F' '%T)
+  if [ "$specb" != "-" ]; then "$SPY" $SG/tenant_trace_client.py --url "$LB_URL_B" --tokenizer "$MODEL" --tag "${name}_B" --tenants "$specb" --out "$OUT/${name}_B.csv" > "$OUT/${name}_B.client.log" 2>&1 & bpid=$!; fi
+  if [ "$spec" != "-" ]; then "$SPY" $SG/tenant_trace_client.py --url "$LB_URL" --tokenizer "$MODEL" --tag "$name" --tenants "$spec" --out "$OUT/$name.csv" 2>&1 | tail -3; rc=${PIPESTATUS[0]}; fi
+  [ -n "$bpid" ] && { wait $bpid || rc=$?; tail -2 "$OUT/${name}_B.client.log"; }
+  manifest "cond_$name" "$N0,$N1" "$t1" $rc "stack=$STACK ctl=$(tr -d '\n ' < "$CTL") ctlB=$(tr -d '\n ' < "$CTLB" 2>/dev/null) B=${specb:0:40}"
+  sleep 3; save_logs "$name"; save_logs_b "$name"; nic_counters "$name" after
+  for p in "${SAMPLERS[@]}"; do kill "$p" 2>/dev/null; done
+  for n in "${NODES[@]}"; do on_node "$n" bash -c "pkill -u $USER -f nic_sample.py" || true; done
+}
+# three-node neighbours (plan path): B1 from N1 -> N2 (receiver side), B2 from N0 GPU 1 -> N2 (sender side); decode on N2 GPU 0
+bg3() {  # bg3 <label> <B1 json body|-> <B2 json body|->
+  local b1="" b2=""
+  [ "$2" != "-" ] && b1='"B1":{"src_node":1,"dst_node":2,"src_gpu":0,"dst_gpu":1,'"$2"'}'
+  [ "$3" != "-" ] && b2='"B2":{"src_node":0,"dst_node":2,"src_gpu":1,"dst_gpu":2,'"$3"'}'
+  echo '{"_duration_s":__DUR__,"_label":"'"$1"'",'"$BGENV"',"_nic_sample_ms":5'${b1:+,$b1}${b2:+,$b2}'}'
+}
+run_cond3() {  # like run_cond but the neighbour step spans all nodes of the allocation
+  local name=$1 spec=$2 bgj=${3:-}; local bpid=""; local dur_total=$(( DUR + 45 )); local NN=${#NODES[@]}
+  banner "condition $name (stack $STACK, $NN nodes)"; cp "$CTL" "$OUT/ctl_$name.json" 2>/dev/null; mark_logs; nic_counters "$name" before
+  SAMPLERS=(); for n in "${NODES[@]}"; do srun --overlap -N1 -n1 -w "$n" --export=ALL python3 scripts/nic_sample.py "$OUT/nicsample_${name}_$n.csv" 5 $(( dur_total + 10 )) > /dev/null 2>&1 & SAMPLERS+=($!); done
+  if [ -n "$bgj" ]; then
+    echo "${bgj/__DUR__/$(( DUR + 40 ))}" > "$OUT/bg_$name.json"
+    srun --nodes=$NN --ntasks=$NN --ntasks-per-node=1 --export=ALL --overlap "$DNF_PYTHON" benchmarks/xnode/xnode_tenants.py --config "$OUT/bg_$name.json" --out "$OUT/bg_$name" --t0 $(( $(date +%s) + 25 )) > "$OUT/bg_$name.log" 2>&1 &
+    bpid=$!; sleep 35
+  fi
+  local t1; t1=$(date +%F' '%T)
+  "$SPY" $SG/tenant_trace_client.py --url "$LB_URL" --tokenizer "$MODEL" --tag "$name" --tenants "$spec" --out "$OUT/$name.csv" 2>&1 | tail -4
+  manifest "cond_$name" "${NODES[*]}" "$t1" $? "stack=$STACK ctl=$(tr -d '\n ' < "$CTL") bg=${bgj:+yes}"
+  if [ -n "$bpid" ]; then wait $bpid 2>/dev/null; fi
+  sleep 3; save_logs "$name"; nic_counters "$name" after
+  for p in "${SAMPLERS[@]}"; do kill "$p" 2>/dev/null; done
+  for n in "${NODES[@]}"; do on_node "$n" bash -c "pkill -u $USER -f xnode_tenants.py; pkill -u $USER -f nic_sample.py; pkill -u $USER -f multiprocessing.spawn; sleep 1" || true; done
+}
+B_SPEC='{"name":"B","rate_rps":'${DNF_P3_B_RATE:-0.7}',"duration_s":'$DUR',"prompt_tokens":[8192],"max_tokens":32,"seed":23,"concurrency_cap":16}'
+
 case $PLAN in
   replicate)  # Phase A: controlled replication of the decisive Phase II conditions on one node pair, both prefill chunk sizes
     launch_stack instr 1 || exit 1
@@ -239,6 +303,40 @@ case $PLAN in
       set_ctl '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32}';   run_cond "H_half_spf$c" "[$A_SPEC]"
       stop_stack; unset PD_PREFILL_EXTRA_ARGS
     done ;;
+  tenants)    # Phase III H candidate 1: two real tenants on the shared sender NIC.  A: standard trace, 1-QP KV engine.  B: second stack on GPU 1 with
+              # a 4-QP KV engine (lane multiplier), 8 k prompts at DNF_P3_B_RATE req/s; B's aggregate KV sender is the tenant-level mediator
+              # (rate C/2) and its burst allowance is swept: 32 MB (Phase II default), model-chosen (DNF_P3_B_MODEL_MB), 600 MB, 1500 MB.
+    launch_stack instr 1 || exit 1
+    launch_stack_b qp4 MC_NUM_QP_PER_EP=4 || exit 1
+    set_ctl   '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32}'; set_ctl_b '{'"$DEF"',"rate_gbps":0}'
+    run_cond2 A_iso "[$A_SPEC]" -                                              # A's isolated execution (B's stack idle)
+    set_ctl   '{'"$DEF"',"rate_gbps":0}'
+    run_cond2 A_full "[$A_SPEC]" -
+    run_cond2 B_alone - "[$B_SPEC]"                                            # B's own reference (A idle)
+    run_cond2 AB_unpaced "[$A_SPEC]" "[$B_SPEC]"
+    for b in 32 ${DNF_P3_B_MODEL_MB:-300} 600 1500; do
+      set_ctl_b '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":'$b'}'; run_cond2 "AB_paced_b$b" "[$A_SPEC]" "[$B_SPEC]"
+    done
+    set_ctl_b '{'"$DEF"',"rate_gbps":0}'; set_ctl '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32}'
+    run_cond2 H_iso "[$A_SPEC]" -
+    stop_stack_b; stop_stack ;;
+  path)       # Phase III H candidate 2 in serving, THREE nodes: prefill N0 GPU 0 -> decode N2 GPU 0; B2 N0 GPU 1 -> N2 (shared sender), B1 N1 -> N2 (shared receiver).
+              # Entitlement with three flows on the receiver link = C/3: the isolated baseline paces A to C/3.  Conditions: unpaced both; sender-side
+              # pacing of B2 to C/2; path-share pacing (B1 and B2 to C/3); B2 with 4 QPs unpaced and path-paced; each neighbour alone.
+    THIRD=$("$DNF_ANALYSIS_PYTHON" -c "print(f'{$WIRE/3:.3f}')")
+    launch_stack instr 1 || exit 1
+    set_ctl '{'"$DEF"',"rate_gbps":'$THIRD',"burst_mb":32}';  run_cond3 B_third "[$A_SPEC]"
+    set_ctl '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32}';   run_cond3 B_half "[$A_SPEC]"
+    set_ctl '{'"$DEF"',"rate_gbps":0}'
+    run_cond3 P_in "[$A_SPEC]" "$(bg3 'B1 N1->N2 continuous 1 QP' '"pattern":"continuous","bytes":'$GB -)"
+    run_cond3 P_send "[$A_SPEC]" "$(bg3 'B2 N0->N2 continuous 1 QP' - '"pattern":"continuous","bytes":'$GB)"
+    run_cond3 P_both "[$A_SPEC]" "$(bg3 'B1 and B2 continuous 1 QP' '"pattern":"continuous","bytes":'$GB '"pattern":"continuous","bytes":'$GB)"
+    run_cond3 P_both_send_half "[$A_SPEC]" "$(bg3 'B2 paced to C/2 (sender entitlement), B1 unpaced' '"pattern":"continuous","bytes":'$GB '"pattern":"continuous","bytes":'$GB',"pace_gbps":'$HALF',"chunk":33554432')"
+    run_cond3 P_both_path_third "[$A_SPEC]" "$(bg3 'path-share pacing: B1 and B2 to C/3' '"pattern":"continuous","bytes":'$GB',"pace_gbps":'$THIRD',"chunk":33554432' '"pattern":"continuous","bytes":'$GB',"pace_gbps":'$THIRD',"chunk":33554432')"
+    run_cond3 P_both_qp4send "[$A_SPEC]" "$(bg3 'B2 4 QPs, B1 1 QP, unpaced' '"pattern":"continuous","bytes":'$GB '"pattern":"continuous","bytes":'$GB','$QP4)"
+    run_cond3 P_both_qp4send_path_third "[$A_SPEC]" "$(bg3 'path-share pacing with a 4-QP B2' '"pattern":"continuous","bytes":'$GB',"pace_gbps":'$THIRD',"chunk":33554432' '"pattern":"continuous","bytes":'$GB',"pace_gbps":'$THIRD',"chunk":33554432,'$QP4)"
+    set_ctl '{'"$DEF"',"rate_gbps":'$THIRD',"burst_mb":32}';  run_cond3 H_third "[$A_SPEC]"
+    stop_stack ;;
   *) echo "unknown DNF_P2_PLAN=$PLAN"; exit 2 ;;
 esac
 log "p3_serving $PLAN done"
