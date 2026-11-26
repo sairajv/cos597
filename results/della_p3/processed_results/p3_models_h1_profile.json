@@ -1,0 +1,79 @@
+{
+ "p2_main/instr": {
+  "a": 18.895417988987173,
+  "b": 0.08120956040931336,
+  "c": 0.0,
+  "n": 63,
+  "rmse": 93.91778329906649,
+  "chunk": 8192,
+  "plan": "p2_main",
+  "stack": "instr",
+  "calib": true
+ },
+ "p2_fairshare/instr": {
+  "a": 15.0,
+  "b": 0.081,
+  "c": 6e-06,
+  "n": 0,
+  "rmse": NaN,
+  "chunk": 8192,
+  "plan": "p2_fairshare",
+  "stack": "instr",
+  "calib": true
+ },
+ "p2_fairshare2/instr": {
+  "a": 29.757737321225704,
+  "b": 0.0790336457736285,
+  "c": 0.0,
+  "n": 62,
+  "rmse": 108.25477042044659,
+  "chunk": 8192,
+  "plan": "p2_fairshare2",
+  "stack": "instr",
+  "calib": true
+ },
+ "p2_chunk/c2k": {
+  "a": 24.12503224881428,
+  "b": 0.059212663444677405,
+  "c": 6.343116794363739e-06,
+  "n": 133,
+  "rmse": 21.58858787128299,
+  "chunk": 2048,
+  "plan": "p2_chunk",
+  "stack": "c2k",
+  "calib": true
+ },
+ "p3_burst/instr": {
+  "a": 25.497344065734303,
+  "b": 0.08009184124895408,
+  "c": 0.0,
+  "n": 63,
+  "rmse": 107.28870100076685,
+  "chunk": 8192,
+  "plan": "p3_burst",
+  "stack": "instr",
+  "calib": false
+ },
+ "p3_replicate/instr": {
+  "a": 19.119713266069667,
+  "b": 0.07990236541915666,
+  "c": 0.0,
+  "n": 62,
+  "rmse": 91.97012855490786,
+  "chunk": 8192,
+  "plan": "p3_replicate",
+  "stack": "instr",
+  "calib": false
+ },
+ "p3_replicate/c2k": {
+  "a": 24.656081238202123,
+  "b": 0.058770195060126595,
+  "c": 6.3210102926393496e-06,
+  "n": 134,
+  "rmse": 21.65300623514757,
+  "chunk": 2048,
+  "plan": "p3_replicate",
+  "stack": "c2k",
+  "calib": false
+ }
+}
