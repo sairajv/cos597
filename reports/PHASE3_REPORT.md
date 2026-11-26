@@ -591,6 +591,43 @@ the floor.  **What would support the candidate:** path-share pacing restores A's
 problem (Bertsekas–Gallager; and D3/PDQ compute path rates); the contribution would be the demonstration that per-link tenant
 entitlements do not compose and that the KV path needs path-level entitlements, not the allocation algorithm.
 
+**Result, three nodes with two repetitions (b17, job 18407957, N0 = della-l08g5, N1 = della-l08g6, N2 = della-l09g5; C = 12.24 GB/s;
+`p3_b17_summary.md`, `p3_b17_runs.csv`, fig_p3_12_xnode_b17).**  The repetitions agree to ±0.005 of C (standard deviation of the
+per-run median share 0.000–0.005 over nine contended conditions), so the shares below are stable numbers.  A's share of C
+(references: paced 1/3 = 0.337, paced 1/4 = 0.253):
+
+| condition | A's share | per-link, w = 1.3 | per-link, w = 1 | path max-min |
+|---|---|---|---|---|
+| unpaced B1 (N1 → N2), B2 (N0 → N2) | **0.254** | 0.283 | 0.250 | 0.333 |
+| sender-side pacing only, B2 → C/2 | 0.254 | 0.283 | 0.250 | 0.333 |
+| B2 → C/3 only | 0.257 | 0.283 | 0.250 | 0.333 |
+| B1 → C/3 only | 0.334 | 0.377 | 0.333 | 0.333 |
+| **path-share pacing: B1 → C/3 and B2 → C/3** | **0.348** | 0.377 | 0.333 | 0.333 |
+| 4-QP B2 unpaced | 0.112 | 0.123 | 0.100 | 0.333 |
+| 4-QP B2 → C/2 only | 0.117 | 0.123 | 0.100 | 0.333 |
+| **path-share pacing with the 4-QP B2** | **0.318** | 0.333 | 0.333 | 0.333 |
+| static partition: A, B1, B2 all → C/3 | 0.325 | 0.377 | 0.333 | 0.333 |
+
+* **Sender-only pacing does not restore A's path share, path-share pacing does.**  B2 paced to its two-tenant entitlement (C/2) or even to
+  C/3 leaves A at 1/4 — the pacer never binds, because B2's share under contention (0.22 C inside N0's half of the ingress) is already
+  below its pace; pacing is a cap on the average, not a change of the arbitration.  Pacing *both* neighbours to the path share C/3 puts A at
+  0.348 (B1 alone paced: 0.334 — the sender-side flow B2 cannot hurt A at the ingress once N0's half is not needed), and it neutralises
+  the lane multiplier: a 4-QP B2 takes A to 0.112 unpaced and 0.117 when paced to C/2, but 0.318 under path-share pacing (the §2 result
+  in a path: a paced tenant is lane-blind).  The static three-way partition gives 0.325, the same as path-share pacing but with A capped.
+* **Per-link composition predicts every point; equal-weight path max-min does not.**  Over the nine contended conditions, per-link
+  composition with the Phase II lane weight w = 1.3 has MAE 0.026 (max 0.052, bias −0.026); **with w = 1 it has MAE 0.009 (max 0.018)**;
+  path max-min MAE 0.079 (max 0.222: it cannot see the lanes).  The harness lane weight is 1 (NCCL 1 QP against NCCL k QPs); w = 1.3 was
+  fitted on the serving stack (Mooncake 1 QP against NCCL 4 QPs) and belongs there.  The general predictor `predict_graph` gives the
+  same numbers as the closed form on all of b17 and b15.
+* **Window law inside a node's allotment.**  B1 paced to C/3 and B2 bursting 64 MB at line rate in 250 ms windows: A's median share 0.64
+  (two thirds of the wire when B2 is silent) and p95 0.33 — inside a window A falls to its per-QP share of N0's two thirds (0.333 at
+  w = 1), exactly the §2 law applied to the node's allotment rather than to the wire.
+* **Consequence for the candidate.**  Path-share pacing is sufficient to meet A's path entitlement and strictly dominates sender-only
+  pacing (same B throughput, A at its entitlement); but it is the classic rate allocation (compute the per-flow max-min share along the
+  path and pace to it), and the §11 statement — per-resource shares *multiply* along the path, each resource arbitrating by its own key —
+  is what makes the computation correct.  The receiver-driven credit controller (b19) tests whether computing the same shares online buys
+  anything over the static version when a neighbour is intermittent.
+
 **Result, four nodes (b18, job 18407958, N0 = della-l08g5, N1 = della-l08g6 [both leaf tor-l08], N2 = della-l09g5 receiver, N3 = della-l09g6
 [both tor-l09]; C = 12.24 GB/s; one run per condition; `p3_b18_summary.md`, fig_p3_12_xnode_b18).**  References: A alone 21.9 ms,
 paced 1/3 65.0 ms, paced 1/4 86.6 ms.
