@@ -78,8 +78,11 @@ Status 2026-11-26 03:40 EST: all phases run (A–H1; H2 not built by decision); 
     tenant-level mediator; adaptive chunking exists for other objectives (six systems, PHASE3_ABSTRACTIONS §3).  (§8.)  **H2 built and
     tested on request (§12):** (i) the model-chosen allowance for a real tenant — correct, unnecessary at this tenant mix (Q9); (ii)
     path-share pacing — sufficient and strictly better than sender-side pacing, but it is the classic rate allocation computed with the
-    right (composed) entitlement, not a new mechanism; (iii) a receiver-driven credit controller against static path-share pacing (block
-    b19, below); (iv) tail-shaped prefill chunking: two-chunk tails do not help (the first chunk's KV is then the exposed one, +257 ms at
+    right (composed) entitlement, not a new mechanism; (iii) a receiver-driven credit controller against static path-share pacing: with continuous neighbours it computes the same shares as
+    the static configuration; with a 250 ms-bursting neighbour a 100 ms software loop either reclaims the off windows for the other
+    neighbour without protecting A (receiver-link max-min: utilisation +13 %, A's p95 unchanged at 1/4) or, made composition-aware, cuts
+    the wrong flow half a burst late (A still 1/4, B2 below static) — a static protective pace (B2 → 1/6) protects A at B2's cost; the
+    boundary's timescale (the protected transfer, tens of ms) demands per-RTT credits, not a control loop (b19c tests 10 / 25 ms loops); (iv) tail-shaped prefill chunking: two-chunk tails do not help (the first chunk's KV is then the exposed one, +257 ms at
     8 k), tail-4096-1024 lands between uniform 2048 and 1024 at uniform-2048's compute cost (+66 ms), uniform 1024 costs +21 % prefill
     compute for its 2 %; **the geometric schedule (every chunk's KV hidden under the next, half-size chunk's compute) measures as
     predicted: 0.7 % of tokens beyond 50 ms (8 k +2 ms) at exactly uniform 2048's compute (373 vs 373 ms mean prefill forward per request;
