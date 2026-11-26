@@ -52,11 +52,14 @@ def predict(cfg, C, inside_window):
     a1 = maxmin({"A": dA, **({"B2": d2} if B2 else {})}, {"A": 1, "B2": 1})
     a2 = maxmin({"A": a1["A"], **({"B1": d1} if B1 else {}), **({"B2": a1.get("B2", 0)} if B2 else {})}, {"A": 1, "B1": 1, "B2": 1})
     pm = a2["A"]
-    # per-link composition: egress per QP (weights w vs k2), ingress per SOURCE NODE (N0 aggregate vs N1 aggregate)
-    e = maxmin({"A": dA, **({"B2": d2} if B2 else {})}, {"A": W, "B2": qps(B2) if B2 else 1})
-    n0 = e["A"] + e.get("B2", 0.0)
-    ing = maxmin({"N0": n0, **({"N1": d1} if B1 else {})}, {"N0": 1, "N1": 1})
-    pl = ing["N0"] * (e["A"] / n0 if n0 > 0 else 0.0)
+    # per-link composition (Phase II reading, refined 2026-11-26 after b15): the receiver's ingress is shared per SOURCE NODE (N0's aggregate
+    # vs N1's), and INSIDE N0's allotment the sending HCA shares per queue pair with max-min over demands (a paced B2 keeps its pace).
+    n0_demand = min(1.0, dA + d2)
+    ing = maxmin({"N0": n0_demand, **({"N1": d1} if B1 else {})}, {"N0": 1, "N1": 1})
+    cap0 = ing["N0"]
+    if cap0 <= 0: return pm, 0.0
+    e = maxmin({"A": dA / cap0, **({"B2": d2 / cap0} if B2 else {})}, {"A": W, "B2": qps(B2) if B2 else 1})   # max-min over N0's allotment
+    pl = e["A"] * cap0
     return pm, pl
 
 rows = []; refs = {}
@@ -75,6 +78,7 @@ for m in metas:
     for k, v in refs.items(): row[f"ratio_to_{k}"] = row["fct_med"] / v
     bursty = any((cfg.get(b) or {}).get("pattern") == "burst" for b in ("B1", "B2"))
     pm, pl = predict(cfg, C, inside_window=False); row.update(pred_pathmaxmin=pm, pred_perlink=pl)
+    _W = W; globals()["W"] = 1.0; row["pred_perlink_w1"] = predict(cfg, C, inside_window=False)[1]; globals()["W"] = _W
     if bursty:
         pm_on, pl_on = predict(cfg, C, inside_window=True); row.update(pred_pathmaxmin_on=pm_on, pred_perlink_on=pl_on)
     for b in ("B1", "B2"):
@@ -93,7 +97,7 @@ R = pd.DataFrame(rows)
 if not len(R): print("no b15 runs under", d); sys.exit(0)
 R.to_csv(f"{PROC}/p3_b15_runs.csv", index=False)
 md = [f"# Phase III F — multiple shared bottlenecks (block b15, three nodes; C = {C/1e9:.2f} GB/s; w = {W})\n", f"References (A alone / paced): {json.dumps({k: round(v, 1) for k, v in refs.items()})} ms.  share = A's median rate / C.  pred_pathmaxmin: equal-weight per-flow max-min propagated along the path; pred_perlink: per-QP at the sending HCA x per-source-node at the receiver (Phase II reading).\n"]
-cols = ["run", "n", "fct_med", "fct_p95", "share_med", "share_p95", "pred_pathmaxmin", "pred_perlink", "pred_pathmaxmin_on", "pred_perlink_on", "B1_gbps", "B1_qps", "B1_pace", "B2_gbps", "B2_qps", "B2_pace", "nic_N0_gbps", "nic_N2_gbps"] + [c for c in R.columns if c.startswith("ratio_to_")]
+cols = ["run", "n", "fct_med", "fct_p95", "share_med", "share_p95", "pred_pathmaxmin", "pred_perlink", "pred_perlink_w1", "pred_pathmaxmin_on", "pred_perlink_on", "B1_gbps", "B1_qps", "B1_pace", "B2_gbps", "B2_qps", "B2_pace", "nic_N0_gbps", "nic_N2_gbps"] + [c for c in R.columns if c.startswith("ratio_to_")]
 md.append(R[[c for c in cols if c in R]].to_string(index=False, float_format=lambda x: f"{x:.2f}")); md.append("")
 open(f"{PROC}/p3_b15_summary.md", "w").write("\n".join(md)); print("\n".join(md))
 fig, ax = plt.subplots(figsize=(11, 4.2)); S = R[R["run"].str.contains("_B")]; x = np.arange(len(S)); w = 0.27

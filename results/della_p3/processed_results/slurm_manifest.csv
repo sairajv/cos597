@@ -114,3 +114,5 @@ job_id,job_name,step,node,start,end,rc,note
 18399941,dnf-p3-rate,cond_B_half_r3.0_c2048,della-l07g5,della-l08g4,2026-11-26 00:38:40,2026-11-26 00:40:22,0,"stack=c2048 ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":5.580,"burst_mb":32} bg="
 18404266,dnf-p3-admit,cond_H_half_spf2048,della-l09g3,della-l09g4,2026-11-26 00:38:58,2026-11-26 00:40:36,0,"stack=spf2048 ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":6.119,"burst_mb":32} bg="
 18399941,dnf-p3-rate,cond_D_nicqp4_r3.0_c2048,della-l07g5,della-l08g4,2026-11-26 00:41:02,2026-11-26 00:42:43,0,"stack=c2048 ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0} bg=yes"
+18400721,dnf-p3-incast-b15,topology,della-l07g7,2026-11-26 00:53:27,2026-11-26 00:53:38,0,"bash scripts/discover_topology.sh environment/della/della-l07g7"
+18400721,dnf-p3-incast-b15,xnode_sweep,della-l07g7,della-l09g3,2026-11-26 00:53:39,2026-11-26 01:04:34,0,"run_xnode_sweep.py --only b15"
