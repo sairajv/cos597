@@ -39,12 +39,13 @@ export PD_EXTRA_ARGS=${PD_EXTRA_ARGS:---mem-fraction-static 0.7 --attention-back
 SG=serving/sglang; SPY=$DNF_SGLANG_PYTHON; GB=1073741824
 for n in "${NODES[@]}"; do echo "== $n"; on_node "$n" nvidia-smi topo -m 2>&1 | head -6; done
 
-# ---------------- wire calibration: 10 s continuous 1 GB GPUDirect stream, GPU 1 of N0 -> GPU 1 of N1 ----------------
+# ---------------- wire calibration: 10 s continuous 1 GB GPUDirect stream on the KV GPUs (GPU 0 of N0 -> GPU 0 of N1), before the stack starts ----------------
+# (job 18385527 calibrated on GPU 1, which on non-exclusive allocations may sit on the other socket than the NIC: 11.17 GB/s vs ~12.2 on the NIC-local GPU)
 CAL=$OUT/calib; mkdir -p "$CAL"
 cat > "$CAL/calib_cfg.json" <<JSON
 {"_duration_s": 10, "_label": "calibration: continuous 1GB GPUDirect alone (GPU 1 -> GPU 1)", "_nic_sample_ms": 5,
  "_env": {"NCCL_NET_GDR_LEVEL": "SYS", "NCCL_P2P_DISABLE": "1", "NCCL_SHM_DISABLE": "1", "NCCL_IB_HCA": "$DNF_IB_HCA"},
- "A": {"pattern": "continuous", "bytes": $GB, "src_gpu": 1, "dst_gpu": 1}}
+ "A": {"pattern": "continuous", "bytes": $GB, "src_gpu": 0, "dst_gpu": 0}}
 JSON
 t0=$(date +%F' '%T)
 srun --nodes=2 --ntasks=2 --ntasks-per-node=1 --export=ALL --kill-on-bad-exit=1 "$DNF_PYTHON" benchmarks/xnode/xnode_tenants.py --config "$CAL/calib_cfg.json" --out "$CAL/calib" --t0 $(( $(date +%s) + 20 )) > "$CAL/calib.log" 2>&1
