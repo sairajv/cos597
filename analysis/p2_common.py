@@ -43,35 +43,40 @@ def read_kvlog(paths):
     return pd.DataFrame(rows) if rows else None
 
 def parse_kvlog(cond, D):
-    """per room: enqueue, start, end, bytes, sub-batch count/rates, policy; from the prefill node's kvlog"""
+    """Per room: the MAIN KV transfers (>= 8 MB; SGLang also sends an early ~1.4 MB cached-prefix chunk at bootstrap and a small
+    aux buffer after the KV, which must not define the KV stage), with queue wait (start - matching enqueue, paired by order),
+    total on-wire duration, achieved rate, sub-batch count, policy; from the prefill node's kvlog slice of the condition."""
     k = read_kvlog(glob.glob(f"{D}/{cond}_*.kvlog.csv"))
     if k is None: return None
-    k = k[k["kind"].isin(["enq", "deq", "start", "sub", "end", "xfer", "meta"])].copy()
-    rows = {}
+    k = k[k["kind"].isin(["enq", "start", "sub", "end", "xfer", "meta"])].copy()
+    rooms = {}
     for _, r in k.iterrows():
-        room = str(r["room"]); d = r["d"]; e = rows.setdefault(room, dict(room=room, kv_bytes=0.0, kv_nsub=0, kv_subs=[], kv_wait_ms=np.nan, kv_xfer_ms=np.nan, kv_policy="", kv_rate_set=np.nan))
-        if r["kind"] == "enq": e.setdefault("t_enq", r["t_mono"]); e["t_enq_wall"] = r["t_wall"]
-        elif r["kind"] == "deq": e.setdefault("t_deq", r["t_mono"])
-        elif r["kind"] == "meta": e.update(rid_p=d.get("rid"), prompt_len=d.get("prompt_len"))
-        elif r["kind"] == "xfer":
-            e["kv_bytes"] += d.get("bytes", 0); e["kv_nsub"] += 1; e.setdefault("t_start", d.get("t_submit")); e["t_end"] = d.get("t_done"); e["kv_policy"] = "default"
-        elif r["kind"] == "start":
-            e.setdefault("t_start", r["t_mono"]); e["kv_policy"] = d.get("policy", ""); e["kv_rate_set"] = d.get("rate_gbps", np.nan); e["kv_wait_ms"] = d.get("wait_ms", np.nan)
-        elif r["kind"] == "sub":
-            e["kv_bytes"] += d.get("bytes", 0); e["kv_nsub"] += 1; e["kv_subs"].append((d.get("t_submit"), d.get("t_done"), d.get("bytes"))); e["t_end"] = d.get("t_done")
-        elif r["kind"] == "end":
-            e["t_end"] = r["t_mono"]; e["kv_xfer_ms"] = d.get("ms", np.nan)
+        room = str(r["room"]); d = r["d"]; e = rooms.setdefault(room, dict(enq=[], xfers=[], cur=None, meta={}))
+        if r["kind"] == "enq": e["enq"].append(r["t_mono"])
+        elif r["kind"] == "meta": e["meta"] = d
+        elif r["kind"] == "xfer": e["xfers"].append(dict(t0=d.get("t_submit"), t1=d.get("t_done"), bytes=d.get("bytes", 0), nsub=1, busy=d.get("ms", 0) / 1e3, policy="default", rate_set=0.0))
+        elif r["kind"] == "start": e["cur"] = dict(t0=r["t_mono"], t1=None, bytes=0, nsub=0, busy=0.0, policy=d.get("policy", ""), rate_set=d.get("rate_gbps", 0.0), wait_ms=d.get("wait_ms", np.nan))
+        elif r["kind"] == "sub" and e["cur"] is not None:
+            e["cur"]["bytes"] += d.get("bytes", 0); e["cur"]["nsub"] += 1; e["cur"]["busy"] += max(0.0, (d.get("t_done") or 0) - (d.get("t_submit") or 0))
+        elif r["kind"] == "end" and e["cur"] is not None:
+            e["cur"]["t1"] = r["t_mono"]; e["cur"]["bytes"] = d.get("total", e["cur"]["bytes"]); e["xfers"].append(e["cur"]); e["cur"] = None
     out = []
-    for room, e in rows.items():
-        if e["kv_bytes"] <= 0 or "t_start" not in e: continue
-        dur = (e.get("t_end", e["t_start"]) - e["t_start"])
-        e["kv_total_ms"] = dur * 1e3; e["kv_rate_gbps"] = e["kv_bytes"] / dur / 1e9 if dur > 0 else np.nan
-        e["kv_queue_wait_ms"] = (e["t_start"] - e["t_enq"]) * 1e3 if "t_enq" in e else np.nan
-        # on-wire fraction: time the sub-batches were actually in flight / total
-        if e["kv_subs"]:
-            busy = sum((b - a) for a, b, _ in e["kv_subs"] if a and b); e["kv_busy_frac"] = busy / dur if dur > 0 else np.nan
-            e["kv_sub_rate_gbps"] = e["kv_bytes"] / busy / 1e9 if busy > 0 else np.nan
-        e.pop("kv_subs", None); out.append(e)
+    for room, e in rooms.items():
+        xs = [x for x in e["xfers"] if x["t1"] is not None]
+        if not xs: continue
+        # pair enqueues with transfers by order (one enqueue per transfer chunk; aux sends have no enqueue, so pair from the front)
+        for i, x in enumerate(xs): x["t_enq"] = e["enq"][i] if i < len(e["enq"]) else np.nan
+        main = [x for x in xs if x["bytes"] >= 8e6] or [max(xs, key=lambda x: x["bytes"])]
+        tot_b = sum(x["bytes"] for x in main); dur = sum(x["t1"] - x["t0"] for x in main); busy = sum(x["busy"] for x in main)
+        big = max(main, key=lambda x: x["bytes"])
+        out.append(dict(room=room, kv_bytes=tot_b, kv_nmain=len(main), kv_nsub=sum(x["nsub"] for x in main), kv_total_ms=dur * 1e3, kv_rate_gbps=tot_b / dur / 1e9 if dur > 0 else np.nan,
+                        kv_busy_frac=busy / dur if dur > 0 else np.nan, kv_sub_rate_gbps=tot_b / busy / 1e9 if busy > 0 else np.nan,
+                        # enqueue -> first sub-batch of the main chunk.  NOTE: under overlap scheduling SGLang enqueues a chunk when its forward is
+                        # LAUNCHED and the worker blocks on the CUDA event until the forward ends, so for the first chunk this is forward time, not
+                        # queueing; the analyses use kv_wait_est_ms = kv_stage - kv_total (exposed KV stage minus on-wire time) instead.
+                        kv_enq_to_start_ms=max((x["t0"] - x["t_enq"]) * 1e3 for x in main if not np.isnan(x["t_enq"])) if any(not np.isnan(x["t_enq"]) for x in main) else np.nan,
+                        kv_big_bytes=big["bytes"], kv_big_ms=(big["t1"] - big["t0"]) * 1e3, kv_big_rate_gbps=big["bytes"] / (big["t1"] - big["t0"]) / 1e9 if big["t1"] > big["t0"] else np.nan,
+                        kv_t_start=main[0]["t0"], kv_t_end=main[-1]["t1"], kv_policy=big.get("policy", ""), kv_rate_set=big.get("rate_set", 0.0), kv_early_bytes=sum(x["bytes"] for x in xs if x not in main)))
     return pd.DataFrame(out).set_index("room") if out else None
 
 def load_condition(cond, D, WIRE=None):
@@ -116,6 +121,7 @@ def load_condition(cond, D, WIRE=None):
         df["room_s"] = df["room"].astype(str)
         for col in K.columns:
             if col.startswith("kv_"): df[col] = df["room_s"].map(K[col])
+        if "kv_stage_ms" in df: df["kv_wait_est_ms"] = (df["kv_stage_ms"] - df["kv_total_ms"]).clip(lower=0)
     ctl = f"{D}/ctl_{cond}.json"
     df["ctl"] = json.dumps(json.load(open(ctl)), separators=(",", ":")) if os.path.exists(ctl) else ""
     return df

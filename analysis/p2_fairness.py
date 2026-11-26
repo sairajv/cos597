@@ -33,7 +33,7 @@ from p2_common import parse_stats, parse_finish, parse_kvlog, load_condition as 
 WIRE = json.load(open(f"{D}/wire.json")) if os.path.exists(f"{D}/wire.json") else {}
 def load_condition(cond): return _load_condition(cond, D, WIRE)
 
-conds = sorted(os.path.basename(p)[:-4] for p in glob.glob(f"{D}/*.csv") if not p.endswith(".tokens.csv") and "/bg_" not in p and "/warm" not in p and "nicsample" not in p and "calib" not in p)
+conds = sorted(os.path.basename(p)[:-4] for p in glob.glob(f"{D}/*.csv") if not p.endswith(".tokens.csv") and not p.endswith(".kvlog.csv") and "/kvlog_" not in p and "/bg_" not in p and "/warm" not in p and "nicsample" not in p and "calib" not in p)
 frames = {c: load_condition(c) for c in conds}
 frames = {c: f for c, f in frames.items() if f is not None and len(f)}
 if BASE not in frames:
@@ -55,7 +55,7 @@ for cond, df in frames.items():
         req_rows.append(dict(cond=cond, tenant=r["tenant"], idx=r["idx"], prompt_tokens=r["prompt_tokens"], bucket=r["bucket"], t_sched=r["t_sched"], late_ms=r["late_ms"], ttft_ms=r["ttft_ms"], ttft_base_ms=b["ttft_ms"],
                              delta_first_ms=d[0], delta_later_med_ms=float(np.median(d[1:])) if n > 1 else np.nan, delta_later_max_ms=float(d[1:].max()) if n > 1 else np.nan, delta_max_ms=float(d.max()), n_tokens=n,
                              prefix_cached=r.get("prefix_cached", np.nan), prefix_cached_base=b.get("prefix_cached", np.nan),
-                             wait_sched_ms=r.get("wait_sched_ms", np.nan), forward_ms=r.get("forward_ms", np.nan), kv_stage_ms=r.get("kv_stage_ms", np.nan), kv_queue_wait_ms=r.get("kv_queue_wait_ms", np.nan), kv_total_ms=r.get("kv_total_ms", np.nan), kv_rate_gbps=r.get("kv_rate_gbps", np.nan), kv_bytes=r.get("kv_bytes", np.nan), kv_policy=r.get("kv_policy", ""),
+                             wait_sched_ms=r.get("wait_sched_ms", np.nan), forward_ms=r.get("forward_ms", np.nan), kv_stage_ms=r.get("kv_stage_ms", np.nan), kv_wait_est_ms=r.get("kv_wait_est_ms", np.nan), kv_enq_to_start_ms=r.get("kv_enq_to_start_ms", np.nan), kv_total_ms=r.get("kv_total_ms", np.nan), kv_rate_gbps=r.get("kv_rate_gbps", np.nan), kv_bytes=r.get("kv_bytes", np.nan), kv_policy=r.get("kv_policy", ""),
                              wait_sched_base_ms=b.get("wait_sched_ms", np.nan), forward_base_ms=b.get("forward_ms", np.nan), kv_stage_base_ms=b.get("kv_stage_ms", np.nan), kv_total_base_ms=b.get("kv_total_ms", np.nan), ctl=r["ctl"]))
         for k in range(n): tok_rows.append((cond, r["tenant"], r["idx"], r["bucket"], k, float(d[k])))
 R = pd.DataFrame(req_rows); T = pd.DataFrame(tok_rows, columns=["cond", "tenant", "idx", "bucket", "k", "delta_ms"])
@@ -91,7 +91,7 @@ for dl in (50, 250):
 md.append(E.to_string(float_format=lambda x: f"{x:.1f}")); md.append("")
 md.append("## By prompt length: first-token excess median / p90 and token violation fraction at 50 / 250 ms\n")
 Pb = R.groupby(["cond", "bucket"]).agg(n=("idx", "size"), d_first_med=("delta_first_ms", "median"), d_first_p90=("delta_first_ms", lambda s: s.quantile(.9)), d_first_max=("delta_first_ms", "max"), d_later_med=("delta_later_med_ms", "median"), d_later_max=("delta_later_max_ms", "max"),
-                                       cached=("prefix_cached", "mean"), kv_rate=("kv_rate_gbps", "median"), kv_wait=("kv_queue_wait_ms", "median"), kv_total=("kv_total_ms", "median"), kv_total_base=("kv_total_base_ms", "median"), wait_sched=("wait_sched_ms", "median"), wait_sched_base=("wait_sched_base_ms", "median")).reset_index()
+                                       cached=("prefix_cached", "mean"), kv_rate=("kv_rate_gbps", "median"), kv_wait=("kv_wait_est_ms", "median"), kv_total=("kv_total_ms", "median"), kv_total_base=("kv_total_base_ms", "median"), wait_sched=("wait_sched_ms", "median"), wait_sched_base=("wait_sched_base_ms", "median")).reset_index()
 vb = V[V["bucket"] != "all"].copy(); vb["bucket"] = vb["bucket"].astype(int)
 for dl in (50, 250):
     Pb = Pb.merge(vb[vb["delta_ms"] == dl][["cond", "bucket", "tok_viol_frac"]].rename(columns={"tok_viol_frac": f"viol{dl}"}), on=["cond", "bucket"], how="left")
@@ -124,9 +124,9 @@ if FULL and FULL != BASE:
         fig.tight_layout(); fig.savefig(f"{PLOTS}/{TAG}_analytical_vs_measured.png", dpi=150); plt.close(fig)
 
 # ---------------- pacer validation and stage decomposition ----------------
-st = R.groupby(["cond", "bucket"]).agg(n=("idx", "size"), ttft=("ttft_ms", "median"), ttft_base=("ttft_base_ms", "median"), wait_sched=("wait_sched_ms", "median"), forward=("forward_ms", "median"), kv_stage=("kv_stage_ms", "median"), kv_stage_p90=("kv_stage_ms", lambda s: s.quantile(.9)), kv_queue_wait=("kv_queue_wait_ms", "median"), kv_queue_wait_p90=("kv_queue_wait_ms", lambda s: s.quantile(.9)), kv_total=("kv_total_ms", "median"), kv_rate=("kv_rate_gbps", "median"), kv_rate_p10=("kv_rate_gbps", lambda s: s.quantile(.1)), kv_bytes_MB=("kv_bytes", lambda s: s.median() / 1e6)).reset_index()
+st = R.groupby(["cond", "bucket"]).agg(n=("idx", "size"), ttft=("ttft_ms", "median"), ttft_base=("ttft_base_ms", "median"), wait_sched=("wait_sched_ms", "median"), forward=("forward_ms", "median"), kv_stage=("kv_stage_ms", "median"), kv_stage_p90=("kv_stage_ms", lambda s: s.quantile(.9)), kv_wait_est=("kv_wait_est_ms", "median"), kv_wait_est_p90=("kv_wait_est_ms", lambda s: s.quantile(.9)), kv_total=("kv_total_ms", "median"), kv_rate=("kv_rate_gbps", "median"), kv_rate_p10=("kv_rate_gbps", lambda s: s.quantile(.1)), kv_bytes_MB=("kv_bytes", lambda s: s.median() / 1e6)).reset_index()
 st.to_csv(f"{PROC}/{TAG}_stages.csv", index=False)
-md.append("## Stage decomposition per condition and prompt length (medians, ms): prefill wait, forward, KV stage (prefill finished -> decode start), KV-sender queue wait and on-wire time, achieved KV rate (GB/s)\n"); md.append(st.to_string(index=False, float_format=lambda x: f"{x:.1f}")); md.append("")
+md.append("## Stage decomposition per condition and prompt length (medians, ms): prefill wait, forward, KV stage (prefill finished -> decode start), KV-sender wait estimate (KV stage minus on-wire time) and on-wire time, achieved KV rate (GB/s)\n"); md.append(st.to_string(index=False, float_format=lambda x: f"{x:.1f}")); md.append("")
 pac = []
 for cond, df in frames.items():
     ctl = json.loads(df["ctl"].iloc[0]) if df["ctl"].iloc[0] else {}

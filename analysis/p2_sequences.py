@@ -27,16 +27,16 @@ for cond in conds:
         rf = ref.get(kind); base = rf.iloc[0] if rf is not None and len(rf) else None
         rows.append(dict(cond=cond, policy=json.loads(r["ctl"]).get("policy", "") if r["ctl"] else "", scenario=r["tenant"][:3].rstrip("SLM") if r["tenant"][:3] != "s10" else "s10", tenant=r["tenant"], kind=kind, prompt_tokens=r["prompt_tokens"], t_sched=r["t_sched"], late_ms=r["late_ms"],
                          ttft_ms=r["ttft_ms"], ttft_excess_ms=r["ttft_ms"] - base["ttft_ms"] if base is not None else np.nan,
-                         wait_sched_ms=r.get("wait_sched_ms", np.nan), forward_ms=r.get("forward_ms", np.nan), kv_stage_ms=r.get("kv_stage_ms", np.nan), kv_queue_wait_ms=r.get("kv_queue_wait_ms", np.nan), kv_total_ms=r.get("kv_total_ms", np.nan), kv_rate_gbps=r.get("kv_rate_gbps", np.nan),
+                         wait_sched_ms=r.get("wait_sched_ms", np.nan), forward_ms=r.get("forward_ms", np.nan), kv_stage_ms=r.get("kv_stage_ms", np.nan), kv_wait_est_ms=r.get("kv_wait_est_ms", np.nan), kv_total_ms=r.get("kv_total_ms", np.nan), kv_rate_gbps=r.get("kv_rate_gbps", np.nan),
                          x_wait_sched=r.get("wait_sched_ms", np.nan) - (base.get("wait_sched_ms", np.nan) if base is not None else np.nan), x_forward=r.get("forward_ms", np.nan) - (base.get("forward_ms", np.nan) if base is not None else np.nan), x_kv=r.get("kv_stage_ms", np.nan) - (base.get("kv_stage_ms", np.nan) if base is not None else np.nan),
                          itl_p50_ms=r["itl_p50_ms"], itl_max_ms=r["itl_max_ms"]))
 R = pd.DataFrame(rows)
 if len(R):
     R.to_csv(f"{PROC}/{TAG}_sequences.csv", index=False)
-    md = [f"# RQ5 controlled sequences — plan {PLAN}\n", "Excess = this request minus the same length alone (s0S / s1L) in the same condition; stages in ms (wait_sched: received -> forward entry; forward; kv_stage: prefill finished -> decode start; kv_queue_wait / kv_total: sender log).\n"]
+    md = [f"# RQ5 controlled sequences — plan {PLAN}\n", "Excess = this request minus the same length alone (s0S / s1L) in the same condition; stages in ms (wait_sched: received -> forward entry; forward; kv_stage: prefill finished -> decode start; kv_wait_est = kv_stage - on-wire time; kv_total: sender log).\n"]
     for cond, g in R.groupby("cond"):
         md.append(f"## {cond} (policy {g['policy'].iloc[0]})\n")
-        md.append(g[["tenant", "kind", "t_sched", "ttft_ms", "ttft_excess_ms", "wait_sched_ms", "forward_ms", "kv_stage_ms", "kv_queue_wait_ms", "kv_total_ms", "kv_rate_gbps", "late_ms"]].to_string(index=False, float_format=lambda x: f"{x:.1f}")); md.append("")
+        md.append(g[["tenant", "kind", "t_sched", "ttft_ms", "ttft_excess_ms", "wait_sched_ms", "forward_ms", "kv_stage_ms", "kv_wait_est_ms", "kv_total_ms", "kv_rate_gbps", "late_ms"]].to_string(index=False, float_format=lambda x: f"{x:.1f}")); md.append("")
     piv = R[R["kind"] != "L"].pivot_table(index="tenant", columns="cond", values="ttft_excess_ms")
     md.append("## Short / medium requests: first-token excess over alone (ms), by condition\n"); md.append(piv.to_string(float_format=lambda x: f"{x:.0f}")); md.append("")
     pivL = R[R["kind"] == "L"].pivot_table(index="tenant", columns="cond", values="ttft_excess_ms")

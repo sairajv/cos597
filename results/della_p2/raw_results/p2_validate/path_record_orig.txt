@@ -1,0 +1,11 @@
+stack=orig patched=0 extra= backend=mooncake ib_device=mlx5_0 model=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218 wire=11.172
+prefill della-l08g2 GPU 0; decode della-l09g5 GPU 0
+PD_BACKEND=mooncake
+PD_DECODE_GPU=0
+PD_DECODE_NODE=della-l09g5
+PD_EXTRA_ARGS=--mem-fraction-static 0.7 --attention-backend triton --sampling-backend pytorch
+PD_IB_DEVICE=mlx5_0
+PD_MODEL=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218
+PD_PREFILL_GPU=0
+PD_PREFILL_NODE=della-l08g2
+PD_TAG=p2_validate_orig
