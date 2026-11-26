@@ -82,7 +82,11 @@ Status 2026-11-26 03:40 EST: all phases run (A–H1; H2 not built by decision); 
     the static configuration; with a 250 ms-bursting neighbour a 100 ms software loop either reclaims the off windows for the other
     neighbour without protecting A (receiver-link max-min: utilisation +13 %, A's p95 unchanged at 1/4) or, made composition-aware, cuts
     the wrong flow half a burst late (A still 1/4, B2 below static) — a static protective pace (B2 → 1/6) protects A at B2's cost; the
-    boundary's timescale (the protected transfer, tens of ms) demands per-RTT credits, not a control loop (b19c tests 10 / 25 ms loops); (iv) tail-shaped prefill chunking: two-chunk tails do not help (the first chunk's KV is then the exposed one, +257 ms at
+    boundary's timescale (the protected transfer, tens of ms) demands sub-transfer reaction: at 10–25 ms loops the composed controller
+    holds A's p95 at its entitlement like the protective static pace (0.30–0.32 vs 0.32) with 1.5–1.8× that pace's throughput for B2 and
+    the highest utilisation of any arm (b19c) — the one case where an adaptive cross-resource allocator has headroom (intermittent
+    neighbour, two shared resources, sub-transfer reaction time, composition rule built in), gaining utilisation rather than isolation,
+    and statistically rather than worst-case (A's maximum completion stays above the static protective arm's); (iv) tail-shaped prefill chunking: two-chunk tails do not help (the first chunk's KV is then the exposed one, +257 ms at
     8 k), tail-4096-1024 lands between uniform 2048 and 1024 at uniform-2048's compute cost (+66 ms), uniform 1024 costs +21 % prefill
     compute for its 2 %; **the geometric schedule (every chunk's KV hidden under the next, half-size chunk's compute) measures as
     predicted: 0.7 % of tokens beyond 50 ms (8 k +2 ms) at exactly uniform 2048's compute (373 vs 373 ms mean prefill forward per request;
@@ -126,5 +130,8 @@ classic allocation with the composed entitlement.  Two things were added to the 
 decode-slack term in the translation (held-out violation error 0.07 → 0.03) and the replicated composition experiment with its serving
 counterpart (sender-side pacing 54 % vs path-share pacing 0 %).  The geometric chunk schedule measured as predicted (uniform-1024 isolation at uniform-2048 cost): it is a static configuration the
 model selects and it strengthens the H1 claim that the model's job is choosing configurations, not adapting them; the receiver-driven
-credit controller achieved work conservation without a better guarantee (b19), and its composition-aware form (b19b) is reported in
-PHASE3_REPORT §12.4 as it completes.  Neither moves the recommendation from B.
+credit controller achieved work conservation without a better guarantee at a 100 ms loop (b19, b19b) and, at 10–25 ms loops with the
+composition rule built in, the protective static pace's isolation with 1.5–1.8× that pace's neighbour throughput (b19c) — a harness
+emulation that locates the only regime where adaptivity pays (intermittent neighbour, two shared resources, sub-transfer reaction time)
+and shows the gain is utilisation, not isolation.  Neither moves the recommendation from B; b19c is the honest caveat to "no adaptive
+mechanism warranted": none is warranted *for isolation*; one may be for utilisation, at transport-credit timescales.

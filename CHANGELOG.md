@@ -14,6 +14,11 @@ Newest first. Record every change of substance: new experiments, changed code, c
 * **Fixes:** second router crashed on the shared Prometheus port 29000 (`pd_launch_xnode.sh`: port = LB port + 21000; tenants job
   18408232 failed, resubmitted 18410048).  b20's neighbour load equalled its pace (bucket never refilled, bistable sweep; knee at the
   predicted 515 MB); b20b repeats at half the pace (18410215).
+* **b19c (18416429):** composed controller at 10 / 25 ms loops: A's p95 0.30–0.32 (static 1/6: 0.32; static 1/3: 0.25), B2 3.1–3.7 GB/s (static
+  1/6: 2.1), receiver 8.5–9.1 GB/s — adaptivity pays for utilisation at sub-transfer timescales, not for isolation; max completion still
+  above the protective static arm.  Also: shape job 18414232 overwrote 18409637's u2048 / H_half files (first job's kept in
+  `p3_shape/first_job_18409637/`); `results/della_p3/.jobs_submitted.txt` committed back to its frozen content; check_repo step 6e;
+  **results/della_p3h frozen** (FROZEN, SHA256SUMS, 3595 files).
 * **Results (final H round):** geometric chunk schedules (18414232): geo-8192-1024 0.7 % of tokens > 50 ms at uniform-2048's compute (mean
   prefill forward 373 = 373 ms; uniform 1024: 2 % at 402), geo-8192-512 0 % > 50 / 1 % > 25 at 387 — as the offline model predicted;
   `analysis/p3_shape_measured.py`, fig_p3_14.  b19 (18414727, after the NameError fix): receiver-link credits = static with continuous
