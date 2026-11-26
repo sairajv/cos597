@@ -103,12 +103,33 @@ Chunked prefill 2048 vs 8192: exposed KV stage of an 8 k request 67 → 2.4 ms; 
 request (tokens > 250 ms: 22 → 0 %), at +12 % forward time; the admission stall is unchanged (+678 ms).  **[Phase III, in progress:
 chunk sizes 512–8192 x prompts 2–32 k; arrival rates 0.5–3 req/s.]**
 
-## 11. Predictive modelling **[Phase III, in progress]**
+## 11. Predictive modelling **[Phase III, first validation round done; chunk / rate / bottleneck families pending]**
 
-Models A (average bandwidth), B (rate + bounded service lag, random phase), C (per-chunk dependency recurrence with a FIFO sender);
-prospective vs explanatory modes; calibration on Phase II, held-out burst durations / chunk sizes / prompt lengths / rates.
-First calibration-set result: C reproduces the chunk-2048 cost (+62 predicted vs +53 measured) where A/B predict +247; on the
-harness the time-varying per-QP model explains per-transfer completion to 6.7 ms MAE vs 19.4 for average bandwidth.
+Three predictors of a request's first-token excess over its measured isolated execution, all sharing the measured service law
+(per-QP max-min on the sending HCA with a lane weight of 1.3 for the KV engine's single queue pair) and a single FIFO KV sender:
+**A** average bandwidth (the competitor's run average, whole KV exposed after the forward); **B** rate plus bounded service lag (the
+competitor's on/off windows and amplitude as a time-varying rate at a random phase, i.e. a latency-rate server whose lag is the
+window); **C** the dependency-aware recurrence (each prefill chunk's KV released when its compute ends, from a per-chunk compute
+profile fitted on the isolated runs, FCFS admission from the arrival times).  Prospective mode uses nothing from the predicted run.
+
+Calibration: Phase II (chunk 8192 and 2048; continuous 1/4/8-QP, paced, 250 ms / 1 s bursts).  Held out: the seven burst windows
+of the Phase III sweep (10 ms–1 s), a second node pair, and chunk 2048 under the neighbour.  Mean absolute error of the predicted
+token-violation fraction over the held-out conditions, in points:
+
+| δ | A | B | C |
+|---|---|---|---|
+| 50 ms | 10.1 | 5.1 | **3.6** |
+| 100 ms | 8.3 | 5.0 | **1.7** |
+| 250 ms | 3.6 | 3.4 | **2.9** |
+
+A predicts zero violations for every bursty competitor (it sees a 50 % average); B predicts the bursty single-transfer cases within
+~5 points but gives +209 ms for the chunk-2048 condition where +59 was measured (90 % vs 60 % at δ = 50); C predicts both (53 % vs
+60 %).  In the harness the time-varying per-QP model explains per-transfer completion to 5 ms (average bandwidth: 16 ms, p95 error
+70 ms).  The prospective medians of all three models are biased low by a within-tenant scheduler effect: a short request arriving
+during a long request's chunk completes at the end of the long request's transfer whether or not its own transfer queued, a ±100 ms
+coin-flip per request that the explanatory mode (measured admission, realized competitor intervals) removes and that never produces a
+violation.  The phase-maximum of B/C covers about two thirds of requests at +5 ms: a bound on the service term, not a deterministic
+end-to-end bound.
 
 ## 12. Discussion, limitations, related work
 
