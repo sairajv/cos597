@@ -818,9 +818,21 @@ their information gain.  Scripts: `p3_theory.py` (Kingman, critical path), `p3_s
    The two-chunk tails do not help (as predicted: the first chunk's 1 GB of KV at the lane share outlasts the tail's compute, so the
    exposed transfer is the first chunk's); tail-4096-1024 lands between uniform 2048 and 1024 at uniform-2048's cost (8 k +66 vs the
    model's +26: the 3093-token middle chunk's 435 MB is not fully hidden under the 1024-token tail's compute at 7 k context — the
-   per-chunk profile underestimates that chunk's exposure).  Uniform 1024 buys its 2 % at +21 % prefill compute on 8 k prompts.  The
-   geometric schedule, where every chunk's KV fits under the next chunk's compute by construction, is the one the model favours and
-   the one still to be measured.
+   per-chunk profile underestimates that chunk's exposure).  **Geometric schedules (job 18414232, della-l08g[2,4], with an in-job uniform-2048
+   control; `p3_shape_measured.md`, fig_p3_14):** the injector produced [4110, 2050, 1025, 1024, 10] for 8 k prompts and [1037, 1024, 10]
+   for 2 k (geo-8192-1024), [4110, 2052, 1026, 513, 512, 6] (geo-8192-512).  Against the 4-QP neighbour, **geo-8192-1024: 0.7 % of tokens
+   beyond 50 ms (8 k median excess +2 ms, p90 +20; 2 k +33; 512 +19), geo-8192-512: 0.0 % beyond 50 and 1.0 % beyond 25 ms** (8 k −2, 2 k
+   +6, 512 +8); the in-job uniform 2048 control 85 % beyond 50 ms (+66 at 8 k).  Under 250 ms bursts geo-8192-1024 has 0.7 % beyond 50 ms
+   (uniform 2048: 20 %, uniform 8192: 23 %).  **Compute cost, measured as the trace's mean prefill forward per request in the isolated run
+   (the 8 k request's own forward is inflated by co-batched short requests and is not the cost):** uniform 8192 343 ms, uniform 2048 373,
+   **geo-8192-1024 373**, geo-8192-512 387, uniform 1024 402 (+0 / +9 / +9 / +13 / +17 %).  So the geometric schedule delivers the
+   isolation of uniform 1024 / 512 (0.7 / 0 % vs 2 % / —) at exactly uniform 2048's compute, as the offline model predicted (predicted 8 k
+   +24 ms, 0 % beyond 50 ms, 382 vs 380 ms; measured +2 ms, 0.7 %, 373 vs 373).  The reason is the one the model encodes: each chunk's
+   KV (at the lane share) fits under the next, half-size chunk's compute, so the only exposed transfer is the tail's.  This is a static,
+   model-selected configuration — the one H1 result that moves the isolation-cost frontier — not an adaptive mechanism.  **Novelty to
+   check before claiming:** decreasing chunk schedules exist in chunked-prefill schedulers for latency objectives (PHASE3_ABSTRACTIONS §3
+   lists adaptive chunking systems); the claim here is the *isolation* rationale (pipeline drain of the KV transfer) and its measured
+   cost-free gain, not the schedule shape itself.
 5. **Jitter buffer / GCRA: choose the allowance from the model** (`p3_allowance_pred_keff*.md`, GPU plan `tenants`, job 18410048
    pending; 18408232 failed at launch, §12.1 note).  Prospective prediction with B = 16 k prompts at 0.4 req/s on 8 QPs: unpaced B puts
    2–5 % of A's requests beyond 50 ms; the largest allowance keeping A at ≤ 1 % is 300 MB at δ = 50 ms and 200 MB at δ = 25 ms; above

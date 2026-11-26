@@ -81,8 +81,11 @@ Status 2026-11-26 03:40 EST: all phases run (A–H1; H2 not built by decision); 
     right (composed) entitlement, not a new mechanism; (iii) a receiver-driven credit controller against static path-share pacing (block
     b19, below); (iv) tail-shaped prefill chunking: two-chunk tails do not help (the first chunk's KV is then the exposed one, +257 ms at
     8 k), tail-4096-1024 lands between uniform 2048 and 1024 at uniform-2048's compute cost (+66 ms), uniform 1024 costs +21 % prefill
-    compute for its 2 %; the geometric schedule (every chunk's KV hidden under the next chunk's compute by construction; predicted +24 ms at
-    8 k at ~uniform-2048 cost) is the only candidate with headroom and is being measured (job 18414232).
+    compute for its 2 %; **the geometric schedule (every chunk's KV hidden under the next, half-size chunk's compute) measures as
+    predicted: 0.7 % of tokens beyond 50 ms (8 k +2 ms) at exactly uniform 2048's compute (373 vs 373 ms mean prefill forward per request;
+    uniform 1024: 2 % at 402 ms), and the 512-tail variant 0 % beyond 50 / 1 % beyond 25 at 387 ms.**  A static, model-selected
+    configuration that moves the isolation–cost frontier; whether the decreasing-chunk shape itself is new needs a related-work check
+    (the isolation rationale is).
 11. **Do we need a new abstraction?** Not a new *mechanism*; the translation needs the execution structure: rate + burst allowance
     (an existing contract) predicts the communication stage, and the dependency model (chunks, FIFO sender, admission) is what turns it
     into a token guarantee.  Outcome B for the stage, C for the translation.  The H follow-up strengthened B: the one addition the data
@@ -118,6 +121,7 @@ not in prior work.  **The H follow-up does not change the recommendation:** both
 allowance mediator is correct but unnecessary for a real tenant at this link speed, and path-share pacing is sufficient but is the
 classic allocation with the composed entitlement.  Two things were added to the paper's content, not to its mechanisms: the per-request
 decode-slack term in the translation (held-out violation error 0.07 → 0.03) and the replicated composition experiment with its serving
-counterpart (sender-side pacing 54 % vs path-share pacing 0 %).  Geometric chunking (job 18414232) and the receiver-driven credit
-controller (b19) are reported in PHASE3_REPORT §12 as they complete; neither would move the recommendation unless the geometric schedule
-measures as predicted, in which case it is one more static configuration the model selects, not an adaptive mechanism.
+counterpart (sender-side pacing 54 % vs path-share pacing 0 %).  The geometric chunk schedule measured as predicted (uniform-1024 isolation at uniform-2048 cost): it is a static configuration the
+model selects and it strengthens the H1 claim that the model's job is choosing configurations, not adapting them; the receiver-driven
+credit controller achieved work conservation without a better guarantee (b19), and its composition-aware form (b19b) is reported in
+PHASE3_REPORT §12.4 as it completes.  Neither moves the recommendation from B.
