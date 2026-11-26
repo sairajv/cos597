@@ -87,7 +87,8 @@ def load_condition(cond, D, WIRE=None):
     if "http_status" not in df.columns or cond.startswith("warm") or cond.startswith("bg_"): return None
     df = df[df["http_status"] == 200].copy(); df["cond"] = cond
     df["tokens"] = df["token_times_ms_json"].apply(lambda s: json.loads(s) if isinstance(s, str) else [])
-    df["bucket"] = df["prompt_tokens"].map(lambda p: 512 if p < 1000 else (2048 if p < 5000 else (8192 if p < 12000 else 16384)))
+    BUCKETS = [512, 1024, 2048, 4096, 8192, 16384, 32768]   # Phase III adds 16 k / 32 k prompts: nearest nominal length (prompts carry a ~8-token unique prefix)
+    df["bucket"] = df["prompt_tokens"].map(lambda p: min(BUCKETS, key=lambda b: abs(b - p)))
     dl, pl = f"{D}/{cond}_decode.log", f"{D}/{cond}_prefill.log"
     if os.path.exists(dl):
         Sd = parse_stats(dl)

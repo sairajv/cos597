@@ -14,7 +14,13 @@ arrivals excluded by the analysis; one CSV row per transfer; configuration and e
 Tenant configuration (JSON object per tenant; keys starting with "_" are run-level):
   pattern      arrivals   : one transfer of `bytes` at t0 + warm_s + i*period_s (+ uniform jitter), i < n
                continuous : back-to-back transfers of `bytes` until the end of the run
-               burst      : continuous during windows of burst_s seconds separated by idle_s seconds (bursty offered load)
+               burst      : messages of `bytes` during windows of burst_s seconds separated by idle_s seconds (bursty offered load).
+                            Phase III protocol: the sender alone decides the windows and never starts a message that would end
+                            after the window; the receiver posts receives until the sender publishes the message count through the
+                            rendezvous store (no clock agreement needed, no deadlock at short windows); realized on/off durations,
+                            bytes and rates are written to <out>_<tenant>_bursts.csv and to the meta record ("realized").
+                            burst_gbps > 0 paces the messages inside each window (burst amplitude independent of duration).
+                            Choose `bytes` (the message size) well below burst_s x link rate (e.g. 1/8 of the window).
   bytes        transfer size per flow
   chunk        0 = one NCCL send per transfer; else each transfer is issued as ceil(bytes/chunk) sends of `chunk` bytes
   flows        number of (sender, receiver) process pairs for this tenant [1]
@@ -90,6 +96,7 @@ def run_flow(tenant, fidx, cfg, is_sender, master, port, t0, stop_at, out_path, 
     torch.cuda.set_device(dev)
     rank = 0 if is_sender else 1
     dist.init_process_group("nccl", rank=rank, world_size=2, init_method=f"tcp://{master}:{port}", timeout=__import__("datetime").timedelta(seconds=300))
+    store = dist.distributed_c10d._get_default_store()   # the rendezvous TCP store doubles as the control channel (Phase III burst protocol)
     nbytes = int(cfg["bytes"]); pace = float(cfg.get("pace_gbps", 0.0)) * 1e9
     chunk = int(cfg.get("chunk", 0)) or (min(nbytes, 4 << 20) if pace > 0 else nbytes)   # pacing needs chunks: 4 MB unless given
     nch = math.ceil(nbytes / chunk)
@@ -99,7 +106,8 @@ def run_flow(tenant, fidx, cfg, is_sender, master, port, t0, stop_at, out_path, 
         v = buf[off:off + n]
         return dist.isend(v, 1) if is_sender else dist.irecv(v, 0)
     def transfer():
-        """issue the whole transfer (chunked, optionally paced); returns (t_issue, t_done) host seconds"""
+        """issue the whole transfer (chunked, optionally paced); returns (t_issue, t_done) host seconds.  One message is
+        outstanding at a time (w.wait() + synchronize per chunk), so outstanding work is bounded by one chunk."""
         t_issue = time.perf_counter(); sent = 0
         for j in range(nch):
             off = j * chunk; n = min(chunk, nbytes - off)
@@ -113,31 +121,85 @@ def run_flow(tenant, fidx, cfg, is_sender, master, port, t0, stop_at, out_path, 
     for _ in range(3):
         w = one_send(0, min(nbytes, 64 << 20)); w.wait(); torch.cuda.synchronize(dev)
     dist.barrier(); torch.cuda.synchronize(dev)
-    rows = []; name = f"{tenant}_f{fidx}" if cfg.get("flows", 1) > 1 else tenant
-    pat = cfg["pattern"]
+    rows = []; bursts = []; name = f"{tenant}_f{fidx}" if cfg.get("flows", 1) > 1 else tenant
+    pat = cfg["pattern"]; realized = {}
+    def row(i, ta, tw, ti, td, burst=-1):
+        return {"tenant": name, "rank": rank, "i": i, "t_sched": (ta - t0) if ta else 0.0, "t_issue": tw - t0, "t_done": tw - t0 + (td - ti), "late_ms": (tw - ta) * 1e3 if (ta and is_sender) else 0.0, "bytes": nbytes, "host_ms": (td - ti) * 1e3, "chunk": chunk, "burst": burst}
     if pat == "arrivals":
         for i, ta in enumerate(arrival_schedule(cfg, t0)):
             sleep_until_wall(ta - (0.020 if not is_sender else 0.0))   # receiver posts 20 ms early
             tw = time.time(); ti, td = transfer()
-            rows.append({"tenant": name, "rank": rank, "i": i, "t_sched": ta - t0, "t_issue": tw - t0, "t_done": tw - t0 + (td - ti), "late_ms": (tw - ta) * 1e3 if is_sender else 0.0, "bytes": nbytes, "host_ms": (td - ti) * 1e3, "chunk": chunk})
+            rows.append(row(i, ta, tw, ti, td))
     else:
-        win_start = t0 + cfg.get("start_offset_s", 0.0); sleep_until_wall(win_start); k = 0
-        burst = float(cfg.get("burst_s", 0)); idle = float(cfg.get("idle_s", 0))
-        while time.time() < stop_at:
-            if pat == "burst":   # window phase from the common t0 so that sender and receiver agree
-                el = (time.time() - win_start) % (burst + idle)
-                if el >= burst:   # idle window: both sides sleep the same wall-clock schedule
-                    sleep_until_wall(time.time() + (burst + idle - el)); continue
-            tw = time.time(); ti, td = transfer()
-            rows.append({"tenant": name, "rank": rank, "i": k, "t_sched": 0.0, "t_issue": tw - t0, "t_done": tw - t0 + (td - ti), "late_ms": 0.0, "bytes": nbytes, "host_ms": (td - ti) * 1e3, "chunk": chunk}); k += 1
+        # ---- Phase III (2026-11-25) sender-driven protocol for `continuous` and `burst`.  The old pattern let sender and receiver
+        # choose on/off windows from their own wall clocks; with short windows the two sides disagreed and the flow deadlocked
+        # (results/della_p2/processed_results/ANOMALIES.md).  Now only the SENDER decides when a message is sent; the receiver
+        # posts one receive at a time until the sender has published the total message count through the rendezvous store and
+        # sent one terminal message.  The sender never starts a message that its running estimate says would end after the
+        # window (so a window cannot silently become continuous), keeps one message outstanding, records every message and
+        # every realized burst (on/off durations, bytes, rate), and `burst_gbps` paces the messages INSIDE a window so that
+        # burst amplitude and duration can be varied independently.
+        key = f"{name}_count"
+        if is_sender:
+            win_start = t0 + cfg.get("start_offset_s", 0.0); sleep_until_wall(win_start); k = 0
+            burst = float(cfg.get("burst_s", 0)); idle = float(cfg.get("idle_s", 0)); amp = float(cfg.get("burst_gbps", 0.0)) * 1e9
+            ema = None
+            if pat == "continuous":
+                while time.time() < stop_at:
+                    tw = time.time(); ti, td = transfer(); rows.append(row(k, None, tw, ti, td)); k += 1
+            elif pat == "burst":
+                b = 0
+                while True:
+                    ws = win_start + b * (burst + idle); we = ws + burst
+                    if ws >= stop_at: break
+                    sleep_until_wall(ws)
+                    sent_b = 0; nb = 0; tb0 = None; tb1 = None; busy = 0.0
+                    while True:
+                        now = time.time(); est = ema if ema is not None else nbytes / 8e9
+                        if now + est > we: break          # this message would overrun the window
+                        if amp > 0 and tb0 is not None:
+                            tgt = tb0 + sent_b / amp       # amplitude pacing within the window, anchored at the first message
+                            if tgt > we: break
+                            sleep_until_wall(tgt)
+                        tw = time.time(); ti, td = transfer(); dt = td - ti
+                        ema = dt if ema is None else 0.7 * ema + 0.3 * dt
+                        rows.append(row(k, None, tw, ti, td, burst=b)); k += 1; sent_b += nbytes; nb += 1; busy += dt
+                        if tb0 is None: tb0 = tw
+                        tb1 = tw + dt
+                    bursts.append({"burst": b, "t_on_sched": ws - t0, "t_off_sched": we - t0, "t_first_issue": (tb0 - t0) if tb0 else float("nan"), "t_last_done": (tb1 - t0) if tb1 else float("nan"),
+                                   "on_ms_realized": ((tb1 - tb0) * 1e3) if tb0 else 0.0, "n_msgs": nb, "bytes": sent_b, "busy_ms": busy * 1e3, "gbps_realized": (sent_b / (tb1 - tb0) / 1e9) if (tb0 and tb1 > tb0) else 0.0})
+                    b += 1
+            else:
+                raise SystemExit(f"unknown pattern {pat}")
+            store.set(key, str(k))
+            transfer()   # terminal message, same chunking as every other message (counted by the receiver as message k)
+            if rows:
+                span = rows[-1]["t_done"] - rows[0]["t_issue"]; tot = sum(r["bytes"] for r in rows); act = sum(r["host_ms"] for r in rows) / 1e3
+                realized = {"n_msgs": k, "bytes": tot, "span_s": span, "gbps_avg": tot / span / 1e9 if span > 0 else 0.0, "busy_frac": act / span if span > 0 else 0.0, "msg_ms_med": sorted(r["host_ms"] for r in rows)[len(rows) // 2]}
+                if bursts:
+                    on = [x["on_ms_realized"] for x in bursts if x["n_msgs"]]; off = [(bursts[i + 1]["t_first_issue"] - bursts[i]["t_last_done"]) * 1e3 for i in range(len(bursts) - 1) if bursts[i]["n_msgs"] and bursts[i + 1]["n_msgs"]]
+                    realized.update({"n_bursts": len(bursts), "on_ms_sched": burst * 1e3, "off_ms_sched": idle * 1e3, "on_ms_mean": sum(on) / len(on) if on else 0.0, "on_ms_max": max(on) if on else 0.0, "off_ms_mean": sum(off) / len(off) if off else 0.0, "off_ms_min": min(off) if off else 0.0,
+                                     "burst_gbps_mean": sum(x["gbps_realized"] for x in bursts if x["n_msgs"]) / max(1, len(on)), "msgs_per_burst": sum(x["n_msgs"] for x in bursts) / len(bursts)})
+        else:
+            k = 0; n_total = None
+            while True:
+                tw = time.time(); ti, td = transfer(); rows.append(row(k, None, tw, ti, td)); k += 1
+                if n_total is None and store.check([key]): n_total = int(store.get(key))
+                if n_total is not None and k >= n_total + 1: break
+                if time.time() > stop_at + 180: realized = {"error": "receiver gave up waiting for the sender's count"}; break
+            realized.update({"n_msgs": k - 1})
     ok = True
     if not is_sender: ok = bool((buf[:min(nbytes, 1 << 20)] == 0xA5).all().item())
     dist.barrier(); dist.destroy_process_group()
     p = out_path if is_sender else out_path.replace(".csv", "_rank1.csv")
     with open(p, "w", newline="") as f:
-        wr = csv.DictWriter(f, fieldnames=["tenant", "rank", "i", "t_sched", "t_issue", "t_done", "late_ms", "bytes", "host_ms", "chunk"]); wr.writeheader()
+        wr = csv.DictWriter(f, fieldnames=["tenant", "rank", "i", "t_sched", "t_issue", "t_done", "late_ms", "bytes", "host_ms", "chunk", "burst"]); wr.writeheader()
         for r in rows: wr.writerow({kk: (round(v, 5) if isinstance(v, float) else v) for kk, v in r.items()})
-    q.put((name, rank, len(rows), ok))
+    if bursts:
+        with open(out_path.replace(".csv", "_bursts.csv"), "w", newline="") as f:
+            wr = csv.DictWriter(f, fieldnames=list(bursts[0].keys())); wr.writeheader()
+            for r in bursts: wr.writerow({kk: (round(v, 5) if isinstance(v, float) else v) for kk, v in r.items()})
+    q.put((name, rank, len(rows), ok, realized))
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--config", required=True); ap.add_argument("--out", required=True)
@@ -186,7 +248,7 @@ def main():
     if sampler is not None: sampler[1].set(); sampler[0].join(timeout=5)
     res = {}
     while not q.empty():
-        n, r, c_, ok = q.get(); res[f"{n}:{r}"] = {"rows": c_, "integrity_ok": ok}
+        item = q.get(); n, r, c_, ok = item[:4]; res[f"{n}:{r}"] = {"rows": c_, "integrity_ok": ok, "realized": (item[4] if len(item) > 4 else {})}
     transports = set()
     for lf in glob.glob(args.out + "_nccl.*.log"):
         for line in open(lf, errors="ignore"):

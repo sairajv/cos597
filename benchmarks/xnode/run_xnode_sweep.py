@@ -11,6 +11,8 @@ Blocks (prefix --only to select):
   b4    bursty vs continuous competitor at equal average offered load
   b5    chunk size of the competitor (software chunking of each 8 GB transfer), with the victim issuing arrivals
   b6    direction: competitor same direction, reverse, both
+  b14v, b14, b14x  Phase III: burst-generator validation; burst-duration sweep (5 ms ... 1 s, 4 QPs, 256 MB victim); expansion (1/8 QPs,
+        64 MB / 1 GB victims, amplitude vs duration).  Uses the sender-driven burst protocol of xnode_tenants.py.
   b1h, b4h  the one-competitor and bursty blocks over the HOST-STAGED transport (NCCL_NET_GDR_LEVEL=LOC), with their own
         uncontended and paced references: does the mechanism change interference independently of bandwidth?
 GPU placement: A uses GPU g_A on both nodes, B uses GPU g_B (defaults 0 and 1: separate GPUs sharing one NIC).
@@ -223,6 +225,47 @@ def build(rep, link_gbps, link_gbps_host=None):
         add2("b13", "A_Bsend_qp4", dur(A3), "[control] A vs B N0->N2 4 QPs (shared sender NIC)", A=A3, B=Bin(src_node=0, src_gpu=1, env=QP4e))
         add2("b13", "A_Bout", dur(A3), "[incast] A N0->N2 vs B N2->N1 (receiver's outgoing traffic: full duplex check)", A=A3, B=Bin(src_node=2, dst_node=1, src_gpu=1, dst_gpu=1))
         add2("b13", "A_Bin_qp8", dur(A3), "[incast] A vs B N1->N2 with 8 QPs", A=A3, B=Bin(env={"NCCL_IB_QPS_PER_CONNECTION": "8"}))
+    # ---- Phase III (2026-11-25): burst-duration isolation boundary with the repaired (sender-driven) burst generator ----
+    # Message size for a burst window: ~1/8 of the bytes the wire moves in one window, clamped to [4 MB, 64 MB] and rounded to a
+    # power of two, so that a window of d ms is realized as >= ~8 messages and the last message cannot overrun it by much.
+    def msg_for(burst_s):
+        m = burst_s * link_gbps * 1e9 / 8.0; p2 = 4 * MB
+        while p2 * 2 <= m and p2 < 64 * MB: p2 *= 2
+        return int(p2)
+    def Bb(burst_s, idle_s, qps=4, amp=0.0, msg=None):
+        d = B_burst(msg or msg_for(burst_s), burst_s, idle_s)
+        if qps != 1: d["env"] = {"NCCL_IB_QPS_PER_CONNECTION": str(qps)}
+        if amp: d["burst_gbps"] = amp
+        return d
+    DUR_MS = [5, 10, 25, 50, 100, 250, 500, 1000]
+    # b14v: generator validation, neighbour alone (no victim): is the realized on/off pattern the configured one?  (checked from the
+    # per-message rows, the per-burst records and the 5 ms NIC samples by analysis/p3_burst.py before any victim result is read)
+    for dm in (5, 10, 25, 100):
+        add2("b14v", f"Bqp4_burst{dm}ms_alone", 8.0, f"[gen-validation] B alone, 4 QPs, {dm} ms on / {dm} ms off, {msg_for(dm/1e3)//MB} MB messages", B=Bb(dm / 1e3, dm / 1e3))
+    add2("b14v", "Bqp4_burst250ms_amp75_alone", 8.0, f"[gen-validation] B alone, 4 QPs, 250 ms on / 125 ms off paced to 0.75 C inside the window (50 % average)", B=Bb(0.25, 0.125, amp=0.75 * link_gbps))
+    # b14: the sweep.  Victim A = 256 MB random arrivals (as b11/b12, so their references apply as well); own references in-block.
+    A = A_arr(256 * MB, 0.25, 44, jitter=0.15)
+    add2("b14", "A256MB_alone", dur(A), "[B2] A=256MB random arrivals alone", A=A)
+    add2("b14", "A256MB_paced_half", dur(A), f"[B2] A alone paced to 1/2 link = {half:.2f} GB/s (measured fair share)", A=A_arr(256 * MB, 0.25, 44, jitter=0.15, pace=half))
+    add2("b14", "A256MB_Bqp4_cont", dur(A), "[B2] A vs B 4 QPs continuous (100 % load, control)", A=A, B=B_cont(GB, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}))
+    add2("b14", "A256MB_Bqp4_smooth50", dur(A), f"[B2] A vs B 4 QPs paced to 1/2 link ({half:.2f} GB/s, smooth 50 %, control)", A=A, B=dict(B_cont(GB, env={"NCCL_IB_QPS_PER_CONNECTION": "4"}), pace_gbps=half))
+    for dm in DUR_MS:
+        add2("b14", f"A256MB_Bqp4_burst{dm}ms", dur(A), f"[B2] A=256MB vs B 4 QPs bursts {dm} ms on / {dm} ms off (50 % average), {msg_for(dm/1e3)//MB} MB messages", A=A, B=Bb(dm / 1e3, dm / 1e3))
+    # b14x: expansion around the transition — QP count, transfer size, amplitude vs duration
+    for qps in (1, 8):
+        for dm in (25, 100, 250, 1000):
+            add2("b14x", f"A256MB_Bqp{qps}_burst{dm}ms", dur(A), f"[B2x] A=256MB vs B {qps} QP{'s' if qps > 1 else ''} bursts {dm} ms on/off (50 %)", A=A, B=Bb(dm / 1e3, dm / 1e3, qps=qps))
+    A64 = A_arr(64 * MB, 0.25, 44, jitter=0.15); A1G = A_arr(GB, 0.5, 30, jitter=0.2)
+    add2("b14x", "A64MB_alone", dur(A64), "[B2x] A=64MB alone", A=A64)
+    add2("b14x", "A64MB_paced_half", dur(A64), f"[B2x] A=64MB alone paced to 1/2 link", A=A_arr(64 * MB, 0.25, 44, jitter=0.15, pace=half))
+    add2("b14x", "A1GB_alone", dur(A1G), "[B2x] A=1GB alone", A=A1G)
+    add2("b14x", "A1GB_paced_half", dur(A1G), f"[B2x] A=1GB alone paced to 1/2 link", A=A_arr(GB, 0.5, 30, jitter=0.2, pace=half))
+    for dm in (25, 100, 250, 1000):
+        add2("b14x", f"A64MB_Bqp4_burst{dm}ms", dur(A64), f"[B2x] A=64MB vs B 4 QPs bursts {dm} ms on/off (50 %)", A=A64, B=Bb(dm / 1e3, dm / 1e3))
+        add2("b14x", f"A1GB_Bqp4_burst{dm}ms", dur(A1G), f"[B2x] A=1GB vs B 4 QPs bursts {dm} ms on/off (50 %)", A=A1G, B=Bb(dm / 1e3, dm / 1e3))
+    add2("b14x", "A256MB_Bqp4_burst250ms_amp75", dur(A), f"[B2x] A vs B 4 QPs 250 ms on / 125 ms off at 0.75 C inside the window (50 % average: amplitude lowered, duration kept)", A=A, B=Bb(0.25, 0.125, amp=0.75 * link_gbps))
+    add2("b14x", "A256MB_Bqp4_burst250ms_duty25", dur(A), "[B2x] A vs B 4 QPs 250 ms on / 750 ms off at full amplitude (25 % average: duty lowered, amplitude kept)", A=A, B=Bb(0.25, 0.75))
+    add2("b14x", "A256MB_Bqp4_burst100ms_amp75", dur(A), f"[B2x] A vs B 4 QPs 100 ms on / 50 ms off at 0.75 C inside the window (50 % average)", A=A, B=Bb(0.10, 0.05, amp=0.75 * link_gbps))
     return runs
 
 def nic_delta(meta_a, meta_b):
