@@ -826,9 +826,13 @@ their information gain.  Scripts: `p3_theory.py` (Kingman, critical path), `p3_s
    2–5 % of A's requests beyond 50 ms; the largest allowance keeping A at ≤ 1 % is 300 MB at δ = 50 ms and 200 MB at δ = 25 ms; above
    600 MB equivalent to unpaced.  §12.3's harness lesson applies: B offers 0.4 × 2.3 GB = 0.9 GB/s against a 6.1 GB/s pace, so it *is*
    intermittent and the bucket cycles.
-6. **Receiver-driven credits (Homa / NDP / pHost) for the two-bottleneck case** (block b19, job 18409829 pending): a 100 ms controller on
-   the receiver computes the weighted max-min path share of each active flow from the senders' demand files and writes each sender's
-   pace; compared with static path-share pacing (b17) and with a bursty B1 whose silence should let B2 reclaim the ingress.
+6. **Receiver-driven credits (Homa / NDP / pHost) for the two-bottleneck case** (block b19): a 100 ms controller on the receiver computes
+   the weighted max-min path share of each active flow from the senders' demand files and writes each sender's pace; compared with static
+   path-share pacing (b17) and with a bursty B1 whose silence should let B2 reclaim the ingress.  **Job 18409829 did not test it:** the
+   senders' demand-file write used a variable defined later in the function; the `NameError` was swallowed, so the controller saw only
+   the victim, wrote an empty allocation, and every "credit" run was in fact static pacing at the initial C/3 (A 0.34–0.35 = static; with
+   the bursty B1, B2 stayed at 4.1 GB/s in both arms).  Those runs are kept as `xnode_b19_nocontroller` (a second replication of static
+   path-share pacing: A 0.35 / 0.35, 4-QP B2 0.32 / 0.33); the fixed block is resubmitted as job 18414727.
 7. **Bottleneck-structure graph (Ros-Giralt et al.) as a general predictor** for 3–4 nodes: per-link composition is already the
    two-level special case in `p3_bottleneck.py` (ingress per source node, then per-QP max-min inside the node's allotment); the
    graph form adds nothing for one receiver but is the right statement for b18's three sources — to be written as the general
