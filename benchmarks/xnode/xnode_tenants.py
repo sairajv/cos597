@@ -170,15 +170,16 @@ def main():
         sampler = (threading.Thread(target=nic_sampler, args=(f"{args.out}_nic.{role}.csv", nic_ms / 1e3, stop_evt, t0), daemon=True), stop_evt)
         sampler[0].start()
     for n in names:
-        c = cfg[n]; direction = c.get("direction", "ab")
+        c = cfg[n]; direction = c.get("direction", "ab"); take_part = True
         if multi:
             src = int(c.get("src_node", 0 if direction == "ab" else 1)); dst = int(c.get("dst_node", 1 if direction == "ab" else 0))
-            if procid not in (src, dst): continue   # this node takes no part in this tenant
+            take_part = procid in (src, dst)   # a node that takes no part still advances the port counter (ports must agree across nodes)
             sender_here = procid == src; mhost = nodes[src]
         else:
             sender_here = (role == "A") == (direction == "ab"); mhost = master if direction == "ab" else master_ba
         for f in range(int(c.get("flows", 1))):
             port = args.base_port + fi; fi += 1
+            if not take_part: continue
             procs.append(ctx.Process(target=run_flow, args=(n, f, c, sender_here, mhost, port, t0, stop_at, f"{args.out}_{n}{'_f%d' % f if c.get('flows', 1) > 1 else ''}.csv", q)))
     for p in procs: p.start()
     for p in procs: p.join()
