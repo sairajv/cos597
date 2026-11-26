@@ -60,13 +60,18 @@ for D in sorted(glob.glob(f"{RAW}/p3_chunk*")):
 R = pd.DataFrame(rows)
 if not len(R): print("no chunk plan data under", RAW); sys.exit(0)
 R["kind"] = R["cond"].str.extract(r"L_(\w+?)_c")[0]
+# open-loop schedule check: a request that waited > 50 ms for admission arrived while the previous (32 k) request's prefill was still
+# running (7 s spacing is too short for 32 k prompts at chunk sizes <= 1024); such rows are kept but excluded from the per-cell medians
+R["clean"] = R["wait_sched_ms"].fillna(0) <= 50
+ANOMALY = {("L_qp4_c1024", "L2_16384")}   # processed_results/ANOMALIES.md: egress collapse with a foreign inbound stream on a shared node
+R.loc[[(c_, t_) in ANOMALY for c_, t_ in zip(R["cond"], R["tenant"])], "clean"] = False
 # Delta under the neighbour vs the isolated (paced) reference, same tenant
 H = R[R["kind"] == "half"].set_index(["chunk", "tenant", "idx"])
 R["delta_first_ms"] = [r["ttft_ms"] - H.loc[(r["chunk"], r["tenant"], r["idx"])]["ttft_ms"] if (r["chunk"], r["tenant"], r["idx"]) in H.index else np.nan for _, r in R.iterrows()]
 R.to_csv(f"{PROC}/p3_chunk_long.csv", index=False)
-S = R.groupby(["chunk", "kind", "bucket"]).agg(n=("idx", "size"), n_chunks=("n_chunks", "median"), ttft=("ttft_ms", "median"), forward=("forward_ms", "median"), kv_stage=("kv_stage_ms", "median"), hidden=("hidden_ms", "median"), comm=("comm_ms", "median"), overlap=("overlap_frac", "median"), kv_rate=("kv_rate_gbps", "median"), sender_wait_max=("sender_wait_max_ms", "median"), d_transfer=("d_transfer_ms", "median"), delta_first=("delta_first_ms", "median"), delta_first_max=("delta_first_ms", "max")).reset_index()
+S = R[R["clean"]].groupby(["chunk", "kind", "bucket"]).agg(n=("idx", "size"), n_chunks=("n_chunks", "median"), ttft=("ttft_ms", "median"), forward=("forward_ms", "median"), kv_stage=("kv_stage_ms", "median"), hidden=("hidden_ms", "median"), comm=("comm_ms", "median"), overlap=("overlap_frac", "median"), kv_rate=("kv_rate_gbps", "median"), sender_wait_max=("sender_wait_max_ms", "median"), d_transfer=("d_transfer_ms", "median"), delta_first=("delta_first_ms", "median"), delta_first_max=("delta_first_ms", "max")).reset_index()
 md = ["# Phase III C — prefill chunk size x context length (open-loop long-prompt sequence; medians of 3 requests per cell)\n",
-      "kind: full = alone unpaced; half = alone, KV paced to C/2 (isolated reference); qp4 = 4-QP neighbour.  kv_stage = exposed communication on the critical path (prefill finished -> decode forward entry, destination-side); hidden = communication overlapping the prefill; overlap = hidden / (hidden + exposed); sender_wait_max = largest per-chunk wait of a transfer behind the previous one (sender FIFO backlog); delta_first = first token vs the isolated reference of the same request.\n",
+      f"Rows with an admission wait > 50 ms (arrived during the previous request's prefill: {int((~R['clean']).sum())} of {len(R)}) are excluded from the medians.  kind: full = alone unpaced; half = alone, KV paced to C/2 (isolated reference); qp4 = 4-QP neighbour.  kv_stage = exposed communication on the critical path (prefill finished -> decode forward entry, destination-side); hidden = communication overlapping the prefill; overlap = hidden / (hidden + exposed); sender_wait_max = largest per-chunk wait of a transfer behind the previous one (sender FIFO backlog); delta_first = first token vs the isolated reference of the same request.\n",
       S.to_string(index=False, float_format=lambda x: f"{x:.1f}"), ""]
 open(f"{PROC}/p3_chunk_long_summary.md", "w").write("\n".join(md)); print("\n".join(md))
 # ---- figure 4
