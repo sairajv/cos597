@@ -83,12 +83,13 @@ b14v / b14 / b14x / b14d, `slurm/p3_xnode.sbatch`, `slurm/p3_serving.sbatch` (pl
 |---|---|---|---|---|---|
 | E1 | A | Controlled replication of the eight decisive Phase II conditions on one pair, chunk 8192 then 2048, own baselines and repeat | plan `replicate` | **In progress** | 18398453 (non-exclusive, della-l08g[1-2]); 18398454 exclusive twin pending |
 | E2 | B1 | Burst generator repaired and validated (sender-driven windows, count protocol, realized-pattern records) | `xnode_tenants.py`, block b14v, `p3_burst.py` | **Completed** (18398452): windows 5/10/25/100 ms realized 4.5/9.6/23.7/95.7 ms, duty 0.45–0.49, no deadlock; one outstanding message caps 4 MB messages at ~5.6 GB/s in-burst → `depth` added, block b14d | PHASE3_REPORT §1 |
-| E3 | B2 | Harness burst-duration sweep 5 ms … 1 s (4 QPs, 256 MB victim), expansion (1/8 QPs, 64 MB / 1 GB, amplitude vs duration) | blocks b14, b14x | **In progress** | 18398452 |
-| E4 | B2 | Short windows at line rate (depth 4) | block b14d | **Implemented but not tested** | to submit after 18398452 |
-| E5 | B3 | Serving burst-duration sweep (4-QP neighbour, 10 ms … 1 s, smooth control, B/H) | plan `burst` | **In progress** | 18398455 (della-l09g[3-4]) |
-| E6 | C1 | Chunk size 512–8192 x prompts 2 k–32 k, open-loop sequence alone / C/2 / 4 QPs, standard trace C/2 / 4 QPs | plan `chunk` | **Implemented but not tested** | to submit |
-| E7 | C2 | Arrival rates 0.5 / 2 / 3 req/s x chunk 8192 / 2048 | plan `rate` | **Implemented but not tested** | to submit |
-| E8 | D | Models A / B / C, explanatory and prospective modes | `analysis/p3_models.py` | **Not implemented** | |
+| E3 | B2 | Harness burst-duration sweep 5 ms … 1 s (4 QPs, 256 MB victim), expansion (1/8 QPs, 64 MB / 1 GB, amplitude vs duration) | blocks b14, b14x | **Completed** (18398452): 256 MB victim at C/2 (43 ms) unharmed by ≤ 25 ms windows (p99 excess ≤ −3 ms), +19 max at 50 ms, plateau +44 (per-QP share for the half of transfers inside a window) from 100–250 ms; 1 QP harmless at every duration; 8 QPs plateau +84; threshold scales with the victim transfer (64 MB: 25 ms, 1 GB: 250 ms); amplitude at equal average does not matter; time-varying per-QP model MAE 6.7 ms vs 19.4 for average bandwidth | PHASE3_REPORT §2 |
+| E4 | B2 | Short windows at line rate (depth 4) | block b14d | **In progress** | 18399786 |
+| E5 | B3 | Serving burst-duration sweep (4-QP neighbour, 10 ms … 1 s, smooth control, B/H) | plan `burst` | **Completed** (18398455): tokens > 50 ms: 0 / 0 / 0 / 0.6 / 12 / 29 / 35 % for 10 / 25 / 50 / 100 / 250 / 500 / 1000 ms windows; > 100 ms: 0 up to 250 ms, 19 % at 500; smooth 0 %; floor 0 % at δ ≥ 25; realized neighbour average 3.3–5.1 GB/s rising with window length | PHASE3_REPORT §3 |
+| E6 | C1 | Chunk size 512–8192 x prompts 2 k–32 k, open-loop sequence alone / C/2 / 4 QPs, standard trace C/2 / 4 QPs | plan `chunk` | **Submitted** | 18399938 (8192+4096), 18399939 (2048+1024), 18399940 (512) |
+| E7 | C2 | Arrival rates 0.5 / 2 / 3 req/s x chunk 8192 / 2048 | plan `rate` | **Submitted** | 18399941 |
+| E7b | C4 | Admission between chunks: SGLang `--schedule-policy shortest-prefill-first` (caps the in-progress chunk to admit shorter waiting requests) vs FCFS, chunks 8192 / 2048, sequences + standard trace | plan `admit` | **Submitted** | 18400204 |
+| E8 | D | Models A / B / C, explanatory and prospective modes | `analysis/p3_models.py` | **Implemented, calibrated** on Phase II (w = 1.3): C reproduces chunk-2048 (+62 vs +53 measured) where A/B give +247; explanatory mode on realized neighbour intervals MAE 38–42 ms on bursts vs 89–117 prospective | p3_models_summary.md |
 | E9 | E | Held-out validation | `analysis/p3_models.py` | **Not implemented** | |
 | E10 | F | Multiple bottlenecks (3 nodes) | block b15 | **Not implemented** | |
 | E11 | G | Substrates (NVLink, host-staged) | | **Not implemented** | |
