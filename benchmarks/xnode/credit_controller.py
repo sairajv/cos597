@@ -12,6 +12,12 @@ The victim A is never paced (its file entry is absent); it gets whatever the pac
 """
 import sys, os, glob, json, time
 pace_file, C, dur = sys.argv[1], float(sys.argv[2]), float(sys.argv[3]); victim = sys.argv[4] if len(sys.argv) > 4 else "A"
+victim_src = int(sys.argv[5]) if len(sys.argv) > 5 else 0
+mode = sys.argv[6] if len(sys.argv) > 6 else "receiver"   # "receiver": equal max-min over the receiver link (b19); "composed": per-link composition
+# (b19b, 2026-11-26): the receiver shares per SOURCE NODE (PHASE3_REPORT §11/§12.2), so each active source node gets C / n_sources; on the
+# victim's node the paced flows get the node's share minus the victim's path entitlement C / (n_active_flows + 1); other nodes' flows split
+# their node's share.  Flows whose demand file says register_only are presence-only (an unpaced bursty neighbour): never written, detected
+# through the ingress counter like any bursty flow.
 ports = sorted(glob.glob("/sys/class/infiniband/mlx5_0/ports/*/counters/port_rcv_data"))
 def rcv_bytes():
     try: return sum(int(open(p).read()) * 4 for p in ports)
@@ -34,7 +40,17 @@ while time.time() < t_end:
         if ingress < 0.85 * C: active -= set(bursty)         # the link is not full -> the bursty flows are in an off window
     # weighted max-min over the receiver link among the active flows (demands = saturating), then the sender link: flows from the victim's
     # node share its egress; a paced flow's rate is its receiver-link share, which also bounds the egress it uses
-    tot_w = sum(weights[n] for n in active); alloc = {n: C * weights[n] / tot_w for n in active}
-    out = {n: round(alloc.get(n, C * weights[n] / (sum(weights.values()))), 3) for n in names}   # inactive bursty flows keep their nominal share (they are idle anyway)
+    if mode == "composed":
+        srcs = {victim_src} | {int(flows[n].get("src_node", 1)) for n in active if n != victim}
+        s_node = C / len(srcs); n_act = len([n for n in active if n != victim]); a_target = C / (n_act + 1)
+        alloc = {}
+        for n in active:
+            if n == victim: continue
+            sn = int(flows[n].get("src_node", 1)); peers = [m for m in active if m != victim and int(flows[m].get("src_node", 1)) == sn]
+            alloc[n] = max(0.3, (s_node - a_target) / len(peers)) if sn == victim_src else s_node / len(peers)
+    else:
+        tot_w = sum(weights[n] for n in active); alloc = {n: C * weights[n] / tot_w for n in active}
+    paced = [n for n in names if not flows[n].get("register_only")]
+    out = {n: round(alloc.get(n, C * weights[n] / (sum(weights.values()))), 3) for n in paced}   # inactive bursty flows keep their nominal share (they are idle anyway)
     tmp = pace_file + ".tmp"; json.dump(out, open(tmp, "w")); os.replace(tmp, pace_file)
     log.write(json.dumps({"t": now, "ingress_gbps": round(ingress, 2), "active": sorted(active), "alloc": out}) + "\n"); log.flush()

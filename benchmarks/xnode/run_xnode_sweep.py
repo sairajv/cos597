@@ -387,6 +387,20 @@ def build(rep, link_gbps, link_gbps_host=None):
         add3("A_Binburst_Bsend_static", "[H-credit] B1 bursting 250 ms (depth 4, unpaced), B2 static 1/3: B2 cannot use B1's off windows", A=A3, B1=Bd(1, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4, paced=False), B2=Bd(0, static=third))
         add3("A_Binburst_Bsend_credit", "[H-credit] B1 bursting 250 ms (unpaced), B2 paced by credits: work conservation (B2 should take 1/2 when B1 is off)", A=A3, B1=Bd(1, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4, paced=False), B2=Bd(0))
         add3("A_Bin_Bsend_unpaced", "[H-credit] unpaced reference (1/4)", A=A3, B1=Bd(1, paced=False), B2=Bd(0, paced=False))
+        # b19b (2026-11-26, after b19): b19's controller never knew the unpaced bursty B1 (no demand file) and allocated over the receiver link
+        # only, which cannot protect A (A's loss is the per-source split on N0's half).  Here B1 registers its presence (demand_file, not paced),
+        # the controller runs in "composed" mode (per source node; B2 = N0's share minus A's path entitlement), and the static protective
+        # alternative (B2 -> 1/6 always) is the comparison.  Predictions: static 1/3: A p95 0.25, B2 4.1 GB/s; static 1/6: A p95 0.33, B2 2.0;
+        # composed controller: B2 1/6 while B1 bursts, 1/2 while it is off -> B2 ~4.1 with A's p95 toward 0.33 (limited by the 100 ms
+        # detection lag against 250 ms bursts: transfers starting in the first ~100 ms of a burst still see B2 at 1/2).
+        def add3b(name, label, **t): cfg = {"_duration_s": dur(A3), "_label": label, "_env": BASE_ENV, "_nic_sample_ms": 5, "_wire_gbps": link_gbps, "_controller": "composed"}; cfg.update(t); runs.append(("b19b", f"{name}_r{rep}", cfg))
+        Bburst_reg = dict(Bd(1, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4, paced=False), demand_file="auto")
+        add3b("A_alone", "[H-credit2] A alone", A=A3)
+        add3b("A_paced_third", "[H-credit2] A paced to 1/3", A=dict(A3, pace_gbps=third))
+        add3b("A_Binburst_Bsend_static", "[H-credit2] B1 bursting 250 ms (unpaced), B2 static 1/3", A=A3, B1=Bd(1, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4, paced=False), B2=Bd(0, static=third))
+        add3b("A_Binburst_Bsend_static_sixth", "[H-credit2] B1 bursting, B2 static 1/6 (protects A at the cost of B2)", A=A3, B1=Bd(1, pattern="burst", burst_s=0.25, idle_s=0.25, depth=4, paced=False), B2=Bd(0, static=link_gbps / 6.0))
+        add3b("A_Binburst_Bsend_credit2", "[H-credit2] B1 bursting (registered, unpaced), B2 by the composed controller: 1/6 in bursts, 1/2 off", A=A3, B1=Bburst_reg, B2=Bd(0))
+        add3b("A_Bin_Bsend_credit2", "[H-credit2] continuous B1, B2 both by the composed controller (B1 1/2, B2 1/6: A at 1/3)", A=A3, B1=Bd(1), B2=Bd(0))
     # ---- b18 (four nodes): three sources into N2 and a second flow from A's node to a third destination
     if os.environ.get("DNF_XNODE_NODES", "2") == "4":
         A4 = dict(A_arr(256 * MB, 0.25, 44, jitter=0.15), src_node=0, dst_node=2)

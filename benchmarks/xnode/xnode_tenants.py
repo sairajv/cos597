@@ -125,8 +125,9 @@ def run_flow(tenant, fidx, cfg, is_sender, master, port, t0, stop_at, out_path, 
             except FileNotFoundError: pass
             except Exception as e: print(f"[pace_file] {name}: {e!r}", file=sys.stderr, flush=True)
         return pace_state["pace"]
-    if pace_file and is_sender:
-        try: open(f"{pace_file}.demand.{name}", "w").write(json.dumps({"flow": name, "src_node": cfg.get("src_node"), "dst_node": cfg.get("dst_node"), "qps": int(cfg.get("env", {}).get("NCCL_IB_QPS_PER_CONNECTION", 1)), "weight": float(cfg.get("weight", 1.0)), "pattern": cfg.get("pattern"), "t": time.time()}))
+    reg_file = cfg.get("demand_file")   # b19b: register presence with the controller without being paced by it (an unpaced bursty neighbour)
+    if (pace_file or reg_file) and is_sender:
+        try: open(f"{pace_file or reg_file}.demand.{name}", "w").write(json.dumps({"flow": name, "src_node": cfg.get("src_node"), "dst_node": cfg.get("dst_node"), "qps": int(cfg.get("env", {}).get("NCCL_IB_QPS_PER_CONNECTION", 1)), "weight": float(cfg.get("weight", 1.0)), "pattern": cfg.get("pattern"), "register_only": not bool(pace_file), "t": time.time()}))
         except Exception as e: print(f"[pace_file] demand file for {name} not written: {e!r}", file=sys.stderr, flush=True)
     def transfer():
         """issue the whole transfer (chunked, optionally paced); returns (t_issue, t_done) host seconds.  One message is
@@ -298,14 +299,16 @@ def main():
     host = socket.gethostname(); t0 = args.t0; stop_at = t0 + duration
     ctrl = None
     for n in names:   # Phase III H (b19): receiver-driven credits emulated by a controller on the paced flows' destination node
-        if cfg[n].get("pace_file") == "auto": cfg[n]["pace_file"] = args.out + "_credits.json"
+        for key in ("pace_file", "demand_file"):
+            if cfg[n].get(key) == "auto": cfg[n][key] = args.out + "_credits.json"
     pf = next((cfg[n]["pace_file"] for n in names if cfg[n].get("pace_file")), None)
     if pf:
         dst = next((int(cfg[n].get("dst_node", 1)) for n in names if cfg[n].get("pace_file")), 1)
         if procid == dst:
             import subprocess
             json.dump({}, open(pf, "w"))
-            ctrl = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "credit_controller.py"), pf, str(cfg.get("_wire_gbps", 12.2)), str(duration + (t0 - time.time()) + 5), "A"])
+            vsrc = str(int(cfg.get("A", {}).get("src_node", 0))) if isinstance(cfg.get("A"), dict) else "0"
+            ctrl = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "credit_controller.py"), pf, str(cfg.get("_wire_gbps", 12.2)), str(duration + (t0 - time.time()) + 5), "A", vsrc, str(cfg.get("_controller", "receiver"))])
     ctx = mp.get_context("spawn"); q = ctx.Queue(); procs = []; fi = 0
     cnt0 = nic_counters(); wall0 = time.time()
     sampler = None
