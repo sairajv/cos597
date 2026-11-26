@@ -17,7 +17,7 @@ from analysis_common import RAW, PROC, PLOTS, clean_arrivals, q
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 plt.rcParams.update({"font.size": 9, "axes.titlesize": 10, "legend.fontsize": 7.5, "figure.dpi": 150})
 W = float(os.environ.get("DNF_P3_W", "1.3"))
-d = f"{RAW}/xnode_b15"
+BLOCK = os.environ.get("DNF_P3_BLOCK", "xnode_b15"); d = f"{RAW}/{BLOCK}"
 cal = sorted(glob.glob(f"{RAW}/xnode_calib/calib_1GB_cont_gdr_job*_A.csv"))
 C = None
 if cal:
@@ -95,13 +95,17 @@ for m in metas:
     rows.append(row)
 R = pd.DataFrame(rows)
 if not len(R): print("no b15 runs under", d); sys.exit(0)
-R.to_csv(f"{PROC}/p3_b15_runs.csv", index=False)
-md = [f"# Phase III F — multiple shared bottlenecks (block b15, three nodes; C = {C/1e9:.2f} GB/s; w = {W})\n", f"References (A alone / paced): {json.dumps({k: round(v, 1) for k, v in refs.items()})} ms.  share = A's median rate / C.  pred_pathmaxmin: equal-weight per-flow max-min propagated along the path; pred_perlink: per-QP at the sending HCA x per-source-node at the receiver (Phase II reading).\n"]
+R["base"] = R["run"].str.replace(r"_r\d+$", "", regex=True); R["rep"] = R["run"].str.extract(r"_r(\d+)$")[0].astype(float)
+R.to_csv(f"{PROC}/{BLOCK.replace('xnode_', 'p3_')}_runs.csv", index=False)
+md = [f"# Phase III F/H — shared bottlenecks (block {BLOCK}; C = {C/1e9:.2f} GB/s; w = {W})\n", f"References (A alone / paced): {json.dumps({k: round(v, 1) for k, v in refs.items()})} ms.  share = A's median rate / C.  pred_pathmaxmin: equal-weight per-flow max-min propagated along the path; pred_perlink: per-QP at the sending HCA x per-source-node at the receiver (Phase II reading).\n"]
 cols = ["run", "n", "fct_med", "fct_p95", "share_med", "share_p95", "pred_pathmaxmin", "pred_perlink", "pred_perlink_w1", "pred_pathmaxmin_on", "pred_perlink_on", "B1_gbps", "B1_qps", "B1_pace", "B2_gbps", "B2_qps", "B2_pace", "nic_N0_gbps", "nic_N2_gbps"] + [c for c in R.columns if c.startswith("ratio_to_")]
 md.append(R[[c for c in cols if c in R]].to_string(index=False, float_format=lambda x: f"{x:.2f}")); md.append("")
-open(f"{PROC}/p3_b15_summary.md", "w").write("\n".join(md)); print("\n".join(md))
+if R["rep"].notna().any() and R["rep"].max() > 0:
+    A2 = R.groupby("base").agg(n_runs=("run", "size"), share_mean=("share_med", "mean"), share_min=("share_med", "min"), share_max=("share_med", "max"), share_p95_mean=("share_p95", "mean"), pred_pathmaxmin=("pred_pathmaxmin", "first"), pred_perlink=("pred_perlink", "first"), pred_perlink_w1=("pred_perlink_w1", "first")).reset_index()
+    md.append("## repetitions pooled (mean / min / max of the per-run median share)\n"); md.append(A2.to_string(index=False, float_format=lambda x: f"{x:.3f}")); md.append("")
+open(f"{PROC}/{BLOCK.replace('xnode_', 'p3_')}_summary.md", "w").write("\n".join(md)); print("\n".join(md))
 fig, ax = plt.subplots(figsize=(11, 4.2)); S = R[R["run"].str.contains("_B")]; x = np.arange(len(S)); w = 0.27
 ax.bar(x - w, S["share_med"], w, label="measured: A's median share of C"); ax.bar(x, S["pred_pathmaxmin"], w, label="path max-min (equal weights per flow)"); ax.bar(x + w, S["pred_perlink"], w, label="per-link composition (per-QP egress x per-source ingress)")
 ax.set_xticks(x); ax.set_xticklabels([r.replace("_r0", "").replace("A_", "") for r in S["run"]], rotation=30, ha="right", fontsize=7); ax.set_ylabel("A's share of the wire"); ax.legend(); ax.set_title("Three nodes: shared sender (B2 on N0), shared receiver (B1 from N1), both; 256 MB victim N0 -> N2")
-fig.suptitle(f"Della HDR100 GPUDirect, C = {C/1e9:.1f} GB/s, 43 transfers per run, one run per condition", fontsize=7.5); fig.tight_layout(); fig.savefig(f"{PLOTS}/fig_p3_9_bottlenecks.png"); plt.close(fig)
+fig.suptitle(f"Della HDR100 GPUDirect, C = {C/1e9:.1f} GB/s, 43 transfers per run, one run per condition", fontsize=7.5); fig.tight_layout(); fig.savefig(f"{PLOTS}/fig_p3_9_bottlenecks.png" if BLOCK == "xnode_b15" else f"{PLOTS}/fig_p3_12_{BLOCK}.png"); plt.close(fig)
 print("->", PROC, PLOTS)
