@@ -252,6 +252,8 @@ def main():
                 json.dump(cfg, open(cout + "_cfg.json", "w"), indent=1)
                 NN = os.environ.get("DNF_XNODE_NODES", "2")
                 subprocess.run(["srun", f"--nodes={NN}", f"--ntasks={NN}", "--ntasks-per-node=1", "--export=ALL", "--kill-on-bad-exit=1", PY, XT, "--config", cout + "_cfg.json", "--out", cout, "--t0", str(time.time() + args.lead_s)], timeout=300)
+            if not os.path.exists(cout + "_meta.A.json") and os.path.exists(cout + "_meta.N0.json"):
+                import shutil; shutil.copy(cout + "_meta.N0.json", cout + "_meta.A.json")   # three-node mode names roles N0..N2
             d = pd.read_csv(cout + "_A.csv"); d = d[d["i"] > 0]
             rates[tag] = float(d["bytes"].sum() / (d["t_done"].max() - d["t_issue"].min()) / 1e9)
             print(f"calibrated uncontended link rate [{tag}]: {rates[tag]:.2f} GB/s over {len(d)} transfers (transports {json.load(open(cout + '_meta.A.json')).get('nccl_transports_seen')})", flush=True)
