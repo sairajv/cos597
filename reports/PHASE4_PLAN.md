@@ -64,3 +64,40 @@ against measured overlap, job IDs / configs / analysis paths (`analysis/p4_multi
    completed chunk; no layer-streaming option exists) — step 4 of the brief will be documented as a blocker, not measured.
 
 ## 5. Quantitative predictions (appended from analysis/p4_predict.py before the data)
+
+Model C, competitors as a time-varying service (each competitor stack: FCFS prefill from its arrival list, one 1.15 GB send per request at the
+forward's end, active sends share the wire; A's rate C·w/(w+n) with n active competitor sends), A's reference paced to its share, C = 12.2 GB/s.
+Rows with w = 1 (both sides Mooncake engines, one lane each) are the primary prediction; w = 1.3 is the Phase II NCCL-lane weight as the alternative.
+excess = first token vs the paired paced reference (ms); frac_req_gt50 = share of A's requests beyond +50 ms; ttft = absolute first token (ms);
+overlap_mean = fraction of A's transfer time during which a competitor send is active; comp_busy_frac = fraction of the run with any competitor on the wire.
+
+```
+   w comps          schedule  excess_8k_med  excess_2k_med  excess_512_med  frac_req_gt50  ttft_p50_shared  ttft_p95_shared  ttft_p50_ref  ttft_p95_ref  ttft_p50_alone  overlap_mean  comp_busy_frac
+1.00  nat1      uniform-2048         -19.81         -25.08           -6.51           0.00           219.10          1000.92        232.41       1017.30          217.98          0.03            0.05
+1.00  nat1      uniform-1024          -0.33         -12.70           -6.51           0.00           270.14          1079.96        276.65       1090.19          270.14          0.05            0.05
+1.00  nat1 geo-8192-tail1024          -0.05         -12.55           -6.51           0.00           218.31           993.61        219.09       1003.74          212.41          0.05            0.05
+1.00  nat3      uniform-2048         -69.97         -75.24          -25.51           0.00           232.41          1010.95        282.57       1066.12          217.98          0.15            0.15
+1.00  nat3      uniform-1024         -20.46         -38.11          -19.54           0.00           270.14          1080.62        289.68       1110.64          270.14          0.15            0.15
+1.00  nat3 geo-8192-tail1024         -22.79         -37.64          -19.54           0.00           219.09           996.21        244.18       1024.01          212.41          0.18            0.15
+1.00  ali3      uniform-2048           0.00         -75.24          -19.54           0.00           224.59          1015.79        282.57       1066.12          217.98          0.21            0.15
+1.00  ali3      uniform-1024         -13.03         -38.11          -19.54           0.00           270.14          1079.96        289.68       1110.64          270.14          0.14            0.15
+1.00  ali3 geo-8192-tail1024           0.00         -37.64          -19.54           0.00           218.31          1001.42        244.18       1024.01          212.41          0.29            0.15
+1.30  nat1      uniform-2048         -19.81         -25.08           -6.51           0.00           219.10           999.65        232.41       1017.30          217.98          0.03            0.05
+1.30  nat1      uniform-1024          -0.33         -12.70           -6.51           0.00           270.14          1079.96        276.65       1090.19          270.14          0.05            0.05
+1.30  nat1 geo-8192-tail1024          -0.05         -12.55           -6.51           0.00           216.19           993.61        219.09       1003.74          212.41          0.05            0.05
+1.30  nat3      uniform-2048         -69.97         -75.24          -27.01           0.00           226.62          1006.32        282.57       1066.12          217.98          0.15            0.15
+1.30  nat3      uniform-1024         -20.46         -38.11          -19.54           0.00           270.14          1079.96        289.68       1110.64          270.14          0.15            0.15
+1.30  nat3 geo-8192-tail1024         -22.79         -37.64          -19.54           0.00           218.31           995.61        244.18       1024.01          212.41          0.18            0.15
+1.30  ali3      uniform-2048         -17.36         -75.24          -20.71           0.00           219.10          1008.84        282.57       1066.12          217.98          0.26            0.15
+1.30  ali3      uniform-1024         -14.78         -38.11          -19.54           0.00           270.14          1079.96        289.68       1110.64          270.14          0.14            0.15
+1.30  ali3 geo-8192-tail1024          -8.60         -37.64          -19.54           0.00           218.31           999.62        244.18       1024.01          212.41          0.28            0.15
+```
+
+**Reading of the numbers (before the data).**  Competitor traffic occupies the wire 5 % (one) to 15 % (three) of the time; A's transfers overlap it
+for the same order of fraction.  Against a reference paced to C/4, A is faster than its reference nearly always (negative excess), so the
+token contract is met by every schedule in `nat1` and `nat3`, and the schedules are indistinguishable there.  Only the aligned case forces
+uniform 2048's exposed last chunk onto a busy wire, and even then the predicted penalty is modest; geometric and uniform 1024 stay at the floor.
+Absolute TTFT: geometric ≈ uniform 2048 at p50 (same compute) and ≤ it at p95; uniform 1024 pays its compute at p50.  The decisive check is
+therefore the *aligned* three-competitor case and the measured overlap; a null result in the natural cases is the expected outcome.
+
+*Appended 2026-11-26 before any Phase IV output file was opened (jobs 18448243–5 running).*
