@@ -219,6 +219,35 @@ the run, within a 250 ms burst allowance) still takes the victim to 1/5 of the w
 ≈ 0.86 GB per burst (measured per-transfer L up to 334 MB for a 256 MB transfer), is what the transfer pays, not the average.
 The static split (both paced) is lossless here because A never needs more than C/2; borrowing is not exercised by this workload.
 
+### 4.1 Mechanisms 3 and 4 in the serving system: fabric service level and QP parity, each against its own measured baseline (plan `mech`, job 18386529, della-l07g3 → della-l07g5, non-exclusive; C = 10.46 GB/s, two other users' jobs per node)
+
+*(analysis/p2_fairness.py with DNF_P2_CONDS; tables p2_mech_sl1_*, p2_mech_qp4_*)*
+
+Two stacks, each with its own paced-half baseline (the plan requires policy-specific isolated references so that a mechanism
+cannot look good by worsening the reference): `MC_IB_SL=1` (the KV engine's queue pairs on InfiniBand service level 1, the neighbour
+on SL 0) and `MC_NUM_QP_PER_EP=4` (the KV engine with four queue pairs per endpoint, lane parity with the 4-QP neighbour).
+
+| stack | condition | KV rate of the tenant (GB/s) | 8 k first-token Δ vs own baseline, median (p90) | 512 / 2 k Δ | tokens > 50 / 100 / 250 ms |
+|---|---|---|---|---|---|
+| SL 1 | alone, unpaced | 11.9 | −119 | −6 / −27 | 1.2 % / 1.1 / 0.8 (floor) |
+| SL 1 | baseline: alone at C/2 (5.23 set, 5.4 achieved) | 5.4 | 0 | 0 / 0 | 0 |
+| **SL 1** | **4-QP neighbour** | **6.1** | **−21 (−1)** | −4 / −4 | **1.2 / 1.1 / 0.8 (floor)** |
+| SL 1 | 1-QP neighbour | 6.1 | −24 (+0.4) | −2 / −3 | 1.2 / 1.1 / 0.8 (floor) |
+| QP ×4 | alone, unpaced | 10.1 | −108 | −11 / −24 | 0 / 0 / 0 |
+| QP ×4 | baseline: alone at C/2 | 5.4 | 0 | 0 / 0 | 0 |
+| **QP ×4** | **4-QP neighbour** | **4.2** | **+59 (+71)** | +60 / +17 | **53 % / 2.4 / 1.6** |
+| QP ×4 | 1-QP neighbour | **7.9** (over its share) | −73 (−5) | −6 / −16 | 0 / 0 / 0 |
+
+**Reading.** The fabric class is a complete remedy against lane multiplication *by another class*: on SL 1 the 4-QP neighbour costs
+the tenant exactly what a 1-QP neighbour costs, and both leave it with 6.1 GB/s > C/2 — nothing above the noise floor at any δ, the
+same picture as the 1-QP neighbour in §3. (Its limits are those established in the first campaign and not re-measured here: two
+tenants inside one class are back to per-QP arbitration, and the fabric exposed two classes.) Lane parity inside the KV engine is
+partial and double-edged, as before: the four-QP engine gets 4.2 GB/s of the 5.2 it is entitled to against the 4-QP neighbour
+(the engine's two worker threads do not keep four lanes busy with one request's slices), so 53 % of tokens are still more than
+50 ms late (first token +59 ms), while against the ordinary 1-QP neighbour it takes 7.9 GB/s — i.e. it becomes the lane multiplier
+and the neighbour the victim. **Memo Q3 (first half)**: a per-tenant lane budget or a per-class arbiter restores the bound; parity
+chosen by one tenant does not.
+
 ## 5. RQ4 in the NCCL harness — equal average, different burstiness (block b11, same job)
 
 Lane-equal neighbours (1 QP each) at ~50 % average load, victim as above (paced-half reference 46.1 ms; uncontended 22.0 ms
