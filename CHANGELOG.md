@@ -14,6 +14,12 @@ Newest first. Record every change of substance: new experiments, changed code, c
 * **Fixes:** second router crashed on the shared Prometheus port 29000 (`pd_launch_xnode.sh`: port = LB port + 21000; tenants job
   18408232 failed, resubmitted 18410048).  b20's neighbour load equalled its pace (bucket never refilled, bistable sweep; knee at the
   predicted 515 MB); b20b repeats at half the pace (18410215).
+* **Results (final H round):** geometric chunk schedules (18414232): geo-8192-1024 0.7 % of tokens > 50 ms at uniform-2048's compute (mean
+  prefill forward 373 = 373 ms; uniform 1024: 2 % at 402), geo-8192-512 0 % > 50 / 1 % > 25 at 387 — as the offline model predicted;
+  `analysis/p3_shape_measured.py`, fig_p3_14.  b19 (18414727, after the NameError fix): receiver-link credits = static with continuous
+  neighbours; with a bursty B1 the controller (blind to the unregistered B1) raised B2 to C/2: utilisation 8.7 → 9.9 GB/s, B2 +40 %, A's
+  p95 unchanged at 1/4.  b19b submitted (18415651): composed controller (per source node, A's path entitlement protected), registered
+  bursty flow, static 1/6 comparison.
 * **Results (continued):** tenants (18410048): the bucket binds as modelled (B's transfers 5.7 → 9.6 GB/s over the allowance), B's KV cost
   +92 → 0 ms is absorbed by its ~1 s decode slack, A's violations 0–3.5 % at δ = 50 at every allowance including unpaced — mediator
   unnecessary for a prefill-bound tenant.  Serving `path` (18407960): unpaced 55 % > 50 ms (+84 ms at 8 k), sender-side pacing 54 %,
