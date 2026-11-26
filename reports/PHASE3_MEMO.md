@@ -2,7 +2,7 @@
 
 Question: can end-to-end token-latency isolation in P/D-disaggregated serving be predicted and enforced from existing
 resource-level guarantees, or does it need a cross-resource abstraction?  Contract kept: `T^MT_k <= T^ISO_k + δ`, T^ISO measured.
-Status 2026-11-26 03:00 EST: A closed, B, C1–C5 (rates, admission) done, D/E done on 39 held-out conditions, G (NVLink) done, H1 done (no H2); F (3 nodes) still queued.
+Status 2026-11-26 03:40 EST: all phases run (A–H1; H2 not built by decision); 13 jobs, one failed launch (resubmitted), one stalled request.
 
 1. **Largest tested competing burst allowance per δ target?** (serving, 4-QP neighbour at 50 % average, standard trace, one run per
    window) — δ = 25 ms: 50 ms windows (≤ 0.9 % of tokens); δ = 50 ms: 100 ms windows (0.6 %); δ = 100 ms: 250 ms windows (0 %);
@@ -40,8 +40,14 @@ Status 2026-11-26 03:00 EST: A closed, B, C1–C5 (rates, admission) done, D/E d
    sender FIFO (p90 +685 at 2–3 req/s).  Admission between chunks (SGLang `shortest-prefill-first`): admits the short request at the
    next chunk boundary (wait 71 vs 600 ms at 2048) but co-batches it with the long request's chunks, so its first token moves by only
    110 ms; nothing at 8192; network-induced violations unchanged — admission and communication are separate terms.
-7. **Do independent resource guarantees compose across bottlenecks?** Pending (block b15, three nodes, queued).  Phase II: a tenant
-   sharing both its sender's HCA (per QP) and the receiver's ingress (per source node) got 1/4, i.e. the per-link shares multiplied.
+7. **Do independent resource guarantees compose across bottlenecks?** Not into path-level fairness.  A tenant sharing its sending HCA
+   with one neighbour and the receiver's ingress with another gets 1/4 of the wire (equal-weight path max-min: 1/3); a 4-QP neighbour at
+   the sender compounds to 0.11 (1/2 × 1/5), 4 QPs at the receiver change nothing (per source node there); max-min with demands holds
+   on each link (a 1/3-paced neighbour leaves 2/3; two 1/4-paced ones leave 1/2); **sender-side pacing to the two-node entitlement is not
+   enough when the receiver is shared** (A stays at 0.26) — the neighbour must be paced to its path share; bursts on either side obey the
+   window law.  A per-link composition (ingress per source node, then per-QP max-min inside the node's allotment) predicts every
+   measured share within 0.03, so service-curve composition works link by link — but the *entitlement* it composes is the product of
+   local shares, not a tenant-level share of the path.  (PHASE3_REPORT §11, fig_p3_9.)
 8. **Generalisation across substrates and regimes?** The boundary reproduces on a same-node NVLink pair (94 GB/s, k processes as the
    lane multiplier) point for point in units of the victim's fair-share transfer time: ≤ 25 ms windows harmless for a 45 ms transfer,
    plateau (1/5) from 250 ms, lane-equal competitor harmless; the same 256 MB that tolerates 25 ms windows on HDR100 is at its plateau at
@@ -64,7 +70,19 @@ Status 2026-11-26 03:00 EST: A closed, B, C1–C5 (rates, admission) done, D/E d
     chunked) predict it, and a small dependency-aware model that does, validated prospectively on held-out windows and chunk sizes;
     plus the within-tenant admission effects that no communication mechanism reaches.
 
-**Recommendation (provisional, to be confirmed by C/F/G):** **B — compositional isolation paper**: existing resource abstractions
-(tenant pacing with a bounded burst allowance; per-QP max-min as the service law) translate into token-level guarantees through the
-dependency-aware predictive model; no new scheduler.  Fall back to **A** if the chunk / rate / bottleneck families show Model C no
-better than B outside the one chunk-size coupling.
+**Recommendation: B — compositional isolation paper.**  Existing resource-level abstractions — tenant-level pacing with a bounded
+burst allowance (Justitia's token bucket), per-QP / per-source max-min as the measured service law, latency-rate service curves — can
+be translated into FairInference's token-level contract, but only through an analysis that carries the inference execution structure:
+(a) the burst allowance must be set relative to the protected tenant's largest fair-share transfer (< ~half of it: harmless; > it: the
+full per-lane loss), measured on two fabrics; (b) the exposed communication is the last prefill chunk's KV minus the trailing compute,
+so bandwidth-plus-lag predicts token outcomes only when the KV is one exposed transfer and fails by 20–30 points once the prefill is
+chunked, while the dependency-aware model (per-chunk compute profile, FIFO sender, FCFS admission) predicts held-out windows, pairs,
+chunk sizes and prompt lengths within 2–6 points at the loads where communication is the binding term; (c) across two shared links the
+entitlement composes as the product of local shares, not as a path-level share, and sender-side pacing alone cannot restore it.  No
+new mechanism is warranted: the offline search shows that a bounded burst allowance plus the default chunk size meets δ = 50 ms with no
+compute cost, that adaptive chunk sizing (which exists for other objectives) has no headroom once the allowance is known, and that
+admission-between-chunks and request-level transfer ordering do not touch the network term.  The negative results (average bandwidth;
+bounded lag for chunked prefill; path-level max-min; adaptive chunking; near-capacity insensitivity where the decode stage absorbs the
+delay) are part of the contribution.  Not **A** because the translation needs more than deployment conditions; not **C** because no
+mechanism beat a static rate-and-burst configuration; not **D** because the measured boundaries and the model's held-out accuracy are
+not in prior work.

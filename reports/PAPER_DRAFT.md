@@ -89,7 +89,11 @@ separates these cases where average bandwidth cannot.
 ## 8. Where communication interference originates
 
 Shared sending HCA (per-QP), not the receiver or the fabric (incast gives per-sender halves regardless of lanes); within one tenant,
-prefill admission (76 % of the short-request stall), not the KV sender FIFO (4 %).
+prefill admission (76 % of the short-request stall), not the KV sender FIFO (4 %).  Across two shared links (Phase III, three nodes)
+the tenant's share is the product of its local shares (1/4 with a neighbour at the sender and another at the receiver; 0.11 when the
+sender-side neighbour has four lanes), not an equal path-level share (1/3); per-link max-min with demands holds, so a per-link
+composition predicts every case within 0.03, and pacing the sender-side neighbour to its two-node entitlement does not restore the
+tenant when the receiver is also shared.
 
 ## 9. Existing mechanisms and their limitations
 

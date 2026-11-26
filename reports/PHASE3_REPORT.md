@@ -510,10 +510,52 @@ request arriving early in a long prefill) is the co-batched forward, i.e. a *pre
 admission order removes without preempting the long request's chunks — out of scope here (FairBatching/SLOWEAVE-style time budgets).
 **Limitations.** One run per condition; the policy is marked experimental upstream; sequence of 25 requests once per stack.
 
+## 11. F — multiple shared bottlenecks on three nodes (block b15, job 18400721, N0 = della-l09g3 → N2 = della-l09g7, N1 = della-l07g7; non-exclusive, one other job per node; C = 12.23 GB/s)
+
+*(analysis/p3_bottleneck.py → p3_b15_runs.csv, fig_p3_9_bottlenecks.png.  Victim A: 256 MB N0 GPU 0 → N2 (43 clean arrivals); B2 shares
+A's sending HCA (N0 GPU 1 → N2); B1 shares only N2's ingress (N1 → N2).  References: A alone 21.9 ms, paced to 1/2 43.5, to 1/3 65.1,
+to 1/4 86.7 ms.  Two entitlement models: path-level max-min with equal weights per flow (A, B1, B2 each entitled to 1/3 of a link all
+three share), and per-link composition — the receiver's ingress shared per *source node*, then, inside the source node's allotment,
+the sending HCA's per-QP max-min over the flows' demands.)*
+
+| condition | A's share of C (median; p95 for bursts) | path max-min | per-link composition (w = 1 / 1.3) | neighbours (GB/s) |
+|---|---|---|---|---|
+| shared sender only (B2, 1 QP) | **0.50** | 0.50 | 0.50 / 0.57 | 11.4 |
+| shared receiver only (B1, 1 QP) | **0.51** | 0.50 | 0.50 | 11.4 |
+| **both** (B1 + B2, 1 QP each) | **0.25** | 0.33 | **0.25** / 0.28 | 6.2 + 5.3 |
+| both, B2 (sender side) with 4 QPs | **0.11** | 0.33 | **0.10** / 0.12 | 6.2 + 5.3 |
+| both, B1 (receiver side) with 4 QPs | **0.25** | 0.33 | 0.25 / 0.28 | 6.2 + 5.3 |
+| shared sender, B2 paced to 1/3 (entitlement 2:1) | **0.67** | 0.67 | 0.67 | 4.1 |
+| shared receiver, B1 paced to 1/3 | **0.67** | 0.67 | 0.67 | 4.1 |
+| both, B1 and B2 each paced to 1/4 | **0.51** | 0.50 | 0.50 | 3.1 + 3.1 |
+| both, only B2 paced to 1/2 (sender-side pacing alone) | **0.26** | 0.33 | 0.25 / 0.28 | 6.2 + 5.3 |
+| shared receiver, B1 250 ms bursts (depth 4) | 0.99 / **0.51** | — | 0.50 inside a window | 5.6 |
+| shared sender, B2 250 ms bursts | 0.99 / **0.50** | — | 0.50 inside a window | 5.6 |
+| shared sender, B2 4 QPs 250 ms bursts | 0.98 / **0.22** | — | 0.25 inside a window | 5.6 |
+| both, B1 bursting 250 ms, B2 continuous | 0.50 / **0.25** | — | 0.50 (B1 off) / 0.25 (on) | 3.1 + 8.4 |
+
+**Result.** (i) **Per-resource fairness does not compose into path-level fairness.**  A tenant that shares its sending HCA with one
+neighbour and the receiver's ingress with another gets 1/4 of the wire, not the 1/3 that an equal-weight path-level allocation would
+give; each link hands the tenant its local share of what the previous link delivered (the receiver arbitrates per source *node*, so N0's
+aggregate — A plus B2 — competes with N1 as one unit, and inside it A and B2 share per queue pair).  The per-link composition model
+predicts every row within 0.01–0.03 of the measured share, including the compound lane multiplication (B2 with 4 QPs: 1/2 × 1/5 = 0.10
+predicted, 0.11 measured) and the fact that lanes at the *receiver* side do nothing (B1 with 4 QPs: 0.25 unchanged).  (ii) **Max-min
+with demands holds on each link**: a neighbour paced below its share leaves the remainder to A on either link (0.67 with a 1/3
+neighbour), and two 1/4-paced neighbours leave A 0.51 as both models predict.  (iii) **Sender-side pacing alone is not sufficient when
+the receiver is also shared**: pacing B2 to its two-node entitlement (1/2) leaves A at 0.26, because N0's aggregate (A + B2 = C) still
+meets N1 at the ingress; B2 would have to be paced to its *path* share (1/4).  (iv) **Burstiness on either side obeys the same window
+law**: inside a 250 ms window A has exactly the share of the continuous case at that link (0.50 / 0.50 / 0.22), outside it the whole
+wire; the service-curve composition therefore holds window by window.  **Evidence.** 17 runs, 43 clean arrivals each (one run 35:
+first arrivals late behind the 4-QP sender), neighbour rows, 5 ms NIC samples on all three nodes (N0 egress and N2 ingress totals
+match the sum of flows), `NET/IB/0/GDRDMA` everywhere, LIDs recorded.  **Limitations.** One run per condition; three nodes only (two
+converging sources); whether the per-source arbitration sits in the switch's egress port or N2's HCA cannot be told from the hosts
+(Phase II); non-exclusive nodes (foreign traffic ≤ 0.1 GB/s on the three HCAs); no real-serving replication of the two-bottleneck case.
+
 ## 9. Limitations (running list)
 
-1. Non-exclusive nodes so far (one other user's single-GPU job per node in every job; foreign traffic recorded per run); the exclusive
-   replication job is queued and will be kept pending while the queue allows.
+1. Non-exclusive nodes for most jobs (one or two other users' single-GPU jobs per node; foreign traffic recorded per run; one request
+   lost to a foreign inbound stream, ANOMALIES); the replication and the admission plan ran on exclusive or exclusive-quality nodes and
+   agree with the non-exclusive runs within the repeat spread.
 2. One repetition per harness point; serving conditions one run each with an in-job baseline and its repeat.
 3. The 5 / 10 ms harness points of b14 have reduced in-burst amplitude (one outstanding message); b14d repeated them with depth 4 at
    line rate (same conclusion).  The serving burst sweep (§3) used depth 1, so its 10–50 ms conditions carry 3.3–4.4 GB/s average.
