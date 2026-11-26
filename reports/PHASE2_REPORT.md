@@ -440,11 +440,38 @@ separate the policies; see §10.
 
 ## 8. RQ7 — three-node incast *(pending: `p2_incast.sbatch`)*
 
-## 9. Limitations (running list)
+## 9. Limitations
 
-1. The pacer is a software leaky bucket at sub-batch granularity (default 32 MB ≈ 2.6 ms of wire); the measured "isolated
-   half-capacity" execution is therefore an emulation of a dedicated C/2 pipe with on–off service at that granularity, not a
-   hardware rate limiter. Its accuracy and its effect on small transfers are measured in plan `validate`.
-2. One worker thread per decode peer is SGLang's design; the `spread` option that lets the dispatcher see several requests at
-   once changes the queue sharding (by room instead of by destination), which SGLang does for early abort on failed sessions.
-3. All Phase II serving runs use Qwen3-8B; the 0.5B negative control of the first campaign is not repeated here.
+1. **The baseline is an emulation.** The pacer is a software leaky bucket at sub-batch granularity (32 MB ≈ 2.8 ms of wire, one
+   free chunk per transfer): the measured "isolated half-capacity" execution is a dedicated C/2 pipe with on–off service at that
+   granularity and a 32 MB burst tolerance, not a hardware rate limiter. Its rate error is ≤ 4 % for transfers ≥ 300 MB and it barely
+   paces 78 MB transfers (§2); the first token of a 78 MB request moves ≤ 4 ms between 8 and 128 MB chunks.
+2. **Non-exclusive nodes.** No two fully idle A100 nodes became available in 5 h; every Phase II job shared each node with 1–2 other
+   users' single-GPU jobs. Their GPFS traffic on the same HCA was measured at ≤ 0.2 GB/s inbound and ≤ 0.002 GB/s outbound per run
+   (`foreign_*_gbps`), the calibrated C varied 10.2–11.3 GB/s between jobs (vs 12.2–12.3 on the exclusive nodes of the first
+   campaign), and the uncontended harness run of job 18385526 carried a 72 ms outlier. Every plan carries its own in-job baseline
+   and co-located jobs are recorded; the one cross-plan baseline (fairshare vs validate) uses the same node pair.
+3. **Capacity C.** Jobs 18385526/18385527 calibrated on GPU 1 (cross-socket on those allocations: 11.2–11.5 GB/s vs the KV GPU's
+   11.8); later jobs calibrate on the KV GPU. The entitlement C/2 is therefore 2–5 % generous in the early jobs, which lengthens
+   T^ISO by ≤ 10 ms for the 8 k request.
+4. **Noise floor includes a scheduling race.** Three of 86 trace requests are admitted before or after an 8 k request's chunk at
+   random (Δ 248–609 ms between two baseline repeats); they set a 1.2–3.5 % floor at δ ≤ 100 ms and 0.8 % at 250 ms in every
+   comparison. Violation fractions at or below that floor are not evidence of anything.
+5. **Repetition.** Key conditions were repeated once within a job (B/H, C/C2, D/D2, A/A2; the sequence trace twice) and the 4-QP
+   and 1-QP neighbours across 4–5 jobs on 4 node pairs with consistent results; most mechanism conditions have one run.
+6. **One workload, one model.** Poisson 1 req/s, 512 / 2 k / 8 k prompts, 48 output tokens, Qwen3-8B; the 0.5B negative control, higher
+   rates, 16–32 k prompts, mixed tenants and multiple inference tenants (the compute co-tenant of the first campaign) were not
+   repeated here. Within-tenant policies were tested on a workload whose transfers rarely queue behind each other; a heavier one
+   could separate them (§7).
+7. **Engine scope.** The `spread` option changes SGLang's queue sharding (by room instead of destination); the dispatcher adds ~5
+   points at δ = 25 ms from interleaving; neither is production code. TENT remains untested. Mooncake only.
+8. **Burst generator.** 20 ms windows could not be run (sender/receiver window disagreement, `ANOMALIES.md`); the first campaign's
+   50 ms conditions were ~95 % busy (corrected in §5).
+9. **Fabric.** InfiniBand HDR100 with two usable service-level classes; no RoCE; the switch-level path is unknown (no UMAD access).
+
+## 10. What was not done
+
+Workload generalisation (context 16–32 k, output lengths, arrival rates, three or more tenants, unequal entitlements), the
+Nuska-style borrowing mediator (work-conserving tenant allocation; only static pacing of the neighbour was tested, with the
+victim free to borrow), admission-between-chunks in the prefill scheduler (identified as the remedy for the dominant within-tenant
+term), and RoCE. The incast block (§8) and the long-burst serving follow-up (`fairshare2`) were still queued when this section was written.

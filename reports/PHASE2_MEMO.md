@@ -39,8 +39,31 @@ P/D-disaggregated serving, or is coordination between communication and inferenc
    combining both equals fairness alone at δ ≥ 50 ms and is slightly worse at 25 ms. Uncontended, the policies move short-request
    first tokens by ≤ 50 ms either way (§6). (PHASE2_REPORT §7; job 18386530.)
 7. **Do the findings generalise to multiple sender nodes?** — pending (`p2_incast.sbatch`, block b13).
-8. **Simplest mechanism that solves the measured problem?** — pending.
-9. **What remains unsolved by Justitia, Nuska, TENT, FairInference?** — see related_work/PHASE2_MECHANISMS.md; pending the evidence.
-10. **Strongest defensible contribution?** — pending.
+8. **Simplest mechanism that solves the measured problem?** — Make the arbiter's unit the tenant instead of the queue pair: either
+   a fabric service level per tenant class (zero cost, complete, but classes are scarce and protect only against other classes)
+   or sender-side aggregate pacing of each tenant to its entitlement with a bounded burst allowance (Justitia's token bucket,
+   here 32 MB chunks at C/N). Both bring the tenant to the noise floor at every δ ≥ 25 ms. Nothing inside the transfer engine's
+   ordering is needed. The remaining within-tenant stall (prefill admission) needs a prefill-scheduler change, not a network one.
+9. **What remains unsolved by Justitia, Nuska, TENT, FairInference?** — Justitia solves the between-tenant term in kind; what it
+   leaves open is the choice of the burst allowance, which Phase II shows is a fairness parameter (equal average with 250 ms bursts
+   and more lanes still breaks the bound). Nuska and request-level ordering do not address isolation and cannot help once the share
+   is enforced. TENT is untested. FairInference has no communication term and estimates T^ISO; Phase II shows the estimate is off by
+   up to 39–78 ms per request and that the exposed communication term is coupled to the prefill chunking (4x), so a composed
+   per-stage budget would mis-predict. What none of them covers and this campaign measured: the end-to-end per-token bound with a
+   measured isolated execution across GPU + link, and the finding that enforcing the tenant's aggregate link share suffices for it
+   while the prefill scheduler, not the network, holds the largest within-tenant term. (related_work/PHASE2_MECHANISMS.md, POSITIONING §6.)
+10. **Strongest defensible contribution?** — A measurement result, not a scheduler: (a) a method to measure the isolated
+    fair-share execution of a tenant in a real P/D deployment (dedicated GPUs, paced KV sender) and the demonstration that the
+    customary analytical baseline mis-states it by 39–78 ms per request; (b) against that baseline, a characterisation of exactly
+    which communication interference violates a per-token bound (lane multiplication, and lane multiplication with long bursts at
+    equal average) and which does not (anything lane-equal, at any burstiness); (c) the evidence that enforcing the tenant's
+    aggregate link share — an existing mechanism — restores the bound, that request-level communication scheduling adds nothing,
+    and that the exposed communication term is coupled to the prefill chunking; (d) the correction that the short-request stall in
+    SGLang's P/D path is prefill admission, not transfer FIFO.
 
-Recommendation — pending.
+**Recommendation (preliminary, pending the incast and long-burst follow-ups).** Pursue the **characterisation / composition paper**
+(Outcome A for lane-equal and smoothly-mediated tenants, with the Outcome-B boundary — burst allowance of lane multipliers —
+measured and the Outcome-D coupling of exposure to prefill chunking documented). Do not build a hierarchical communication
+scheduler: the 2x2 shows no benefit from the request level. If a systems contribution is wanted, it is at the prefill scheduler
+(admission between chunks) composed with per-tenant link mediation, evaluated against a measured isolated execution — a narrower
+and better-supported target than a broader end-to-end isolation abstraction.
