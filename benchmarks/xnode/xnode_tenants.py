@@ -112,7 +112,8 @@ def run_flow(tenant, fidx, cfg, is_sender, master, port, t0, stop_at, out_path, 
     # Phase III H (b19): receiver-driven credits emulated through a shared file: a controller on the receiving node writes {flow: GB/s};
     # a sender whose config names `pace_file` re-reads its rate every 100 ms (pace_gbps is the initial value).  Senders publish their
     # presence/demand in <pace_file>.demand.<name> so the controller can run max-min over the active flows.
-    pace_file = cfg.get("pace_file"); pace_state = {"t": 0.0, "pace": pace}
+    name = f"{tenant}_f{fidx}" if cfg.get("flows", 1) > 1 else tenant   # (defined here since 2026-11-26: the b19 run of 18409829 used it before
+    pace_file = cfg.get("pace_file"); pace_state = {"t": 0.0, "pace": pace}   # its definition below -> NameError swallowed, no demand files, no pace updates)
     def current_pace():
         if not pace_file or not is_sender: return pace
         now = time.perf_counter()
@@ -121,11 +122,12 @@ def run_flow(tenant, fidx, cfg, is_sender, master, port, t0, stop_at, out_path, 
             try:
                 d = json.load(open(pace_file)); v = d.get(name, d.get(tenant))
                 if v is not None: pace_state["pace"] = float(v) * 1e9
-            except Exception: pass
+            except FileNotFoundError: pass
+            except Exception as e: print(f"[pace_file] {name}: {e!r}", file=sys.stderr, flush=True)
         return pace_state["pace"]
     if pace_file and is_sender:
         try: open(f"{pace_file}.demand.{name}", "w").write(json.dumps({"flow": name, "src_node": cfg.get("src_node"), "dst_node": cfg.get("dst_node"), "qps": int(cfg.get("env", {}).get("NCCL_IB_QPS_PER_CONNECTION", 1)), "weight": float(cfg.get("weight", 1.0)), "pattern": cfg.get("pattern"), "t": time.time()}))
-        except Exception: pass
+        except Exception as e: print(f"[pace_file] demand file for {name} not written: {e!r}", file=sys.stderr, flush=True)
     def transfer():
         """issue the whole transfer (chunked, optionally paced); returns (t_issue, t_done) host seconds.  One message is
         outstanding at a time (w.wait() + synchronize per chunk), so outstanding work is bounded by one chunk.
@@ -156,7 +158,7 @@ def run_flow(tenant, fidx, cfg, is_sender, master, port, t0, stop_at, out_path, 
     for _ in range(3):
         w = one_send(0, min(nbytes, 64 << 20)); w.wait(); torch.cuda.synchronize(dev)
     dist.barrier(); torch.cuda.synchronize(dev)
-    rows = []; bursts = []; name = f"{tenant}_f{fidx}" if cfg.get("flows", 1) > 1 else tenant
+    rows = []; bursts = []
     pat = cfg["pattern"]; realized = {}
     def row(i, ta, tw, ti, td, burst=-1):
         return {"tenant": name, "rank": rank, "i": i, "t_sched": (ta - t0) if ta else 0.0, "t_issue": tw - t0, "t_done": tw - t0 + (td - ti), "late_ms": (tw - ta) * 1e3 if (ta and is_sender) else 0.0, "bytes": nbytes, "host_ms": (td - ti) * 1e3, "chunk": chunk, "burst": burst}

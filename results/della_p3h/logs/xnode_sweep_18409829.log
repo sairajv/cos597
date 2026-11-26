@@ -46,3 +46,5 @@ calibrated uncontended link rate [host]: 5.26 GB/s over 48 transfers (transports
 [15/16] 03:06:03 b19/A_Binburst_Bsend_credit_r1: [H-credit] B1 bursting 250 ms (unpaced), B2 paced by credits: work conservation (B2 should take 1/2 when B1 is off)
     : 56908316672, "span_s": 13.83880942570977, "gbps_avg": 4.112226342699366, "busy_frac": 0.9999600887887207, "msg_ms_med": 260.1116499863565}}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0, 0]} (35s) transports=['NET/IB/0/GDRDMA', 'NET/IB/0/GDRDMA/Shared'] nic={'A:mlx5_0:1:xmit_MB': 70668.1, 'A:mlx5_0:1:rcv_MB': 87.0, 'B:mlx5_0:1:xmit_MB': 181.7, 'B:mlx5_0:1:rcv_MB': 121513.1}
 [16/16] 03:06:38 b19/A_Bin_Bsend_unpaced_r1: [H-credit] unpaced reference (1/4)
+    : 73014444032, "span_s": 13.728887217352167, "gbps_avg": 5.318307512914509, "busy_frac": 0.999876443178591, "msg_ms_med": 216.9116500299424}}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0, 0]} (35s) transports=['NET/IB/0/GDRDMA', 'NET/IB/0/GDRDMA/Shared'] nic={'A:mlx5_0:1:xmit_MB': 86879.0, 'A:mlx5_0:1:rcv_MB': 106.2, 'B:mlx5_0:1:xmit_MB': 226.8, 'B:mlx5_0:1:rcv_MB': 173191.9}
+XNODE SWEEP DONE 03:07:13

@@ -60,3 +60,5 @@ della-l08g5:2085736:2085816 [0] NCCL INFO Channel 01/0 : 1[0] -> 0[0] [receive] 
 della-l08g5:2085736:2085816 [0] NCCL INFO Channel 00/0 : 0[0] -> 1[0] [send] via NET/IB/0/GDRDMA
 della-l08g5:2085736:2085816 [0] NCCL INFO Channel 01/0 : 0[0] -> 1[0] [send] via NET/IB/0/GDRDMA
 della-l08g5:2085736:2085816 [0] NCCL INFO Connected all rings, use ring PXN 0 GDR 1
+della-l08g5:2085736:2085736 [0] NCCL INFO comm 0x556e85200770 rank 0 nranks 2 cudaDev 0 busId 1000 - Destroy COMPLETE
+della-l08g5:2085736:2085736 [0] NCCL INFO comm 0x556e84f79c90 rank 0 nranks 2 cudaDev 0 busId 1000 - Destroy COMPLETE

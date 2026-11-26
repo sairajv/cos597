@@ -9,3 +9,4 @@
 18410215 allowance_b20b (2 nodes; B at half its pace so the bucket refills; b20's load equalled the pace -> bistable bucket)
 18410724 path_b18b (4 nodes, 2 reps; destination-GPU vs source-node discriminators after b18 A_3in)
 18414232 shape_geo (geometric schedules g8192_1024 / g8192_512 + in-job u2048 control; 18409637 ran the pre-geometric schedule list)
+18414727 credit_b19 resubmit (18409829's senders never published demand files: NameError on `name` swallowed; its runs kept as xnode_b19_nocontroller = static pacing)
