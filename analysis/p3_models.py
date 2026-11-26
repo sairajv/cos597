@@ -145,12 +145,28 @@ class Service:
             return self.r_off, nxt
         if self.period <= 0: return self.segs[0][2], float("inf")
         ph = t % self.period
+        if ph >= self.period - 1e-9 or ph < 1e-12: ph = 0.0   # snap float residue at a cycle boundary (otherwise the integrator inches forward by 1e-18)
         for a_, b_, r_ in self.segs:
-            if a_ <= ph < b_: return r_, t + (b_ - ph)
-        return self.segs[-1][2], t + 1e-6
+            if a_ <= ph < b_ - 1e-9: return r_, t + (b_ - ph)
+            if abs(ph - b_) < 1e-9: ph = b_   # exactly at a segment end: fall through to the next segment
+        return self.segs[0][2], t + (self.period - ph) + self.segs[0][1]
     def serve(self, S, t_start):
         """completion time (absolute) of S bytes starting at t_start."""
         rem = float(S); t = float(t_start); guard = 0
+        if self.iv is None and self.period > 0:
+            # skip whole cycles analytically (short windows would otherwise cost one loop iteration per 10 ms)
+            per_cycle = sum((min(r_, self.cap) if self.cap else r_) * (b_ - a_) for a_, b_, r_ in self.segs)
+            if per_cycle > 0 and rem > 2 * per_cycle:
+                # align to the start of the current cycle first
+                ph = t % self.period; head_t = self.period - ph
+                r0, t_next = self.rate_at(t)
+                # serve until the end of this cycle segment by segment (bounded by the number of segments), then skip
+                served_head = 0.0; tt = t
+                while tt < t + head_t - 1e-12:
+                    r_, tn = self.rate_at(tt); r_ = min(r_, self.cap) if self.cap else r_; dt = min(tn, t + head_t) - tt; served_head += dt * r_; tt = min(tn, t + head_t)
+                if rem > served_head + per_cycle:
+                    rem -= served_head; t += head_t
+                    n = int((rem - 1e-9) // per_cycle); rem -= n * per_cycle; t += n * self.period
         while rem > 0 and guard < 200000:
             guard += 1; r, t_next = self.rate_at(t); r = min(r, self.cap) if self.cap else r
             if r <= 0: t = t_next; continue
