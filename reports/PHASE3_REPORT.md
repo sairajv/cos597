@@ -261,7 +261,9 @@ per-chunk compute, the measured sender occupancy, and the neighbour's realized b
 
 **Held-out accuracy (33 conditions with a neighbour, one run each: the serving burst sweep, the second and the exclusive pair,
 and the chunk families 512 / 1024 / 4096 with both the Poisson trace and the long-prompt sequence; chunk 8192 and 2048 appear in both
-calibration and held-out plans, on different pairs).**  Tables p3_models_h3_conditions.csv.
+calibration and held-out plans, on different pairs).**  Tables p3_models_h3_conditions.csv.  (With the six arrival-rate conditions
+added — p3_models_h4 — the means over 39 conditions are C 9.0 / 4.4 / 5.3 points, A 25 / 27 / 14, B 22 / 25 / 14: the rate family is
+where C degrades, see below.)
 
 | metric (mean over conditions) | A | B | **C** | C explanatory |
 |---|---|---|---|---|
@@ -293,14 +295,25 @@ towards 0 while the model (which always queues them) predicts −105.  The viola
 (the coin-flip makes short requests *faster*, never late); the 8 k requests are free of it (median error of C on the 8 k bucket:
 −13 ms for the continuous neighbours, −30 … +20 for bursts).
 
-**Reading so far (to be confirmed on the chunk / rate / admission families).**  Outcome A is excluded: average bandwidth cannot
+**Where Model C fails: near serving capacity.**  On the arrival-rate family (h4) C predicts 97–99 % of requests beyond δ = 50 ms at
+2–3 req/s with chunk 8192 where 71 / 45 % were measured, and 66–67 % at chunk 2048 where 41 / 15 % were measured (0.5 req/s: 79 vs 74 %
+and 67 vs 64 %, fine).  The stage decomposition (§9) shows the mechanism: the KV transfers are slowed exactly as the model says (+238 ms
+for 8 k), but near capacity the decode server's own first-token latency is 300–500 ms and load-dependent, and a KV that arrives later
+waits less there (410 vs 272 ms median at 3 req/s).  The downstream stage's slack absorbs the communication delay for the median
+request; only the tails (requests that queue at both stages) stay, and those C also under-predicts (p90 of the 8 k excess +685 measured,
++226 predicted, because its sender FIFO sees the same arrivals but not the decode-side coupling).  Extending the recurrence with a
+decode-admission queue is the obvious next term; it needs the decode server's batch schedule, which was not instrumented.
+
+**Reading (final for this campaign).**  Outcome A is excluded: average bandwidth cannot
 predict the isolation outcome of any bursty neighbour, and it is these that the measured boundary is about.  Outcome B holds for the
 *communication stage in isolation* — the harness (§2) and the single-transfer structure (8192-token chunks, where the KV is one
 exposed transfer) are predicted by the rate-latency picture with a random phase within ~5 points — but the same model fails as soon
 as the prefill is chunked, because the exposed part of the KV is then a scheduling outcome, not a byte count.  Model C, the
 dependency-aware recurrence with the per-chunk compute profile and the FIFO sender, is the simplest model that predicts both, and it
-does so prospectively (no quantity from the predicted run) within 2–4 points of violation rate on held-out windows and the held-out
-chunk size.  The bound (phase-maximum) covers 67–69 % of requests at +5 ms for B and C: it is a bound on the *service* term, and the
+does so prospectively (no quantity from the predicted run) within 2–6 points of violation rate on held-out windows, pairs and chunk
+sizes at the loads where the first token's critical path runs through the transfer (≤ 1 req/s here; 0.5 req/s included); it
+over-predicts by up to 27 points of violation rate near serving capacity, where the decode stage's own queueing absorbs the
+communication delay (§9) — a regime in which communication isolation is not the binding term.  The bound (phase-maximum) covers 67–69 % of requests at +5 ms for B and C: it is a bound on the *service* term, and the
 admission coin-flip and the ±14 ms noise floor are outside it — it is a statistical, not a deterministic, statement.
 
 ## 6. C — prefill chunk size x context length (plan `chunk`; jobs 18399938 [8192+4096, della-l09g3 → l09g5], 18399939 [2048+1024], 18399940 [512]; C = 12.1–12.2 GB/s)
@@ -454,9 +467,14 @@ leaves (0–3.5 % vs 46–74 %), and δ = 250 ms is never violated at 2048.  (ii
 0.5 req/s, +685 at 2–3 req/s, and the δ = 250 ms fraction peaks at 2 req/s (56 %) — the sender FIFO: each 8 k transfer takes 440 ms
 instead of 190 at the neighbour's share, so at 2 req/s the sender is ~60 % utilised in the contended run against ~30 % isolated and
 transfers queue behind each other (the admission waits are identical in both runs: 274 vs 274 ms for 512 at 2 req/s).  (iii) Near
-capacity (3 req/s) the medians collapse towards zero (+1…+6 ms) while the tails stay: the admission queue (130–670 ms in both
-executions) dominates the first-token time and the network term is hidden behind it for most requests, but it still produces 62 % >
-100 ms at 8192.  **Model relevance:** the FIFO-sender term that Model C carries is what the 2 req/s tails test (h4, pending).
+capacity (3 req/s) the medians collapse towards zero (+1…+6 ms) while the tails stay, and the stage decomposition shows *where* the
+network term goes: the 8 k request's KV stage is still +238 ms longer under the neighbour (384 vs 146 ms), the admission waits and
+forwards are identical in both executions (133 vs 141, 929 vs 929 ms), but the **decode-side time from KV arrival to the first streamed
+token** is 410 ms at the median in the isolated run and 272 ms in the contended one (p25 18 vs 146; at 2 req/s 16 vs 25, at 0.5 req/s 5
+vs 4 ms).  Near capacity the decode server's first-token latency is itself hundreds of milliseconds and load-dependent, so a KV that
+arrives later simply waits less there: slack in the downstream stage absorbs the upstream delay.  The isolation metric therefore becomes
+insensitive to communication at high load for the median request, while the tails (requests that hit both queues) remain.
+**Model relevance:** this is a cross-stage term that Model C does not carry (it ends at decode admission); h4 shows exactly that — see §5.
 **Limitations.** One run per cell; non-exclusive pair (two other jobs on l07g5); the 3 req/s baseline is itself a 93 %-loaded server
 (its tails are admission tails).
 

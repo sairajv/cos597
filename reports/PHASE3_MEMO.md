@@ -2,7 +2,7 @@
 
 Question: can end-to-end token-latency isolation in P/D-disaggregated serving be predicted and enforced from existing
 resource-level guarantees, or does it need a cross-resource abstraction?  Contract kept: `T^MT_k <= T^ISO_k + δ`, T^ISO measured.
-Status 2026-11-26 02:10 EST: A closed, B done, C1/C3/C5 done, D/E done on 33 held-out conditions, G (NVLink) done, H1 done (no H2); C2 (rates) running, C4 (admission) resubmitted, F (3 nodes) pending.
+Status 2026-11-26 03:00 EST: A closed, B, C1–C5 (rates, admission) done, D/E done on 39 held-out conditions, G (NVLink) done, H1 done (no H2); F (3 nodes) still queued.
 
 1. **Largest tested competing burst allowance per δ target?** (serving, 4-QP neighbour at 50 % average, standard trace, one run per
    window) — δ = 25 ms: 50 ms windows (≤ 0.9 % of tokens); δ = 50 ms: 100 ms windows (0.6 %); δ = 100 ms: 250 ms windows (0 %);
@@ -21,8 +21,13 @@ Status 2026-11-26 02:10 EST: A closed, B done, C1/C3/C5 done, D/E done on 33 hel
 4. **Does the GPU–communication dependency improve predictions?** Yes, decisively where chunking is in play: over 33 held-out
    conditions (burst windows, two more pairs, chunk sizes 512–4096 with 2–32 k prompts) Model C predicts the token-violation fraction
    within 5.7 / 2.4 / 3.9 points at δ = 50 / 100 / 250 ms; A and B are off by 19–23 points at 50 and 100 ms because they predict 91 %
-   for every chunk size where 63 / 60 / 7 / 0 % were measured (4096 / 2048 / 1024 / 512).  Pending: arrival rates.
-5. **Accuracy on unseen workloads?** First round (held-out burst windows 10 ms–1 s, a second node pair, chunk 2048): above.  Per-request
+   for every chunk size where 63 / 60 / 7 / 0 % were measured (4096 / 2048 / 1024 / 512).  Arrival rates: see Q5 — the dependency
+   model needs one more stage (decode admission) near capacity.
+5. **Accuracy on unseen workloads?** Over 39 held-out conditions (burst windows, two more pairs, chunk sizes 512–4096 x 2–32 k
+   prompts, arrival rates 0.5–3 req/s) Model C's mean error of the violation fraction is 9.0 / 4.4 / 5.3 points at δ = 50 / 100 / 250 ms
+   (A 25 / 27 / 14, B 22 / 25 / 14); 5.7 / 2.4 / 3.9 without the rate family, 27 / 15 / 13 on it: near serving capacity (2–3 req/s, 93 %
+   prefill utilisation) the decode server's own first-token latency (300–500 ms, load-dependent) absorbs the KV delay for the median
+   request (decode-side time 410 ms isolated vs 272 ms contended at 3 req/s), a cross-stage term the model does not carry.  Per-request
    medians of all prospective models are biased low by a within-tenant admission coin-flip (±100 ms for short requests arriving during a
    long forward; §5), which the explanatory mode (measured admission, realized neighbour intervals) removes (median error −3 … −19 ms).
    The phase-maximum bound covers ~68 % of requests at +5 ms: a statistical statement about the service term, not a deterministic bound.
@@ -31,7 +36,10 @@ Status 2026-11-26 02:10 EST: A closed, B done, C1/C3/C5 done, D/E done on 33 hel
    alike; 4096 halves it (+110…+123), 2048 gives +48…+56 (and +2 at 32 k, where a 113 ms trailing chunk hides the last 302 MB), 1024
    +25 / ≈ 0, 512 ≈ 0 at every length.  Compute cost +2 / +6 / +18–25 / +31–55 % for 4096 / 2048 / 1024 / 512: the knee is between
    2048 and 1024.  Sensitivity to interference *falls* with context length for a given chunk size.  (PHASE3_REPORT §6, fig_p3_4/6.)
-   Pending: arrival rates (running), admission between chunks (`shortest-prefill-first`, resubmitted).
+   Arrival rate: chunk 2048 keeps δ = 100 ms at 0–3.5 % at every rate (8192: 46–74 %); the 8192 tail grows with load through the
+   sender FIFO (p90 +685 at 2–3 req/s).  Admission between chunks (SGLang `shortest-prefill-first`): admits the short request at the
+   next chunk boundary (wait 71 vs 600 ms at 2048) but co-batches it with the long request's chunks, so its first token moves by only
+   110 ms; nothing at 8192; network-induced violations unchanged — admission and communication are separate terms.
 7. **Do independent resource guarantees compose across bottlenecks?** Pending (block b15, three nodes, queued).  Phase II: a tenant
    sharing both its sender's HCA (per QP) and the receiver's ingress (per source node) got 1/4, i.e. the per-link shares multiplied.
 8. **Generalisation across substrates and regimes?** The boundary reproduces on a same-node NVLink pair (94 GB/s, k processes as the
