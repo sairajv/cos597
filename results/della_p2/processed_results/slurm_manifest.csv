@@ -74,3 +74,5 @@ job_id,job_name,step,node,start,end,rc,note
 18386531,dnf-p2-chunk,cond_D_nicqp4_slack_c2k,della-l07g5,della-l09g5,2026-11-25 20:22:16,2026-11-25 20:23:55,0,"stack=c2k ctl={"policy":"slack","chunk_mb":32,"spread":1,"rate_gbps":0} bg=yes"
 18386531,dnf-p2-chunk,cond_H_half_c2k,della-l07g5,della-l09g5,2026-11-25 20:24:21,2026-11-25 20:25:59,0,"stack=c2k ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":5.098,"burst_mb":32} bg="
 18386533,dnf-p2-incast,xnode_sweep,della-l08g4,della-l09g4,2026-11-25 20:44:38,2026-11-25 20:45:10,1,"run_xnode_sweep.py --only b13"
+18392997,dnf-p2-incast,xnode_sweep,della-l08g4,della-l09g4,2026-11-25 20:50:34,2026-11-25 20:58:37,0,"run_xnode_sweep.py --only b13"
+18391211,dnf-p2-fairshare2,calib,della-l08g4,della-l09g4,2026-11-25 20:58:50,2026-11-25 20:59:22,0,"wire=10.655 GB/s "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"]"

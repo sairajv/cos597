@@ -438,7 +438,44 @@ lengths); one neighbour type; the within-tenant policies could only act on the K
 tenant's own queueing — a workload whose transfers queue behind each other for longer (higher rate, longer prompts) might
 separate the policies; see §10.
 
-## 8. RQ7 — three-node incast *(pending: `p2_incast.sbatch`)*
+## 8. RQ7 — three-node incast (block b13, job 18392997, N0 = della-l08g4, N1 = della-l09g4, N2 = della-l09g5; non-exclusive, 3 GPUs per node; C = 12.18 GB/s N0 → N1)
+
+*(analysis/p2_xnode_servicelag.py; table p2_xnode_servicelag.csv rows `xnode_b13`; figure fig_p2_8_incast.png)*
+
+**Setting.** Victim A: 256 MB GPUDirect transfers N0 GPU 0 → N2 GPU 0 (random arrivals, period 0.25 ± 0.15 s, 43 clean arrivals);
+references alone (22.1 ms) and paced to C/2 (43.3 ms). Neighbour B sends into the same receiver N2 either from the **third node N1**
+(contention at N2's ingress or in the fabric, not at A's NIC) or, as control, from A's own node N0 GPU 1 (the shared-sender case of
+every earlier block). HCA LIDs 0xd2 / 0xde / 0xe1, SM LID 0xba; the switch path between them is not observable from the hosts.
+
+| neighbour | from | A median / p99 (ms) | ratio to measured C/2 | B GB/s | reading |
+|---|---|---|---|---|---|
+| 1 GB continuous, 1 QP | N1 (incast) | 43.5 / 43.8 | **1.00** | 11.4 | per-sender half at the receiver |
+| 1 GB continuous, **4 QPs** | N1 (incast) | **43.5 / 44.0** | **1.00** | 11.4 | **lane multiplication by another sender takes nothing** |
+| 1 GB continuous, **8 QPs** | N1 (incast) | **43.5 / 44.0** | **1.00** | 11.4 | same |
+| 4 QPs paced to C/2 | N1 | 41.7 / 42.1 | 0.96 | 6.1 | |
+| bursts 50 ms on/off (1 GB msgs, ≈ 95 % busy) / 250 ms on/off | N1 | 43.4 / 45.3 ; 43.3 / 44.1 | 1.00 ; 1.00 | 10.7 ; 6.4 | no burst effect |
+| 4 MB messages continuous | N1 | 39.2 / 39.8 | 0.90 | 9.2 | gap filling, as before |
+| A on SL 1 vs 4-QP B on SL 0 | N1 | 38.0 / 39.6 | 0.88 | 11.1 | class gives A slightly more than half |
+| B from the receiver node N2 → N1 (A's receiver sending) | N2 | 22.2 / 23.7 | 0.51 | 10.7 | full duplex: receiver's egress is free |
+| **control: 1 GB continuous, 1 QP** | **N0 (shared sender)** | 43.5 / 44.7 | 1.00 | 10.1 | two-node result reproduced |
+| **control: 4 QPs** | **N0 (shared sender)** | **102.4 / 103.8** | **2.36** (1/5 of the wire) | 10.4 | the per-QP effect, as in §3 and the first campaign |
+| B from N1 **and** B2 from N0 (three flows into N2) | both | 86.6 / 87.5 | 2.00 (1/4 of the wire) | 6.1 + … | A shares N0's egress with B2 per QP (1/2) and N2's ingress with N1 per sender (1/2 of that) |
+
+**Result (memo Q7).** The two-node findings generalise with one important refinement: **per-queue-pair arbitration is a property of the
+shared sending HCA, not of the fabric or the receiver.** When the lane-multiplying neighbour sends from another node into the same
+receiver, the victim gets exactly its per-sender half whatever the neighbour's QP count (1, 4 or 8 lanes: 43.5 ms, ratio 1.00 to
+the paced reference), and neither burstiness nor message size nor a service level changes that by more than ±10 %. The whole
+lane-multiplication problem of §3–§4 is reproduced on the same trio the moment the neighbour moves onto the victim's node (4 QPs
+from N0: 102 ms, 1/5 of the wire). With both present, the victim pays both arbiters in sequence (1/4). **Where the receiver-side
+arbiter sits cannot be established from end hosts** (switch egress port towards N2, or N2's HCA receive side; both are credit-based
+on InfiniBand and both would be per-input-port / per-source fair); the hosts' counters show only the result. The consequence for a
+disaggregated deployment: a decode node fed by several prefill nodes is protected per prefill node by the fabric; a prefill node
+whose NIC is shared by several tenants' engines (or by a tenant and another tenant's bulk traffic) is where tenant-level mediation
+is needed — and it is the sender side, where Justitia-style pacing and the KV engine's own queue pairs live. **Evidence.** 14 runs,
+43 clean arrivals each, per-process NCCL logs (transport and QP count), neighbour rows, 5 ms NIC samples on all three nodes.
+**Limitations.** One repetition; non-exclusive nodes (one other user's single-GPU job on N0 and on N1); three GPUs per node, so
+the N0-side neighbour used GPU 1 (NIC-local on these nodes) and B2's receiver GPU 2; two senders only (no larger fan-in); no
+RoCE; the first two attempts at this block failed for harness reasons (`ANOMALIES.md`) and were not measurements.
 
 ## 9. Limitations
 

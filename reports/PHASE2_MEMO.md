@@ -38,7 +38,12 @@ P/D-disaggregated serving, or is coordination between communication and inferenc
    from 22 to 34 % by shifting delay onto the long requests; tenant-level fairness alone reaches the noise floor (1.2 %);
    combining both equals fairness alone at δ ≥ 50 ms and is slightly worse at 25 ms. Uncontended, the policies move short-request
    first tokens by ≤ 50 ms either way (§6). (PHASE2_REPORT §7; job 18386530.)
-7. **Do the findings generalise to multiple sender nodes?** — pending (`p2_incast.sbatch`, block b13).
+7. **Do the findings generalise to multiple sender nodes?** — Yes, with a refinement that matters for where to put a mechanism:
+   per-QP arbitration belongs to the shared *sending* HCA. A 1-, 4- or 8-QP neighbour sending from a third node into the victim's
+   receiver leaves the victim exactly its per-sender half (ratio 1.00 to the measured C/2 time, bursts and message sizes
+   irrelevant); the same 4-QP neighbour on the victim's own node takes 4/5 of the link (102 ms vs 43). Incast at the receiver is
+   benign on this HDR fabric; the shared sender NIC is the place to mediate. Whether the receiver-side arbiter is the switch port
+   or the receiving HCA cannot be told from the hosts. (PHASE2_REPORT §8; job 18392997, three nodes.)
 8. **Simplest mechanism that solves the measured problem?** — Make the arbiter's unit the tenant instead of the queue pair: either
    a fabric service level per tenant class (zero cost, complete, but classes are scarce and protect only against other classes)
    or sender-side aggregate pacing of each tenant to its entitlement with a bounded burst allowance (Justitia's token bucket,
