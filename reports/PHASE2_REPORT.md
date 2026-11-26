@@ -251,7 +251,50 @@ cost the same as continuous") are consistent with this; the label was wrong. Pha
 harness's burst pattern lets sender and receiver choose windows from their own clocks and the two sides diverge at that scale
 (`processed_results/ANOMALIES.md`).
 
-## 6. RQ5 (continued) — controlled sequences and transfer-order policies *(pending: plan `sched`)*
+## 6. RQ5 (continued) — controlled sequences and transfer-order policies (plan `sched`, job 18386530, della-l09g3 → della-l09g6, non-exclusive, uncontended)
+
+*(analysis/p2_sequences.py; processed_results/p2_sched_sequences*.csv/.md; figure p2_sched_sequences.png)*
+
+**Configuration.** One request per "tenant" at an exact time (open loop), 32 output tokens; L = 8192-token request (1.15 GB of KV,
+~0.71 s forward), S = 512 tokens (78 MB), M = 2048 (300 MB); no network neighbour. Scenarios: s0 S alone; s1 L alone; s2 S at
+L + 0.10 s (early in L's prefill); s3 S at L + 0.60 s (late in L's prefill); s4 S at L + 0.84 s and s5 at + 0.90 s (during L's KV
+transfer, 0.71–0.81 s); s6 three S at + 0.82 / 0.85 / 0.88 s; s7 S at + 0.30 and M at + 0.50; s8 S then L 50 ms later; s9 two L
+50 ms apart, S at + 0.95 s; s10 L, S at + 0.40 and + 0.95 s. The same 25-request sequence was replayed under seven sender
+configurations: SGLang's default order (twice, 20 min apart), and the dispatcher with `spread=1` ordering the active requests'
+32 MB sub-batches fifo / round-robin / shortest-remaining-first / earliest-deadline / least-slack.
+
+**Short requests' first-token excess over the same request alone (ms):**
+
+| scenario (arrival of S relative to L) | default | default (repeat) | fifo | rr | srtf | edf | slack |
+|---|---|---|---|---|---|---|---|
+| s2: +0.10 s, during L's prefill | **659** | 683 | 673 | 649 | 701 | 691 | 653 |
+| s3: +0.60 s, during L's prefill | 177 | 176 | 175 | **128** | 138 | 139 | 190 |
+| s7: +0.30 s, during L's prefill (M follows) | 559 | 580 | 589 | 597 | 586 | 588 | 588 |
+| s10: +0.40 s, during L's prefill | 379 | 381 | 379 | **335** | 341 | 343 | 355 |
+| s9: +0.95 s, behind two L (2.3 GB queued) | 537 | 528 | 537 | 507 | **494** | 498 | 537 |
+| s4: +0.84 s, during L's KV transfer | 1 | 2 | 1 | 5 | −8 | 2 | −6 |
+| s5: +0.90 s, during L's KV transfer | 0 | 0 | −2 | −7 | 0 | 2 | 0 |
+| s6: three S during L's KV transfer | 26 / 7 / 27 | 27 / 10 / 32 | 24 / 14 / 24 | 29 / **44** / 34 | 27 / **42** / 32 | 25 / 10 / 32 | 26 / 8 / 30 |
+| s8: S arrives 50 ms *before* L | −1 | 1 | −4 | 22 | −1 | 1 | −1 |
+| s10 second S: +0.95 s | −1 | 1 | −2 | 1 | 4 | 5 | −4 |
+
+Long requests pay nothing for any policy except where two long requests queue (s9: +570–700 ms for both under every policy, the
+second L's forward waiting for the first) and s7 (+90–100 ms: L's remainder chunk is co-batched with the M request).
+
+**Reading (confirms §1 with controlled timing).** (i) A short request that arrives while the long request's 8192-token chunk is in
+its forward pass waits for that forward to end — 660–700 ms when it arrives early, 130–190 ms when late — under *every* sender
+policy: the wait is in the prefill scheduler, and the KV sender's order cannot touch it. (ii) A short request that arrives while the
+long request's 1.15 GB transfer is on the wire is **not delayed at all** (+1…+5 ms): its own 50–80 ms forward runs while the 101 ms
+transfer completes, and by the time its KV is ready the sender is free. Even three short requests during the transfer lose at most
+27–32 ms. (iii) Request-level transfer ordering therefore buys 30–50 ms at best (s3, s10, s9 under rr / srtf / edf — the KV-FIFO
+share of the stall) and can cost 20–40 ms (s6, s8 under rr / srtf: interleaving two active transfers delays the one that would have
+finished first), with no effect on the dominant term. (iv) The repeat of the default order reproduces every scenario within 5–25 ms.
+**Memo Q5**: the short-request blocking in SGLang is prefill admission behind a running 8192-token chunk, with a ≤ 50 ms
+KV-sender FIFO component; its remedy is on the compute side (smaller prefill chunks or admission between chunks — plan `chunk`),
+not in the transfer engine. **Evidence.** 7 × 25 requests, per-request stage split (sequence tables), sender log with policy tag
+per transfer (`S_*_della-l09g3.kvlog.csv`; 204 of 528 fifo sub-batches were issued with two requests active, so the dispatcher
+did see concurrent requests). **Limitation.** Uncontended only; under a lane-multiplying neighbour the transfer stage is 4x longer
+and the FIFO component grows accordingly (§7, H6 designs).
 
 ## 7. RQ6 — hierarchical scheduling *(pending: plan `sched`)*
 

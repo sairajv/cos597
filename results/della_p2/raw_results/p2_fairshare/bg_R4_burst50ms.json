@@ -1,0 +1,1 @@
+{"_duration_s":130,"_label":"1 QP bursts 50 ms on / 50 ms off (50 % average), 256 MB messages","_env":{"NCCL_NET_GDR_LEVEL":"SYS","NCCL_P2P_DISABLE":"1","NCCL_SHM_DISABLE":"1","NCCL_IB_HCA":"mlx5_0"},"_nic_sample_ms":5,"B":{"src_gpu":1,"dst_gpu":1,"pattern":"burst","burst_s":0.05,"idle_s":0.05,"bytes":268435456}}

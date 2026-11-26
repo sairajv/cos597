@@ -15,9 +15,11 @@ P/D-disaggregated serving, or is coordination between communication and inferenc
    baseline). (PHASE2_REPORT §3; job 18385528.)
 3. **Does enforcing fair tenant bandwidth eliminate them?** — pending (plan `fairshare` M2_*, harness b12).
 4. **Is average bandwidth sufficient, or does short-term predictability matter?** — pending (plan `fairshare` R4_*, M2_qp4_burst50; harness b11).
-5. **What causes the short-request blocking observed in SGLang?** — *answered from frozen data* (PHASE2_REPORT §1): 76 % prefill
-   scheduling (no admission while the 8192-token chunk's forward runs), 20 % longer forward, 4 % KV-sender FIFO; to be confirmed
-   with the instrumented sender (plan `sched`, `chunk`).
+5. **What causes the short-request blocking observed in SGLang?** — Prefill admission, not the KV sender: a short request arriving
+   while an 8192-token chunk is in its forward pass waits for that forward (660–700 ms early in it, 130–190 ms late in it) under
+   every transfer-order policy; one arriving during the long request's KV transfer is delayed 1–5 ms. The KV-sender FIFO
+   contributes ≤ 50 ms uncontended (4 % of the excess in the frozen runs). The first campaign's "FIFO in the KV sender, 0.7 s"
+   is corrected. (PHASE2_REPORT §1, §6; frozen runs + job 18386530.)
 6. **Does request-level scheduling add value beyond tenant fairness?** — pending (plan `sched` H6_*, S_*).
 7. **Do the findings generalise to multiple sender nodes?** — pending (`p2_incast.sbatch`, block b13).
 8. **Simplest mechanism that solves the measured problem?** — pending.
