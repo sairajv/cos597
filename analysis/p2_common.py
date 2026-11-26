@@ -29,16 +29,24 @@ def parse_finish(path):
         rows.append(r)
     return pd.DataFrame(rows)
 
+def read_kvlog(paths):
+    """The sender log is 'kind,t_mono,t_wall,pid,room,<json>' with an UNQUOTED json field that contains commas: split each
+    line on the first five commas only."""
+    rows = []
+    for f in paths:
+        for line in open(f, errors="ignore"):
+            parts = line.rstrip("\n").split(",", 5)
+            if len(parts) < 6 or parts[0] == "kind": continue
+            try: d = json.loads(parts[5]) if parts[5].startswith("{") else {}
+            except Exception: d = {}
+            rows.append(dict(kind=parts[0], t_mono=float(parts[1]), t_wall=float(parts[2]), pid=parts[3], room=parts[4], d=d))
+    return pd.DataFrame(rows) if rows else None
+
 def parse_kvlog(cond, D):
     """per room: enqueue, start, end, bytes, sub-batch count/rates, policy; from the prefill node's kvlog"""
-    frames = []
-    for f in glob.glob(f"{D}/{cond}_*.kvlog.csv"):
-        try: k = pd.read_csv(f, dtype={"room": str})
-        except Exception: continue
-        if len(k): frames.append(k)
-    if not frames: return None
-    k = pd.concat(frames); k = k[k["kind"].isin(["enq", "deq", "start", "sub", "end", "xfer", "meta"])].copy()
-    k["d"] = k["data"].map(lambda s: json.loads(s) if isinstance(s, str) and s.startswith("{") else {})
+    k = read_kvlog(glob.glob(f"{D}/{cond}_*.kvlog.csv"))
+    if k is None: return None
+    k = k[k["kind"].isin(["enq", "deq", "start", "sub", "end", "xfer", "meta"])].copy()
     rows = {}
     for _, r in k.iterrows():
         room = str(r["room"]); d = r["d"]; e = rows.setdefault(room, dict(room=room, kv_bytes=0.0, kv_nsub=0, kv_subs=[], kv_wait_ms=np.nan, kv_xfer_ms=np.nan, kv_policy="", kv_rate_set=np.nan))
