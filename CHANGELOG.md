@@ -15,6 +15,21 @@ Newest first. Record every change of substance: new experiments, changed code, c
   Prompt buckets in `analysis/p2_common.py` generalised to 512–32768 (Phase II re-analysis unchanged, checked). Submitted: 18398452
   (b14v+b14+b14x), 18398453 (replicate, non-exclusive), 18398454 (replicate, `--exclusive`, suffix `_excl`), 18398455 (burst).
 
+* 23:10–00:40 (26 Nov) **Phase III results, first round.** Harness b14/b14x/b14d (18398452, 18399786): burst-duration boundary —
+  a 4-QP neighbour's windows ≤ 25 ms leave a 256 MB victim (43 ms at C/2) at or below its fair-share time at line-rate amplitude
+  (depth 4), 50 ms costs ≤ +22 ms, ≥ 100–250 ms the per-QP plateau (+44; 8 QPs +84) for the half of transfers inside a window; 1 QP
+  harmless at every duration; threshold scales with the victim transfer (64 MB: 25 ms; 1 GB: 250 ms); amplitude at equal average
+  does not matter.  Serving burst sweep (18398455): tokens > 50 ms 0 / 0 / 0 / 0.6 / 12 / 29 / 35 % for 10 … 1000 ms windows; > 100 ms
+  0 up to 250 ms.  Replication on one pair (18398453, non-exclusive): every Phase II finding reproduces (4 QPs 87 % > 50 ms, 8 k +248
+  ms; 8 QPs 91 %; chunk 2048 → +51 ms).  Exclusive twin 18398454 started at 23:02 (first exclusive two-node allocation of the project).
+  Models (analysis/p3_models.py, lane weight w = 1.3): on held-out windows and the second pair Model C predicts violation fractions
+  within 3.6 / 1.7 / 2.9 points at δ = 50 / 100 / 250 (A: 10 / 8 / 4; B: 5 / 5 / 3); the prospective medians are biased by a within-tenant
+  admission coin-flip for short requests (PHASE3_REPORT §5).  New: analysis/p3_burst.py, p3_figures.py, p3_bottleneck.py,
+  p3_optimize.py (H1 grid), scripts/p3_analyse.sh; harness block b15 (three-node bottlenecks, job 18400721), NVLink burst block
+  (benchmarks/contention/run_p3_nvlink.py, tenants.py `burst` pattern and `pace_gbps`, job 18400888); serving plans chunk (18399938–40),
+  rate (18399941), admit (`--schedule-policy shortest-prefill-first`, 18400204).  Integrator bug found and fixed in p3_models
+  (float residue at a cycle boundary stalled the service loop; verified against fine-step integration).
+
 ## 2026-11-25 — Phase II (branch `phase2`, results in `results/della_p2/`)
 
 * 21:00–21:25 **fairshare2 (18391211)** closes the campaign: a 4-QP neighbour at the same ~5.5 GB/s average costs nothing when smooth
