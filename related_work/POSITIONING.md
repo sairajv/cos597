@@ -147,3 +147,28 @@ Collected from the notes (each note has the full list):
 * Numbers quoted from pull-request bodies and RFCs are their authors' measurements, not reproduced.
 * SGLang changes daily: file and line references are for release 0.5.23 and for `main` at the commits named in
   the notes.
+
+## 6. Phase II update (2026-11-25): what the measurements say about each mechanism
+
+Ledger rows: [evidence_ledger_phase2.csv](evidence_ledger_phase2.csv); mechanism matrix: [PHASE2_MECHANISMS.md](PHASE2_MECHANISMS.md);
+evidence: [../reports/PHASE2_REPORT.md](../reports/PHASE2_REPORT.md).
+
+* **Isolated baseline (FairInference's missing communication term).** A measured isolated fair-share execution for a tenant with
+  dedicated GPUs and a C/2 share of the link is constructible (software pacing of the KV sender, ≤ 4 % rate error, no measurable
+  overhead, repeat-to-repeat floor p99 +14 ms) and differs from the additive estimate by 39 ms per 8 k request. Against it the
+  only neighbours that violate are lane multipliers. This extends the contract to partitioned GPUs + shared link; it does not
+  reproduce FairInference's single-GPU theorem.
+* **Justitia-style aggregate mediation is sufficient between tenants** here: pacing the neighbour's aggregate to its entitlement
+  (or a fabric service level) removes all violations. The one caveat Justitia's design parameters already contain — the token
+  bucket's burst allowance — is where equal-average fairness fails: a lane-multiplying neighbour bursting for 250 ms at the same
+  average takes the victim to 1/5 of the wire for those bursts. "Tenant-aware RDMA mediation" remains not novel; the measured
+  statement of its sufficiency for a per-token bound in a real P/D deployment is new.
+* **Deadline/slack-aware ordering (Nuska, D3/PDQ/pFabric class) adds nothing to isolation** in this setting: it redistributes
+  delay among the tenant's requests, cannot create bandwidth, and the within-tenant stall it would address is 4 % of the problem
+  (the rest is prefill admission). Nuska's objective (SLO attainment) is different and untouched by this.
+* **Transfer chunking (TENT, Justitia) is the wrong lever for the dominant stall**; the *prefill* chunk size is the lever that
+  changes the tenant's network exposure (4x), which is a GPU–communication coupling that neither the networking papers nor
+  FairInference model.
+* **FairBatching-style admission** is the mechanism the dominant within-tenant term calls for (admission between chunks), which
+  none of the communication mechanisms can provide.
+* **TENT** remains untested (no code in the pinned wheel).
