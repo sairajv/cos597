@@ -591,6 +591,32 @@ the floor.  **What would support the candidate:** path-share pacing restores A's
 problem (Bertsekas–Gallager; and D3/PDQ compute path rates); the contribution would be the demonstration that per-link tenant
 entitlements do not compose and that the KV path needs path-level entitlements, not the allocation algorithm.
 
+**Result, four nodes (b18, job 18407958, N0 = della-l08g5, N1 = della-l08g6 [both leaf tor-l08], N2 = della-l09g5 receiver, N3 = della-l09g6
+[both tor-l09]; C = 12.24 GB/s; one run per condition; `p3_b18_summary.md`, fig_p3_12_xnode_b18).**  References: A alone 21.9 ms,
+paced 1/3 65.0 ms, paced 1/4 86.6 ms.
+* *Two sources from other nodes* (B1 from N1, B3 from N3, one flow each): A at **0.34** of C (predicted 1/3 by both models); B1 and B3
+  equal at 5.71 GB/s.  The per-source rule of §11 holds for three single-flow sources.
+* *Egress shared with a flow to another destination* (B2 N0 → N3): A at 0.51 (per-QP egress with w = 1.3 predicts 0.57, equal 0.50);
+  adding B1 into N2 from N1: A at 0.46 (predicted 0.50) — a flow that does not enter A's receiver costs A only the egress share, as predicted.
+* *Three sources into N2 with N0 carrying two flows* (A + B2 from N0, B1 from N1, B3 from N3): A at **0.27** — per-link composition
+  predicts 0.19 (N0 one third of the ingress, A 0.565 of it), equal-weight path max-min 0.25.  The neighbours' shares while A is idle are
+  the informative part: **B1 0.50, B2 0.24, B3 0.26** — not the 1/3 each of the per-source rule.  B2 and B3 both land on N2's *GPU 2*
+  (different source nodes), B1 alone on GPU 1: the split is exactly one half per *destination GPU* (or per receiving process), halved again
+  inside GPU 2.  b15 could not separate the two readings (its three flows had distinct destination GPUs, and only N0 carried two flows:
+  per-source and per-destination agree there).  During A's transfers the per-destination reading gives A one third (its own GPU);
+  the measured 0.27 is below that (transfer ramp-up over 77 ms, or a residual per-QP effect; one run).
+* *Path-share pacing* (B1, B2, B3 each paced to C/4): A at **0.37**, above its 1/4 entitlement (paced-1/4 reference ratio 0.68) and above
+  both predictions (0.25 / 0.28): three paced flows at 3.06 GB/s each leave C/4 of the wire, and the 32 MB pacing chunks leave gaps that an
+  intermittent victim fills.  The mechanism meets the entitlement here, but so would any pacing that leaves ≥ C/4 free; the
+  interesting failure (B2 → C/2 alone) is in the three-node block b17 (two repetitions, below).
+**Follow-up queued (b18b, job 18410724, four nodes, two repetitions):** three discriminators between "per source node" and "per
+destination GPU" at the receiver — B2 moved onto GPU 1 with B1 (per-destination: B1 + B2 share one half, B3 alone one half; per-source:
+1/3 each), B1 and B3 both into GPU 1 without B2 (per-destination: A 1/2; per-source: 1/3), B1 into A's own GPU 0 (per-destination: A 1/4;
+per-source: 1/2), plus a repeat of the three-source run.  Whichever reading wins, the predictor in `p3_bottleneck.py` (`predict_graph`,
+a fixed-point bottleneck-structure iteration over every node's egress and ingress, which reproduces both closed forms of §11 on every
+b15 run) only needs the grouping key at the ingress changed; the composition statement — per-resource shares multiply along the path,
+the receiver does not know the sender's lanes — is unchanged.
+
 ### 12.3 The token-bucket allowance in the harness (block b20, job 18409617, della-l08g6 → della-l09g5, C = 12.24 GB/s; block b20b, job 18410215, pending)
 
 **Setting.** Victim A: 256 MB random arrivals on one QP, reference A alone paced to C/2 (43.4 ms per transfer).  Neighbour B: 1 GiB batches
