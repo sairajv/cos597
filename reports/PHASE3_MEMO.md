@@ -47,28 +47,57 @@ Status 2026-11-26 03:40 EST: all phases run (A–H1; H2 not built by decision); 
    enough when the receiver is shared** (A stays at 0.26) — the neighbour must be paced to its path share; bursts on either side obey the
    window law.  A per-link composition (ingress per source node, then per-QP max-min inside the node's allotment) predicts every
    measured share within 0.03, so service-curve composition works link by link — but the *entitlement* it composes is the product of
-   local shares, not a tenant-level share of the path.  (PHASE3_REPORT §11, fig_p3_9.)
+   local shares, not a tenant-level share of the path.  (PHASE3_REPORT §11, fig_p3_9.)  **H follow-up (§12.2):** replicated on a second
+   three-node set with two repetitions (shares stable to ±0.005): per-link composition predicts nine contended conditions with MAE 0.009
+   (w = 1; path max-min 0.079); **path-share pacing restores A's 1/3 (0.348) where sender-side pacing to C/2 or C/3 leaves 1/4**, and it
+   neutralises a 4-QP neighbour (0.112 → 0.318).  The real KV path does the same: unpaced 55 % of tokens beyond 50 ms (+84 ms at 8 k),
+   sender-side pacing 54 %, path-share pacing 0 % beyond 25 ms; a 4-QP neighbour +543 ms → 0 % beyond 50 ms under path-share pacing.
+   Four nodes: a flow from A's node to another destination costs A only the egress share (0.51); two single-flow sources give 1/3; three
+   sources exposed a harness artefact — two receiver processes on one GPU are time-sliced, so the receiver's keys there are per source
+   node *and* per process on a shared GPU (b18b discriminators; `predict_timeslice` MAE 0.023) — which does not arise in the serving path
+   (one decode process per GPU) but is the same lesson: every resource arbitrates by its own key, none by tenant.
 8. **Generalisation across substrates and regimes?** The boundary reproduces on a same-node NVLink pair (94 GB/s, k processes as the
    lane multiplier) point for point in units of the victim's fair-share transfer time: ≤ 25 ms windows harmless for a 45 ms transfer,
    plateau (1/5) from 250 ms, lane-equal competitor harmless; the same 256 MB that tolerates 25 ms windows on HDR100 is at its plateau at
    25 ms on NVLink because it is a 5 ms transfer there.  Time-varying per-context max-min: MAE 1.1 ms (average bandwidth 10.7).
    (§7.)  Host-staged IB flows do not contend (Della campaign); no RoCE on Della.
-9. **Is conventional tenant-level pacing sufficient?** Yes for the between-tenant term, provided its burst allowance is bounded as in
-   Q1 (≤ ~half the protected tenant's fair-share transfer time at the δ of interest); the within-tenant admission term is the prefill
-   scheduler's (Phase II) and no network mechanism touches it.
+9. **Is conventional tenant-level pacing sufficient?** Yes for the between-tenant term, provided (a) its burst allowance is bounded as in
+   Q1 (≤ ~half the protected tenant's fair-share transfer time at the δ of interest) and (b) the rate it enforces is the tenant's *path*
+   share, not its share of the first link (Q7); the within-tenant admission term is the prefill scheduler's (Phase II) and no network
+   mechanism touches it.  **Measured in H (§12.1, §12.3):** with a real second Qwen3-8B tenant (16 k prompts, 8-QP engine) the token
+   bucket binds exactly as modelled (B's transfers 5.7 → 9.6 GB/s as the allowance grows from 32 MB to ≥ 600 MB; B's KV cost +92 → 0 ms,
+   absorbed by its ~1 s decode slack), but A's violations are 0–3.5 % at δ = 50 ms at *every* allowance including unpaced: a prefill-bound
+   tenant (~1 GB/s of KV) cannot hurt a neighbour on a 12 GB/s link beyond the noise floor, so the mediator is correct but unnecessary
+   there.  The harness with a batch-sending 4-lane tenant at 25 % of the wire shows the knob: allowances ≤ 64 MB (window ≤ 21 ms, half of
+   the victim's 44 ms transfer) harmless, 128 MB partial, ≥ 256 MB the full per-lane loss (+54 … +66 ms), ≥ 512 MB = unpaced, while the
+   tenant's own batch completion falls 177 → 110 ms — the model-chosen allowance is the boundary, no sweep needed.
 10. **Does an adaptive cross-resource mechanism beat strong fixed policies?** No case for one.  H1 with the five measured profiles: a
     fixed chunk 8192 with the mediator's burst allowance ≤ 100 ms meets δ = 50 ms at 1 %; without a bounded allowance a fixed policy
     robust to 1 s windows needs chunk 1024 (+18 % prefill compute) at δ = 50 and 2048 (+6 %) at δ = 100; a model-selected configuration
     gains nothing over the best fixed one once the allowance is known.  The cheaper knob is the burst allowance of an existing
-    tenant-level mediator; adaptive chunking exists for other objectives (six systems, PHASE3_ABSTRACTIONS §3).  H2 not built.  (§8.)
+    tenant-level mediator; adaptive chunking exists for other objectives (six systems, PHASE3_ABSTRACTIONS §3).  (§8.)  **H2 built and
+    tested on request (§12):** (i) the model-chosen allowance for a real tenant — correct, unnecessary at this tenant mix (Q9); (ii)
+    path-share pacing — sufficient and strictly better than sender-side pacing, but it is the classic rate allocation computed with the
+    right (composed) entitlement, not a new mechanism; (iii) a receiver-driven credit controller against static path-share pacing (block
+    b19, below); (iv) tail-shaped prefill chunking: two-chunk tails do not help (the first chunk's KV is then the exposed one, +257 ms at
+    8 k), tail-4096-1024 lands between uniform 2048 and 1024 at uniform-2048's compute cost (+66 ms), uniform 1024 costs +21 % prefill
+    compute for its 2 %; the geometric schedule (every chunk's KV hidden under the next chunk's compute by construction; predicted +24 ms at
+    8 k at ~uniform-2048 cost) is the only candidate with headroom and is being measured (job 18414232).
 11. **Do we need a new abstraction?** Not a new *mechanism*; the translation needs the execution structure: rate + burst allowance
     (an existing contract) predicts the communication stage, and the dependency model (chunks, FIFO sender, admission) is what turns it
-    into a token guarantee.  Outcome B for the stage, C for the translation (provisional).
+    into a token guarantee.  Outcome B for the stage, C for the translation.  The H follow-up strengthened B: the one addition the data
+    asked for is a *term* in the translation, not a mechanism — the decode-side slack of the request in isolation absorbs a smaller KV
+    delay (critical-path / slack-stealing view; the rule reproduces the near-capacity violation fractions, and as a one-line addition to
+    Model C it lowers the held-out violation-fraction error at δ = 50 ms from 0.07 to 0.03, MAE 24.9 → 21.6 ms).  Kingman's G/G/1
+    formula explains the direction of the sender-FIFO tail growth but over-predicts the wait ratio 2× (§12.4).
 12. **Strongest defensible contribution vs FairInference, Justitia, Nuska, TENT?** The measured translation from a communication
     service contract to FairInference's token contract in a real P/D deployment: the burst-duration boundary relative to the tenant's
     largest fair-share transfer, the demonstration that average bandwidth cannot and bounded service lag alone cannot (once prefill is
     chunked) predict it, and a small dependency-aware model that does, validated prospectively on held-out windows and chunk sizes;
-    plus the within-tenant admission effects that no communication mechanism reaches.
+    plus the within-tenant admission effects that no communication mechanism reaches.  After H: plus the composition result with its
+    mechanism-level test — per-link shares multiply along the path, each resource arbitrating by its own key; pacing to the composed
+    (path) share restores the token contract in the real deployment where pacing to the first-link share does not — and the negative
+    result that a real KV tenant at this link speed does not need a mediator at all.
 
 **Recommendation: B — compositional isolation paper.**  Existing resource-level abstractions — tenant-level pacing with a bounded
 burst allowance (Justitia's token bucket), per-QP / per-source max-min as the measured service law, latency-rate service curves — can
@@ -85,4 +114,10 @@ admission-between-chunks and request-level transfer ordering do not touch the ne
 bounded lag for chunked prefill; path-level max-min; adaptive chunking; near-capacity insensitivity where the decode stage absorbs the
 delay) are part of the contribution.  Not **A** because the translation needs more than deployment conditions; not **C** because no
 mechanism beat a static rate-and-burst configuration; not **D** because the measured boundaries and the model's held-out accuracy are
-not in prior work.
+not in prior work.  **The H follow-up does not change the recommendation:** both candidate mechanisms were built and measured; the
+allowance mediator is correct but unnecessary for a real tenant at this link speed, and path-share pacing is sufficient but is the
+classic allocation with the composed entitlement.  Two things were added to the paper's content, not to its mechanisms: the per-request
+decode-slack term in the translation (held-out violation error 0.07 → 0.03) and the replicated composition experiment with its serving
+counterpart (sender-side pacing 54 % vs path-share pacing 0 %).  Geometric chunking (job 18414232) and the receiver-driven credit
+controller (b19) are reported in PHASE3_REPORT §12 as they complete; neither would move the recommendation unless the geometric schedule
+measures as predicted, in which case it is one more static configuration the model selects, not an adaptive mechanism.
