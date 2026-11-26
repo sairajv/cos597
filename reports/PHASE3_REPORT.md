@@ -41,6 +41,11 @@ above: 10.7, i.e. line rate for 4 QPs).  The 5 and 10 ms points of b14 are there
 GB/s instead of ~6); block b14d repeats them with `depth = 4` (four messages outstanding, CUDA-event completion) — job 18399786.
 Realized loads are reported with every burst condition and no condition is called "equal average" unless its average is.
 
+**Depth 4 (block b14d, job 18399786, della-l08g4 → della-l08g6, C = 12.2 GB/s).** With four messages outstanding the generator reaches
+line rate inside every window: in-burst 11.4 / 11.7 / 11.9 / 11.8 / 11.7 GB/s and average 5.4 / 5.7 / 5.7 / 5.6 / 5.7 GB/s for 5 / 10 /
+25 / 50 / 100 ms windows (duty 0.48–0.49, realized on-window means 4.8 / 9.7 / 23.9 / 47.7 / 96.1 ms, NIC samples above C/2 in 94–99 %
+of the on-window samples at ≥ 10 ms).  The generator is therefore validated from 5 ms to 1 s at 50 % duty and line-rate amplitude.
+
 ## 2. B2 — burst-duration isolation boundary in the harness (blocks b14, b14x, job 18398452; C = 12.24 GB/s GPUDirect, `NET/IB/0/GDRDMA`)
 
 *(analysis/p3_burst.py; tables processed_results/p3_b14_runs.csv, p3_b14_transfers.csv; figures fig_p3_b14_boundary.png, fig_p3_b14_validation.png)*
@@ -74,6 +79,22 @@ above the 1/5 of a saturating neighbour because the bursting neighbour runs at 1
 δ ≤ 40 ms is therefore a step from 0 to ~0.5 between 25 and 250 ms, and 0 for δ ≥ 50 ms at every duration — the plateau is bounded
 by the per-transfer loss, not by the burst length.
 
+**Short windows at line-rate amplitude (b14d, depth 4; same victims and references, C = 12.2 GB/s, paced-half 43.5 / 10.6 ms).**
+
+| neighbour window | 256 MB victim, 4 QPs: excess p95 / max (ms) | 256 MB, 8 QPs | 64 MB victim, 4 QPs |
+|---|---|---|---|
+| 5 ms (avg 5.4–5.6 GB/s) | −6.6 / **−6.2** | −6.0 / −5.6 | −0.9 / −0.7 |
+| 10 ms (5.7) | −5.6 / −5.2 | | +3.3 / +6.7 |
+| 25 ms (5.7–5.8) | +0.6 / **+0.9** | +0.4 / +0.5 | **+11.7 / +13.6** (plateau) |
+| 50 ms (5.6) | **+22.3** / +22.5 | | |
+| 100 ms (5.7) | +49.1 / +56.0 (plateau; in-burst 11.7 GB/s leaves the victim 2.6 GB/s) | | |
+
+The depth-1 conclusion stands at full amplitude: a 4- or 8-QP neighbour at 50 % duty and line rate is harmless to a 256 MB
+transfer (43 ms at C/2) for windows up to 25 ms, costs about half the plateau at 50 ms and the plateau from 100 ms; a 64 MB transfer
+(10.6 ms) is harmless at 5 ms, pays +7 ms (max) at 10 ms and the plateau at 25 ms.  **Rule of thumb (empirical, this fabric):
+windows shorter than ~half the protected transfer's fair-share time cost nothing measurable; windows longer than the transfer
+cost the full per-QP loss for the fraction of transfers that start inside a window.**
+
 **QP count, transfer size, amplitude (b14x).**
 
 | victim | neighbour | window 25 ms | 100 ms | 250 ms | 1000 ms |
@@ -95,11 +116,11 @@ is below its entitlement for as long as the window lasts whatever the neighbour'
 transfers an idle link; lowering the duty to 25 % at full amplitude leaves the plateau and lowers the fraction that pays (0.2 vs 0.5).
 Burst *duration relative to the victim's transfer* is the variable, not the average load and not the amplitude.
 
-**Trace-driven model check (per victim transfer, 1 420 transfers, 24 conditions).** Time-varying per-QP max-min — tenant at
+**Trace-driven model check (per victim transfer, 2 022 transfers, 36 conditions incl. b14d).** Time-varying per-QP max-min — tenant at
 C·w/(w+k) while the neighbour's realized window is on, C while off, integrated over the transfer from its actual start (w = 1.3
-from the serving calibration) — predicts completion with MAE **6.7 ms**, median error +1.4, p95 +21.5 (worst: 8-QP long bursts, where
-the victim gets somewhat more than its lane share).  Average bandwidth (Model A: rate = max(C − avg, lane share)) has MAE 19.4 ms and
-p95 error 86 ms: it predicts zero excess for every 50 % neighbour and misses the whole plateau.  (`p3_b14_summary.md`.)
+from the serving calibration) — predicts completion with MAE **5.4 ms**, median error +0.5, p95 +21.5 (worst: 8-QP long bursts, where
+the victim gets somewhat more than its lane share).  Average bandwidth (Model A: rate = max(C − avg, lane share)) has MAE 15.8 ms and
+p95 error 70 ms: it predicts zero excess for every 50 % neighbour and misses the whole plateau.  (`p3_b14_summary.md`.)
 
 **Evidence.** 40 runs, 43 (29) clean arrivals each; per-message and per-burst neighbour records; 5 ms NIC samples on both nodes;
 `NET/IB/0/GDRDMA` in every run; references in the same job.  **Alternatives.** The plateau's 2.9 GB/s (vs 2.5 saturating) could be
@@ -165,4 +186,5 @@ the serving boundary at ≤ 100 ms is in any case 0 % at δ ≥ 50 with the 8 k 
 1. Non-exclusive nodes so far (one other user's single-GPU job per node in every job; foreign traffic recorded per run); the exclusive
    replication job is queued and will be kept pending while the queue allows.
 2. One repetition per harness point; serving conditions one run each with an in-job baseline and its repeat.
-3. The 5 / 10 ms harness points of b14 have reduced in-burst amplitude (one outstanding message); b14d repeats them with depth 4.
+3. The 5 / 10 ms harness points of b14 have reduced in-burst amplitude (one outstanding message); b14d repeated them with depth 4 at
+   line rate (same conclusion).  The serving burst sweep (§3) used depth 1, so its 10–50 ms conditions carry 3.3–4.4 GB/s average.
