@@ -2,6 +2,24 @@
 
 Newest first. Record every change of substance: new experiments, changed code, corrected claims.
 
+## 2026-11-26 — Phase III H follow-up (branch `phase3`, results in `results/della_p3h/`, unfrozen; report §12)
+
+* 05:00– **Two candidate mechanisms and seven classical ideas queued** after the campaign closed (user request).  New results directory
+  `results/della_p3h/` (`.jobs_submitted.txt`).  Code: token bucket across transfers (`burst_bytes`) and file-driven dynamic pacing
+  (`pace_file`, `credit_controller.py`) in `xnode_tenants.py`; blocks b17 (3 nodes, path-share pacing, 2 reps), b18 / b18b (4 nodes),
+  b19 (receiver credits), b20 / b20b (allowance sweep) in `run_xnode_sweep.py`; serving plans `tenants` (second Qwen3-8B stack, helpers
+  `launch_stack_b` / `run_cond2`), `path` (3 nodes), `shape` (per-batch `chunked_prefill_size` injector `patch_scheduler` in
+  `dnf_kv_sched.py`); analyses `p3_allowance.py`, `p3_shape.py`, `p3_tenants.py`, `p3_theory.py`, `p3_allow_harness.py`,
+  `p3_bottleneck.py` (general bottleneck-graph predictor `predict_graph`, `DNF_P3_BLOCK`), `p3_models.py` model S (C + decode slack).
+* **Fixes:** second router crashed on the shared Prometheus port 29000 (`pd_launch_xnode.sh`: port = LB port + 21000; tenants job
+  18408232 failed, resubmitted 18410048).  b20's neighbour load equalled its pace (bucket never refilled, bistable sweep; knee at the
+  predicted 515 MB); b20b repeats at half the pace (18410215).
+* **Results so far:** b17 (18407957): sender-only pacing leaves A at 1/4, path-share pacing restores 1/3 (0.348; with a 4-QP B2 0.318 vs
+  0.112 unpaced); per-link composition predicts all nine conditions with MAE 0.009 (w = 1) / 0.026 (w = 1.3), path max-min 0.079.
+  b18 (18407958): two single-flow sources per-source (0.34 vs 1/3); three sources split 1/2 : 1/4 : 1/4 = per destination GPU, not per
+  source node (b18b discriminators queued, 18410724).  Model S held-out MAE 21.6 ms (C 24.9), δ = 50 violation error 0.03 (C 0.07).
+  Kingman over-predicts the sender wait ratio 2×; the decode-slack rule reproduces the near-capacity violation fractions.
+
 ## 2026-11-25 — Phase III (branch `phase3`, results in `results/della_p3/`)
 
 * 22:30–23:10 **Phase III started** (plan: `reports/PHASE3_PLAN.md`; status: EXPERIMENT_STATUS §E). Burst generator repaired in
