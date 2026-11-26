@@ -13,7 +13,8 @@ Newest first. Record every change of substance: new experiments, changed code, c
   on 8 k prompts (PHASE3_REPORT §12.4, memo item 10 amended).
 * Layer-wise KV transfer: not in any SGLang release (open roadmap item; PRs #19931 / #23515 / #28529 closed unmerged); PR #28529's fork branch
   installed in `venvs/sglang-lp` (sglang dev @ 2c88fb2, torch 2.11, flashinfer 0.6.12); smoke test 18449960: engages (post-forward transfer
-  1156 → 0.84 MB), outputs identical, composes with chunked prefill; crossed comparison 18450553 submitted (`p4_lp_cross.sbatch`).
+  1156 → 0.84 MB), outputs identical, composes with chunked prefill; crossed comparison 18450553 done (`p4_lp_cross.sbatch`): LP removes the chunk-2048 contention seen against the unpaced control (2 k TTFT
+  +40 → +1 ms) but costs +120–370 ms at the 8 k p95; conclusion unchanged.  **results/della_p4 frozen** (2497 files); check_repo step 6f.
 
 ## 2026-11-26 — Phase III H follow-up (branch `phase3`, results in `results/della_p3h/`, unfrozen; report §12)
 
