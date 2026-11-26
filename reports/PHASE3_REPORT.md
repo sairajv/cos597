@@ -472,10 +472,10 @@ passed the flag to both servers and the decode server rejected it (ANOMALIES).)*
 | scenario | SPF, chunk 8192 | SPF, chunk 2048 | FCFS 8192 (Phase II) | FCFS 2048 (Phase II) |
 |---|---|---|---|---|
 | s2S: 0.10 s into a long prefill | +658 (wait 610) | **+567** (wait 71, forward 344) | +659…+683 | +678 |
-| s3S: 0.60 s into it | +178 | +184 (wait 161) | +176…+177 | +202 |
-| s7S: 0.30 s into it (M follows) | +558 | +525 (wait 28, forward 397) | +559…+580 | — |
-| s10S: 0.40 s into it | +375 | +376 (wait 132, forward 297) | +379…+381 | +381 |
-| s9S: behind two long requests | +536 | +537 (wait 118, forward 393) | +528…+537 | — |
+| s3S: 0.60 s into it | +161 (wait 114) | +184 (wait 161) | +176…+177 | +202 |
+| s7S: 0.30 s into it (M follows) | +584 (wait 419) | +525 (wait 28, forward 397) | +559…+580 | — |
+| s10S: 0.40 s into it | +360 (wait 313) | +376 (wait 131, forward 297) | +379…+381 | +381 |
+| s9S: behind two long requests | +518 (wait 471) | +537 (wait 118, forward 393) | +528…+537 | — |
 
 **Standard trace (tokens > 50 / 100 / 250 ms vs the SPF stack's own C/2 baseline):** SPF-8192 under 4 QPs 87.3 / 62.6 / 43.9 % (FCFS: 86 /
 63 / 27–38), 8 k Δ +248; SPF-2048 68.3 / 0.5 / 0 % (FCFS: 72 / 1.4 / 0), 8 k Δ +56; floors 0 / 0.1 %.  Uncontended, SPF-2048 admits the
