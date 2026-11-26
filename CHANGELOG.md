@@ -18,7 +18,7 @@ Newest first. Record every change of substance: new experiments, changed code, c
   1/6: 2.1), receiver 8.5–9.1 GB/s — adaptivity pays for utilisation at sub-transfer timescales, not for isolation; max completion still
   above the protective static arm.  Also: shape job 18414232 overwrote 18409637's u2048 / H_half files (first job's kept in
   `p3_shape/first_job_18409637/`); `results/della_p3/.jobs_submitted.txt` committed back to its frozen content; check_repo step 6e;
-  **results/della_p3h frozen** (FROZEN, SHA256SUMS, 3595 files).
+  **results/della_p3h frozen** (FROZEN, SHA256SUMS, 3595 files); `scripts/check_repo.sh` (DNF_PYTHON = analysis venv): CHECK PASSED (steps 1–7 incl. 6e).
 * **Results (final H round):** geometric chunk schedules (18414232): geo-8192-1024 0.7 % of tokens > 50 ms at uniform-2048's compute (mean
   prefill forward 373 = 373 ms; uniform 1024: 2 % at 402), geo-8192-512 0 % > 50 / 1 % > 25 at 387 — as the offline model predicted;
   `analysis/p3_shape_measured.py`, fig_p3_14.  b19 (18414727, after the NameError fix): receiver-link credits = static with continuous
