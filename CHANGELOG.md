@@ -30,6 +30,19 @@ Newest first. Record every change of substance: new experiments, changed code, c
   rate (18399941), admit (`--schedule-policy shortest-prefill-first`, 18400204).  Integrator bug found and fixed in p3_models
   (float residue at a cycle boundary stalled the service loop; verified against fine-step integration).
 
+* 00:40–03:10 (26 Nov) **Phase III, second round.** Exclusive replication (18398454, first exclusive two-node allocation) reproduces Phase II
+  (PHASE3_REPORT §4; Phase A closed).  Chunk sweep 512–8192 x 2–32 k (18399938–40, `analysis/p3_chunk.py`): exposed communication = last
+  chunk at the available rate minus trailing compute (8192: +250 ms at every length; 2048: +50, +2 at 32 k; 1024/512: ≈ 0; compute +2 / +6 /
+  +18–25 / +31–55 %), timelines fig_p3_6; one stalled request recorded in `processed_results/ANOMALIES.md` (foreign inbound stream).
+  NVLink block (18400888, `run_p3_nvlink.py`, tenants.py `burst`/`pace_gbps`): the boundary reproduces in units of the transfer time.
+  Arrival rates (18399941): chunk 2048 holds δ = 100 ms at every rate; near capacity the decode stage's slack absorbs the KV delay
+  (decode-side 410 vs 272 ms).  Admission policy (18404266; 18400204 failed — decode rejects `shortest-prefill-first`): admits between
+  chunks but co-batches, −110 ms at 2048, nothing at 8192, network term unchanged.  Models (p3_models h3/h4): 39 held-out conditions,
+  C 9.0 / 4.4 / 5.3 points (5.7 / 2.4 / 3.9 without the near-capacity family), A/B 22–27 points; compute profile gained a context-read
+  term; integrator cycle-skipping + float fix.  H1 (`p3_optimize.py`): burst allowance ≤ 100 ms + chunk 8192 meets δ = 50; no adaptive
+  controller (H2 not built).  Related work: adaptive chunking exists (6 systems), LR-server citation verified.  Report §4–§10, memo
+  Q1–Q12 provisional (recommendation B), paper draft §10–12, figures fig_p3_1–7, 10.  Pending: three-node block b15 (18400721).
+
 ## 2026-11-25 — Phase II (branch `phase2`, results in `results/della_p2/`)
 
 * 21:00–21:25 **fairshare2 (18391211)** closes the campaign: a 4-QP neighbour at the same ~5.5 GB/s average costs nothing when smooth

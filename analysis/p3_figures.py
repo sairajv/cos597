@@ -118,4 +118,22 @@ if rows:
             g = g.sort_values("chunk"); axes[1].plot(g["chunk"], g["d_med"], marker="o", label=f"{bk} tokens (median)"); axes[1].plot(g["chunk"], g["d_p90"], marker=".", ls=":", color=axes[1].lines[-1].get_color())
         axes[1].set_xscale("log", base=2); axes[1].set_xlabel("prefill chunk size (tokens)"); axes[1].set_ylabel("first-token excess vs own C/2 baseline under a 4-QP neighbour (ms)"); axes[1].set_title("Interference exposure vs chunk size (median solid, p90 dotted)"); axes[1].legend(fontsize=6.5)
     fig.suptitle("Open-loop long-prompt sequence (2 k / 8 k / 16 k / 32 k, 3 each); " + CAP, fontsize=7); fig.tight_layout(); fig.savefig(f"{PLOTS}/fig_p3_4b_chunk_trace.png"); plt.close(fig); done.append(4)
+# ---- fig 7: service deficit of the request's KV transfer vs its first-token excess (serving, all held-out and calibration conditions)
+Rq = None
+for tag in ("p3_models_h4", "p3_models_h3", "p3_models_h2", "p3_models_h1"):
+    Rq = rd(f"{tag}_requests.csv")
+    if Rq is not None: break
+if Rq is not None and "meas_kv_total_ms" in Rq:
+    Q = Rq[Rq["nb_k"] > 0].copy(); Q["deficit_ms"] = Q["meas_kv_total_ms"] - Q["S_MB"] * 1e6 / (Q["wire_gbps"] * 1e9 / 2.0) * 1e3   # completion beyond the entitled C/2 time
+    Q = Q[Q["deficit_ms"].notna()]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    for bk, mk in ((512, "."), (2048, "x"), (8192, "o")):
+        g = Q[Q["bucket"] == bk]; axes[0].scatter(g["deficit_ms"], g["meas_delta_first_ms"], s=8, marker=mk, alpha=.35, label=f"{bk}-token requests")
+    lim = max(50, Q["deficit_ms"].quantile(.995)); axes[0].plot([-100, lim], [-100, lim], "k:", lw=.7); axes[0].set_xlim(-120, lim); axes[0].set_ylim(-150, lim * 1.3)
+    axes[0].set_xlabel("service deficit of the request's own KV transfer: on-wire time − bytes / (C/2)  (ms)"); axes[0].set_ylabel("first-token excess over the isolated execution (ms)"); axes[0].legend(fontsize=7); axes[0].set_title("Per request: communication deficit vs token excess (dotted: equality)")
+    g = Q[Q["bucket"] == 8192]
+    for (ch), gg in g.groupby("chunk"): axes[1].scatter(gg["deficit_ms"], gg["meas_delta_first_ms"], s=9, alpha=.45, label=f"8 k requests, chunk {ch}")
+    axes[1].plot([-100, lim], [-100, lim], "k:", lw=.7); axes[1].set_xlim(-120, lim); axes[1].set_ylim(-150, lim * 1.3); axes[1].set_xlabel("service deficit of the 8 k request's KV (ms)"); axes[1].set_ylabel("first-token excess (ms)"); axes[1].legend(fontsize=7)
+    axes[1].set_title("The same for 8 k requests by prefill chunk size: overlap turns deficit into less excess")
+    fig.suptitle(f"{len(Q)} requests from {Q['cond'].nunique()} conditions with a competing tenant; " + CAP, fontsize=7); fig.tight_layout(); fig.savefig(f"{PLOTS}/fig_p3_7_deficit.png"); plt.close(fig); done.append(7)
 print("figures produced:", done, "->", PLOTS)

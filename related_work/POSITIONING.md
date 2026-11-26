@@ -172,3 +172,21 @@ evidence: [../reports/PHASE2_REPORT.md](../reports/PHASE2_REPORT.md).
 * **FairBatching-style admission** is the mechanism the dominant within-tenant term calls for (admission between chunks), which
   none of the communication mechanisms can provide.
 * **TENT** remains untested (no code in the pinned wheel).
+
+## 7. Phase III update (2026-11-26): what the predictive experiments add to the positioning
+
+* **Rate + bounded service lag (LR-server / network-calculus contracts) suffice for the communication stage alone** (harness: 5 ms MAE
+  per transfer; NVLink 1 ms) and for serving when the KV is one exposed transfer; they do not predict token outcomes once the prefill is
+  chunked (PHASE3_REPORT §5–6).  The translation to FairInference's token contract needs the prefill chunk structure (Model C), which no
+  networking abstraction and neither FairInference nor Delta Fair Sharing's composition rule represents.
+* **The burst allowance of a tenant-level mediator is a fairness parameter with a measurable scale**: windows shorter than ~half the
+  protected tenant's fair-share transfer time are harmless, longer than the transfer cost the full per-lane loss (§2–3, §7).  Justitia's
+  token-bucket design has the parameter; its value relative to the protected transfer is what this project measures.
+* **Adaptive prefill chunking is prior art (six systems, PHASE3_ABSTRACTIONS §3)** and the offline search shows no headroom for an
+  isolation-driven variant once the burst allowance is bounded (§8).  No mechanism contribution is claimed.
+* **Near serving capacity the decode stage absorbs the communication delay** (§9): communication isolation is binding at low and
+  moderate load; multi-stage slack coupling is a limitation shared with every per-stage budget scheme.
+* What remains unclaimed by prior work and is supported by evidence: the measured burst-duration boundary relative to the tenant's
+  largest fair-share transfer, on two fabrics; the last-chunk law of exposure (independent of context length); the dependency-aware
+  prospective predictor validated on held-out windows, pairs, chunk sizes and prompt lengths; and the negative results (average
+  bandwidth, rate+lag for chunked prefill, request-level transfer ordering, adaptive chunking headroom, admission-between-chunks).
