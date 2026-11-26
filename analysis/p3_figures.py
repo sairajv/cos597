@@ -2,7 +2,7 @@
   fig_p3_1_boundary.png      token violation rate vs competing burst duration (serving, per delta) + harness excess vs duration (per victim size / QPs)
   fig_p3_2_heatmap.png       burst duration x delta heat map of the token violation rate (serving), with the largest tolerated window per delta
   fig_p3_3_allowance.png     largest tested burst window compatible with a target violation rate, per delta (empirical, not a bound)
-  fig_p3_4_chunk.png         prefill chunk size vs exposed KV stage / first-token excess / forward time (plan chunk, when present)
+  fig_p3_4b_chunk_trace.png  prefill chunk size vs stages of the Poisson trace (plan chunk); the long-sequence figure fig_p3_4_chunk.png is made by p3_chunk.py
   fig_p3_5_replication.png   Phase II vs Phase III (non-exclusive, exclusive) replication of the decisive conditions
 Every figure states workload, hardware, transport, reference and n in its title or caption text.
 """
@@ -117,5 +117,5 @@ if rows:
         for bk, g in R4.groupby("bucket"):
             g = g.sort_values("chunk"); axes[1].plot(g["chunk"], g["d_med"], marker="o", label=f"{bk} tokens (median)"); axes[1].plot(g["chunk"], g["d_p90"], marker=".", ls=":", color=axes[1].lines[-1].get_color())
         axes[1].set_xscale("log", base=2); axes[1].set_xlabel("prefill chunk size (tokens)"); axes[1].set_ylabel("first-token excess vs own C/2 baseline under a 4-QP neighbour (ms)"); axes[1].set_title("Interference exposure vs chunk size (median solid, p90 dotted)"); axes[1].legend(fontsize=6.5)
-    fig.suptitle("Open-loop long-prompt sequence (2 k / 8 k / 16 k / 32 k, 3 each); " + CAP, fontsize=7); fig.tight_layout(); fig.savefig(f"{PLOTS}/fig_p3_4_chunk.png"); plt.close(fig); done.append(4)
+    fig.suptitle("Open-loop long-prompt sequence (2 k / 8 k / 16 k / 32 k, 3 each); " + CAP, fontsize=7); fig.tight_layout(); fig.savefig(f"{PLOTS}/fig_p3_4b_chunk_trace.png"); plt.close(fig); done.append(4)
 print("figures produced:", done, "->", PLOTS)

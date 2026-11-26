@@ -2,7 +2,7 @@
 
 Question: can end-to-end token-latency isolation in P/D-disaggregated serving be predicted and enforced from existing
 resource-level guarantees, or does it need a cross-resource abstraction?  Contract kept: `T^MT_k <= T^ISO_k + δ`, T^ISO measured.
-Status 2026-11-26 01:20 EST: Phase A closed (non-exclusive and exclusive pairs reproduce Phase II), B done, D/E first round done; C, F, G, H pending jobs.
+Status 2026-11-26 02:10 EST: A closed, B done, C1/C3/C5 done, D/E done on 33 held-out conditions, G (NVLink) done, H1 done (no H2); C2 (rates) running, C4 (admission) resubmitted, F (3 nodes) pending.
 
 1. **Largest tested competing burst allowance per δ target?** (serving, 4-QP neighbour at 50 % average, standard trace, one run per
    window) — δ = 25 ms: 50 ms windows (≤ 0.9 % of tokens); δ = 50 ms: 100 ms windows (0.6 %); δ = 100 ms: 250 ms windows (0 %);
@@ -18,28 +18,35 @@ Status 2026-11-26 01:20 EST: Phase A closed (non-exclusive and exclusive pairs r
    within ~5 points when the KV is one exposed transfer (8192-token chunks).  It fails as soon as the prefill is chunked (chunk 2048:
    +209 ms predicted vs +59 measured; 90 % vs 60 % at δ = 50), because the exposed bytes are a scheduling outcome.  A single τ does
    not exist across burst lengths: τ grows with the window until it equals the transfer time.  (§2, §5.)
-4. **Does the GPU–communication dependency improve predictions?** Yes, where chunking is in play: Model C (per-chunk compute profile,
-   each chunk's KV released when its compute ends, one FIFO sender, FCFS admission) predicts held-out violation fractions within
-   3.6 / 1.7 / 2.9 points at δ = 50 / 100 / 250 and the chunk-2048 condition (53 % vs 60 %) that A and B miss.  Pending: chunk sizes
-   512–4096, prompts 16–32 k, rates 0.5–3 req/s (jobs queued).
+4. **Does the GPU–communication dependency improve predictions?** Yes, decisively where chunking is in play: over 33 held-out
+   conditions (burst windows, two more pairs, chunk sizes 512–4096 with 2–32 k prompts) Model C predicts the token-violation fraction
+   within 5.7 / 2.4 / 3.9 points at δ = 50 / 100 / 250 ms; A and B are off by 19–23 points at 50 and 100 ms because they predict 91 %
+   for every chunk size where 63 / 60 / 7 / 0 % were measured (4096 / 2048 / 1024 / 512).  Pending: arrival rates.
 5. **Accuracy on unseen workloads?** First round (held-out burst windows 10 ms–1 s, a second node pair, chunk 2048): above.  Per-request
    medians of all prospective models are biased low by a within-tenant admission coin-flip (±100 ms for short requests arriving during a
    long forward; §5), which the explanatory mode (measured admission, realized neighbour intervals) removes (median error −3 … −19 ms).
    The phase-maximum bound covers ~68 % of requests at +5 ms: a statistical statement about the service term, not a deterministic bound.
-6. **Chunk size: computation, overlap, isolation?** Replicated: 2048 vs 8192 cuts the 4-QP first-token cost 4.9x (+248 → +51 ms) at +11 %
-   forward time for 8 k prompts; the admission stall is unchanged.  Pending: the 512–8192 x 2–32 k sweep, admission-between-chunks
-   (`shortest-prefill-first`), arrival rates.
+6. **Chunk size: computation, overlap, isolation?** The exposed communication is the *last chunk's* KV at the available rate minus
+   the compute that follows it, not the prompt's KV: with 8192-token chunks a 4-QP neighbour costs 8 k, 16 k and 32 k prompts +250 ms
+   alike; 4096 halves it (+110…+123), 2048 gives +48…+56 (and +2 at 32 k, where a 113 ms trailing chunk hides the last 302 MB), 1024
+   +25 / ≈ 0, 512 ≈ 0 at every length.  Compute cost +2 / +6 / +18–25 / +31–55 % for 4096 / 2048 / 1024 / 512: the knee is between
+   2048 and 1024.  Sensitivity to interference *falls* with context length for a given chunk size.  (PHASE3_REPORT §6, fig_p3_4/6.)
+   Pending: arrival rates (running), admission between chunks (`shortest-prefill-first`, resubmitted).
 7. **Do independent resource guarantees compose across bottlenecks?** Pending (block b15, three nodes, queued).  Phase II: a tenant
    sharing both its sender's HCA (per QP) and the receiver's ingress (per source node) got 1/4, i.e. the per-link shares multiplied.
-8. **Generalisation across substrates and regimes?** Pending (NVLink block queued; host-staged IB does not contend, Della campaign).
+8. **Generalisation across substrates and regimes?** The boundary reproduces on a same-node NVLink pair (94 GB/s, k processes as the
+   lane multiplier) point for point in units of the victim's fair-share transfer time: ≤ 25 ms windows harmless for a 45 ms transfer,
+   plateau (1/5) from 250 ms, lane-equal competitor harmless; the same 256 MB that tolerates 25 ms windows on HDR100 is at its plateau at
+   25 ms on NVLink because it is a 5 ms transfer there.  Time-varying per-context max-min: MAE 1.1 ms (average bandwidth 10.7).
+   (§7.)  Host-staged IB flows do not contend (Della campaign); no RoCE on Della.
 9. **Is conventional tenant-level pacing sufficient?** Yes for the between-tenant term, provided its burst allowance is bounded as in
    Q1 (≤ ~half the protected tenant's fair-share transfer time at the δ of interest); the within-tenant admission term is the prefill
    scheduler's (Phase II) and no network mechanism touches it.
-10. **Does an adaptive cross-resource mechanism beat strong fixed policies?** First H1 grid (Model C, 8192/2048 profiles): a fixed
-    chunk 8192 with the mediator's burst allowance held ≤ 100 ms meets δ = 50 ms at 1 %; without a burst allowance a fixed policy robust
-    to 1 s windows needs chunk 1024 (+22 % prefill compute); the model-selected configuration gains nothing over the best fixed one at a
-    known allowance.  The cheaper knob is the burst allowance of an existing mediator, not an adaptive chunk size (and adaptive chunking
-    already exists for other objectives, related_work/PHASE3_ABSTRACTIONS.md §3).  No adaptive controller is justified so far.
+10. **Does an adaptive cross-resource mechanism beat strong fixed policies?** No case for one.  H1 with the five measured profiles: a
+    fixed chunk 8192 with the mediator's burst allowance ≤ 100 ms meets δ = 50 ms at 1 %; without a bounded allowance a fixed policy
+    robust to 1 s windows needs chunk 1024 (+18 % prefill compute) at δ = 50 and 2048 (+6 %) at δ = 100; a model-selected configuration
+    gains nothing over the best fixed one once the allowance is known.  The cheaper knob is the burst allowance of an existing
+    tenant-level mediator; adaptive chunking exists for other objectives (six systems, PHASE3_ABSTRACTIONS §3).  H2 not built.  (§8.)
 11. **Do we need a new abstraction?** Not a new *mechanism*; the translation needs the execution structure: rate + burst allowance
     (an existing contract) predicts the communication stage, and the dependency model (chunks, FIFO sender, admission) is what turns it
     into a token guarantee.  Outcome B for the stage, C for the translation (provisional).
