@@ -8,7 +8,11 @@ P/D-disaggregated serving, or is coordination between communication and inferenc
    visible at full rate. For short requests queued behind a long one it was up to 78 ms too optimistic (p90), for idle arrivals
    7 ms too pessimistic. Consequence: the first campaign's violations against a 1-QP neighbour (14 % of 8 k first tokens > 50 ms)
    disappear against the measured baseline (0 % at δ ≥ 25 ms). (PHASE2_REPORT §2; job 18385527.)
-2. **Do meaningful token-latency violations remain against the measured baseline?** — pending (plan `main`).
+2. **Do meaningful token-latency violations remain against the measured baseline?** — Yes, but only against a neighbour that
+   multiplies lanes: a 4-QP neighbour puts 86–88 % of the tenant's tokens more than 50 ms and 18–25 % more than 250 ms beyond the
+   measured isolated time (first token +213–222 ms; the 1.15 GB KV at 2.7 GB/s); an 8-QP neighbour 92 % / 74 % / 65 % at 50 / 250 /
+   500 ms. A saturating single-QP neighbour produces nothing above the noise floor (1.2 % at δ = 50, the same as the repeat of the
+   baseline). (PHASE2_REPORT §3; job 18385528.)
 3. **Does enforcing fair tenant bandwidth eliminate them?** — pending (plan `fairshare` M2_*, harness b12).
 4. **Is average bandwidth sufficient, or does short-term predictability matter?** — pending (plan `fairshare` R4_*, M2_qp4_burst50; harness b11).
 5. **What causes the short-request blocking observed in SGLang?** — *answered from frozen data* (PHASE2_REPORT §1): 76 % prefill

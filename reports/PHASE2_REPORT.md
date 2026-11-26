@@ -133,7 +133,61 @@ max +10 ms): the KV path received 6.4 GB/s (more than its 5.6 GB/s entitlement, 
 that much under per-QP max-min), so the tenant is strictly *inside* its fair share. The first campaign's "14 % > 50 ms, 1.2 % > 250 ms"
 for this neighbour were artefacts of the analytical baseline.
 
-## 3. RQ2 — violations against the measured baseline *(pending: job 18368795 `main`)*
+## 3. RQ2 — do the violations survive the measured baseline? (plan `main`, job 18385528, della-l09g3 → della-l09g6, non-exclusive)
+
+*(analysis/p2_fairness.py, DNF_P2_PLAN=main DNF_P2_BASE=B_half; tables p2_main_*; figures fig_p2_2_excess_qps.png, p2_main_violation_vs_delta.png)*
+
+**Configuration.** One instrumented stack; wire C calibrated on the KV GPU at 11.04 GB/s (Mooncake alone moves 1.15 GB at 10.7–11.3 GB/s
+on this pair; one and two other users' single-GPU jobs on the two nodes); baseline B = tenant alone, KV sender paced to C/2 = 5.52 GB/s
+(achieved 5.73). Conditions in order: B, A (alone, unpaced), C (1-QP neighbour), D (4 QPs), E (8 QPs), H (repeat of B), C2, D2, A2.
+Same trace (86 requests, 4128 tokens) in every condition, every request uncached; neighbour throughput 10.5–10.8 GB/s alone.
+
+**Fraction of tokens with T^MT_k > T^ISO_k + δ (all tokens; first-token and later-token rates are within 2 points of each other in every row):**
+
+| condition | δ = 25 | 50 | 100 | 250 | 500 | 1000 ms | first-token Δ median / p95 (ms) | requests with ≥ 1 violation at 50 / 250 ms |
+|---|---|---|---|---|---|---|---|---|
+| **H** repeat of the baseline (noise floor) | 3.5 % | 3.5 | 3.5 | 0.8 | 0.3 | 0 | −0.1 / +12 | 3.5 % / 1.2 % |
+| A alone, full capacity | 1.2 | 1.2 | 1.1 | 0.8 | 0.3 | 0 | −25 / +4 | 1.2 / 1.2 |
+| A2 (repeat) | 1.2 | 1.2 | 1.1 | 0.8 | 0.3 | 0 | −24 / +7 | 1.2 / 1.2 |
+| **C** 1-QP neighbour (10.8 GB/s alone) | **1.2** | **1.2** | 1.1 | 0.8 | 0.3 | 0 | −4 / +10 | 1.2 / 1.2 |
+| C2 (repeat) | 1.2 | 1.2 | 1.1 | 0.8 | 0.3 | 0 | −7 / +12 | 1.2 / 1.2 |
+| **D** 4-QP neighbour | 90.9 | **88.3** [95 % CI 82–94] | 63.9 | **25.1** [17–34] | 1.0 | 0 | **+222 / +318** | 91.9 / 30.2 |
+| D2 (repeat) | 90.1 | 86.3 [79–92] | 63.9 | 17.8 [11–26] | 1.1 | 0 | +213 / +307 | 90.7 / 23.3 |
+| **E** 8-QP neighbour | 96.5 | **91.6** [85–96] | 90.0 | **73.9** [64–83] | **65.1** | 0.1 | **+525 / +729** | 91.9 / 74.4 |
+
+CIs are request-level (cluster) bootstraps over the 86 requests. Per prompt length (first-token Δ, median):
+
+| condition | 512 tokens (78 MB) | 2048 (300 MB) | 8192 (1.15 GB) | KV rate of the tenant (GB/s) | 8 k KV on the wire (ms) |
+|---|---|---|---|---|---|
+| B (baseline) | 0 | 0 | 0 | 5.7 (paced) | 211 |
+| A full | −2 | −24 | −98 | 10.8–11.8 | 107–112 |
+| C 1 QP | +1 (p90 +12) | −3 | −18 | **6.3** | 193 |
+| D 4 QPs | **+241** (p90 +281) | +63 (p90 +316) | **+236** (p90 +260) | **2.7** | 453 |
+| E 8 QPs | **+539** | +284 (p90 +763) | **+525** | **1.6** | 736 |
+
+**The noise floor has a structure.** Three of the 86 requests (idx 50, 51, 73) differ by 248, 248 and 609 ms between the two baseline
+repeats: each is a 512- or 2 k-token request arriving 0.14–0.24 s before an 8 k request, and whether it is admitted before or after
+that request's 8192-token chunk is a race in SGLang's bootstrap/admission path (the 2 k request of idx 73 arrives 140 ms *earlier*
+than the 8 k request and still loses in 8 of 9 runs). These three requests set the 1.2–3.5 % floor at δ ≤ 100 ms and the 0.8 % at
+250 ms; every neighbour-free and 1-QP condition sits exactly on that floor. The floor is a property of the compute-side scheduler
+(§1), not of the network.
+
+**Result (memo Q2).** Against the measured baseline, **meaningful token-latency violations remain only when the neighbour multiplies
+lanes**. A saturating single-QP neighbour produces nothing above the floor at any δ ≥ 25 ms (in two independent runs; the tenant's
+KV path keeps 6.3 GB/s > C/2 under per-QP max-min). A 4-QP neighbour makes 86–88 % of tokens more than 50 ms and 18–25 % more than
+250 ms late (first tokens +213–222 ms median; the 1.15 GB transfer at 2.7 GB/s takes 453 ms instead of 211); an 8-QP neighbour
+makes 65 % of tokens more than 500 ms late. The first campaign's counts were therefore right in kind and wrong in degree for the
+lane-multiplying neighbour (44 % > 250 ms against the analytical baseline, 18–25 % against the measured one; 71 % vs 86–88 % at
+50 ms — the measured baseline also removed the analytical estimate's short-request optimism), and wrong in kind for the single-QP
+neighbour (14 % > 50 ms became 0). Later tokens follow the first token (decode is unaffected; the whole output shifts by the
+first-token delay).
+
+**Evidence.** Per-request pairing by trace index; prefix cache 0 % in every condition; sender log per transfer (achieved KV rate
+per request as in the table); neighbour rows (10.5–10.8 GB/s); NIC counters on both nodes; co-located jobs recorded
+(`logs/job_18385528_env.txt`). **Limitations.** Non-exclusive nodes (foreign GPFS traffic ≤ 0.2 GB/s inbound; C = 11.0 rather
+than 12.2 GB/s); one node pair; the within-job repeat (D vs D2: 88 vs 86 % at 50 ms, 25 vs 18 % at 250 ms) is the only repetition of
+the 4-QP condition in this plan — the first campaign's three runs of the same condition on other pairs gave the same first-token
+cost (+332 ms vs the *analytical* baseline; +236 here vs the measured one, the 96 ms difference being the baseline correction).
 
 ## 4. RQ3 in the NCCL harness — aggregate pacing of a lane-multiplying neighbour (block b12, job 18385526, della-l09g3 → della-l09g5, non-exclusive nodes)
 
