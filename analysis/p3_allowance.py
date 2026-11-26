@@ -26,8 +26,8 @@ import p3_models as M
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = float(os.environ.get("DNF_P3_C_GBPS", "12.1")) * 1e9
 W = float(os.environ.get("DNF_P3_W", "1.3")); K_EFF = float(os.environ.get("DNF_P3_KEFF", "2.3"))
-RATE_B = float(os.environ.get("DNF_P3_B_RATE", "0.7")); NPH = 16; DUR = 90.0
-KV = M.KV_PER_TOKEN; S_B = (8192 + 27) * KV
+RATE_B = float(os.environ.get("DNF_P3_B_RATE", "0.7")); LEN_B = int(os.environ.get("DNF_P3_B_LEN", "8192")); NPH = 16; DUR = 90.0
+KV = M.KV_PER_TOKEN; S_B = (LEN_B + 27) * KV
 r_iso = C / 2.0; r_on_B = C * K_EFF / (W + K_EFF); r_A_on = C * W / (W + K_EFF)
 
 def load_profile(chunk=8192):
@@ -67,7 +67,7 @@ class PiecewiseService:
 
 def b_intervals(prof_B, b_bytes, shift):
     """B's sender timeline under the bucket: returns [(t0, t1, A's rate)] for B's burst and paced phases, and B's per-request transfer times."""
-    reqs = trace(23, RATE_B, [8192]); busy_until = -1e9; free = 0.0; tokens = b_bytes; last_t = 0.0; iv = []; xfer = []
+    reqs = trace(23, RATE_B, [LEN_B]); busy_until = -1e9; free = 0.0; tokens = b_bytes; last_t = 0.0; iv = []; xfer = []
     for r in reqs:
         entry = max(r["t_arr"] + shift, busy_until); g = entry + sum(M.fwd_ms(prof_B, n, x) for n, x in zip(M.chunk_plan(r["prompt_len"], 8192), np.cumsum([0] + M.chunk_plan(r["prompt_len"], 8192)[:-1]))) / 1e3
         busy_until = g
@@ -89,6 +89,8 @@ def main():
     iso = M.simulate_trace(reqsA, 8192, prof, M.Service(r_iso, 0.0, [(0.0, 1.0, r_iso)]), collapsed=False)
     rows = []
     for b_mb in (0, 32, 100, 200, 300, 450, 600, 1000, 1500):
+        pass
+    for b_mb in (0, 32, 100, 200, 300, 450, 600, 1000, 1500):
         D = []; xf = []
         for ph in np.linspace(0, 1.0 / RATE_B, NPH, endpoint=False):
             iv, xfer = b_intervals(prof, b_mb * 1e6, ph); sv = PiecewiseService(iv, C)
@@ -100,16 +102,17 @@ def main():
                    B_xfer_med_ms=np.median(xf), B_xfer_cost_ms=np.median(xf) - x_alone)
         for dl in (25, 50, 100, 250): row[f"A_viol{dl}"] = float((D > dl).mean())
         rows.append(row)
-    R = pd.DataFrame(rows); R.to_csv(f"{PROC}/p3_allowance_pred.csv", index=False)
-    md = [f"# Model-chosen burst allowance for the mediator of tenant B (prospective; C = {C/1e9:.1f} GB/s, w = {W}, k_eff = {K_EFF}, B at {RATE_B} req/s x 8 k prompts)\n",
+    R = pd.DataFrame(rows)
+    md = [f"# Model-chosen burst allowance for the mediator of tenant B (prospective; C = {C/1e9:.1f} GB/s, w = {W}, k_eff = {K_EFF}, B at {RATE_B} req/s x {LEN_B}-token prompts, S_B = {S_B/1e9:.2f} GB)\n",
           f"A's view: r_A,on = {r_A_on/1e9:.2f} GB/s during B's burst phases, C/2 = {r_iso/1e9:.2f} during B's paced phases, C while B is idle; B's lane share r_on = {r_on_B/1e9:.2f} GB/s.  burst_window = how long B can send at its lane share from a full bucket.\n",
           R.to_string(index=False, float_format=lambda x: f"{x:.3f}"), ""]
     for dl in (25, 50, 100, 250):
         ok = R[(R["burst_mb"] > 0) & (R[f"A_viol{dl}"] <= 0.01)]
         md.append(f"* delta = {dl} ms, target 1 %: largest allowance meeting it = {int(ok['burst_mb'].max()) if len(ok) else 'none'} MB" + (f" (window {ok['burst_window_ms'].max():.0f} ms; B's transfer cost there {ok.sort_values('burst_mb').iloc[-1]['B_xfer_cost_ms']:.0f} ms)" if len(ok) else ""))
-    t8 = S_B / r_iso * 1e3
+    t8 = (8192 + 27) * KV / r_iso * 1e3   # A's largest transfer (1.15 GB) at its entitlement
     md.append(f"* harness rule of thumb: window <= half of A's largest fair-share transfer ({t8:.0f} ms) = {t8/2:.0f} ms -> b <= {t8/2/1e3*(r_on_B - r_iso)/1e6:.0f} MB")
-    open(f"{PROC}/p3_allowance_pred.md", "w").write("\n".join(md)); print("\n".join(md))
+    tag = os.environ.get("DNF_P3_TAG", "p3_allowance_pred")
+    R.to_csv(f"{PROC}/{tag}.csv", index=False); open(f"{PROC}/{tag}.md", "w").write("\n".join(md)); print("\n".join(md))
 
 if __name__ == "__main__":
     main()

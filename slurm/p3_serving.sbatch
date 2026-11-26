@@ -230,7 +230,7 @@ run_cond3() {  # like run_cond but the neighbour step spans all nodes of the all
   for p in "${SAMPLERS[@]}"; do kill "$p" 2>/dev/null; done
   for n in "${NODES[@]}"; do on_node "$n" bash -c "pkill -u $USER -f xnode_tenants.py; pkill -u $USER -f nic_sample.py; pkill -u $USER -f multiprocessing.spawn; sleep 1" || true; done
 }
-B_SPEC='{"name":"B","rate_rps":'${DNF_P3_B_RATE:-0.7}',"duration_s":'$DUR',"prompt_tokens":[8192],"max_tokens":32,"seed":23,"concurrency_cap":16}'
+B_SPEC='{"name":"B","rate_rps":'${DNF_P3_B_RATE:-0.7}',"duration_s":'$DUR',"prompt_tokens":['${DNF_P3_B_LEN:-8192}'],"max_tokens":32,"seed":23,"concurrency_cap":16}'
 
 case $PLAN in
   replicate)  # Phase A: controlled replication of the decisive Phase II conditions on one node pair, both prefill chunk sizes
@@ -303,18 +303,19 @@ case $PLAN in
       set_ctl '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32}';   run_cond "H_half_spf$c" "[$A_SPEC]"
       stop_stack; unset PD_PREFILL_EXTRA_ARGS
     done ;;
-  tenants)    # Phase III H candidate 1: two real tenants on the shared sender NIC.  A: standard trace, 1-QP KV engine.  B: second stack on GPU 1 with
+  tenants)    DNF_P3_B_BURSTS=${DNF_P3_B_BURSTS//+/ }
+              # Phase III H candidate 1: two real tenants on the shared sender NIC.  A: standard trace, 1-QP KV engine.  B: second stack on GPU 1 with
               # a 4-QP KV engine (lane multiplier), 8 k prompts at DNF_P3_B_RATE req/s; B's aggregate KV sender is the tenant-level mediator
               # (rate C/2) and its burst allowance is swept: 32 MB (Phase II default), model-chosen (DNF_P3_B_MODEL_MB), 600 MB, 1500 MB.
     launch_stack instr 1 || exit 1
-    launch_stack_b qp4 MC_NUM_QP_PER_EP=4 || exit 1
+    launch_stack_b qp${DNF_P3_B_QP:-4} MC_NUM_QP_PER_EP=${DNF_P3_B_QP:-4} || exit 1
     set_ctl   '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32}'; set_ctl_b '{'"$DEF"',"rate_gbps":0}'
     run_cond2 A_iso "[$A_SPEC]" -                                              # A's isolated execution (B's stack idle)
     set_ctl   '{'"$DEF"',"rate_gbps":0}'
     run_cond2 A_full "[$A_SPEC]" -
     run_cond2 B_alone - "[$B_SPEC]"                                            # B's own reference (A idle)
     run_cond2 AB_unpaced "[$A_SPEC]" "[$B_SPEC]"
-    for b in 32 ${DNF_P3_B_MODEL_MB:-300} 600 1500; do
+    for b in ${DNF_P3_B_BURSTS:-32 300 600 1500}; do   # the allowance sweep (+-separated via --export); the model's choice is recorded beforehand in p3_allowance_pred.md
       set_ctl_b '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":'$b'}'; run_cond2 "AB_paced_b$b" "[$A_SPEC]" "[$B_SPEC]"
     done
     set_ctl_b '{'"$DEF"',"rate_gbps":0}'; set_ctl '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32}'
