@@ -101,6 +101,18 @@ Aggregate pacing of the competing tenant (Justitia-style token bucket) or a fabr
 partial and double-edged; bounded messages: no; deadline/slack ordering of the tenant's own transfers: nothing beyond fairness;
 TENT: untested (no code in the pinned wheel).  The burst allowance of the pacer is the open parameter (§7).
 
+Two mechanisms built on these results were then tested against the strongest static baselines (report §12).  *A tenant-level mediator
+with a model-chosen burst allowance*, between two real Qwen3-8B tenants on one sending NIC: the token bucket binds exactly as modelled
+(the second tenant's 1.2 GB transfers go at 5.7 → 9.6 GB/s as the allowance grows from 32 MB to ≥ 600 MB, and its KV stage costs
++92 → 0 ms, absorbed by its own ~1 s decode-side slack), but the protected tenant's violations are 0–3.5 % of tokens at δ = 50 ms at
+every allowance *including unpaced*: a prefill-bound tenant producing ~1 GB/s of KV cannot hurt a neighbour on a 12 GB/s link beyond
+the noise floor.  The same bucket on a batch-sending four-lane neighbour at 25 % of the wire shows the knob: allowances up to half the
+victim's fair-share transfer time are harmless, ≥ 2× it cost the full per-lane loss, while the neighbour's own batch completion falls
+177 → 110 ms.  *Pacing to the path share* when the tenant crosses two shared links: pacing the sender-side neighbour to its two-tenant
+share changes nothing (54 % of tokens beyond 50 ms vs 55 % unpaced; +81 ms at 8 k), pacing both neighbours to the path share restores
+the contract (0 % beyond 25 ms), and it neutralises a four-lane neighbour (+543 ms → 0 % beyond 50 ms) — sufficient, replicated in the
+harness (shares stable to ±0.005), and the classic rate allocation computed with the composed entitlement rather than a new mechanism.
+
 ## 10. Compute–communication interaction
 
 Chunked prefill 2048 vs 8192 (Phase II, replicated in Phase III on two pairs): the exposed KV stage of an 8 k request falls from 67 to
@@ -116,7 +128,7 @@ size ≥ 2048).  On the same-node NVLink pair the burst-duration boundary reprod
 transfer tolerates 25 ms windows; the same bytes, 5 ms on NVLink, do not).  **[Phase III, pending: arrival rates 0.5–3 req/s;
 admission between chunks with SGLang's shortest-prefill-first policy.]**
 
-## 11. Predictive modelling **[Phase III, first validation round done; chunk / rate / bottleneck families pending]**
+## 11. Predictive modelling
 
 Three predictors of a request's first-token excess over its measured isolated execution, all sharing the measured service law
 (per-QP max-min on the sending HCA with a lane weight of 1.3 for the KV engine's single queue pair) and a single FIFO KV sender:
@@ -143,6 +155,19 @@ during a long request's chunk completes at the end of the long request's transfe
 coin-flip per request that the explanatory mode (measured admission, realized competitor intervals) removes and that never produces a
 violation.  The phase-maximum of B/C covers about two thirds of requests at +5 ms: a bound on the service term, not a deterministic
 end-to-end bound.
+
+Two terms were added after the full held-out round (39 conditions, including the arrival-rate family near serving capacity, where the
+errors rise to 9.0 / 4.4 / 5.3 points because the decode stage absorbs part of the KV delay).  The first is the critical-path view: a
+request's first token is late only if the KV stage's growth under the neighbour exceeds the decode-side slack the request had in
+isolation; the rule "violates δ iff communication-bound and KV growth > δ" reproduces the measured violation fractions at every rate and
+chunk size (δ = 50: 0.74 / 0.67 / 0.71 / 0.44 / 0.44 / 0.15 vs 0.74 / 0.64 / 0.71 / 0.41 / 0.45 / 0.15), and as a one-line addition to C
+(an excess smaller than the isolated decode-side slack is absorbed) it lowers the held-out violation-fraction error at δ = 50 ms from
+0.07 to 0.03 and the median-excess MAE from 24.9 to 21.6 ms, using only the isolated profile.  The second is composition across
+links: a fixed-point bottleneck-structure predictor over every node's egress and ingress, each arbitrating by its own key (per queue
+pair at the sending HCA, per source node at the receiving HCA, per process when two receiver processes share a GPU), predicts nine
+replicated two-bottleneck conditions with MAE 0.009 of the wire where equal-weight path max-min has 0.079 — the keys are inputs the
+predictor cannot discover (the per-process key took a dedicated four-node experiment).  Kingman's G/G/1 formula explains why the
+sender-FIFO tail grows faster than the median with load but over-predicts the wait ratio twofold; the explicit FIFO in C is the predictor.
 
 ## 12. Discussion, limitations, related work
 
