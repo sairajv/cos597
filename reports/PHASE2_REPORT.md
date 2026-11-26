@@ -73,7 +73,65 @@ decode-side view shows 32–110 ms; see the table in the summary), and under a n
 admission between chunks), not in the transfer engine; request-level transfer scheduling can only address the ≤ 5 % KV share
 uncontended. The Phase II plan `chunk` (`--chunked-prefill-size 2048`) tests this directly.
 
-## 2. RQ1 — measured fair-share isolated baseline *(pending: job 18368794 `validate`)*
+## 2. RQ1 — a measured fair-share isolated baseline (plan `validate`, job 18385527, della-l08g2 prefill → della-l09g5 decode, non-exclusive nodes)
+
+*(analysis/p2_fairness.py with DNF_P2_PLAN=validate DNF_P2_BASE=paced_half; tables processed_results/p2_validate_*; figures
+figures/della_p2/p2_validate_*.png)*
+
+**Construction.** The tenant's KV sender is paced to r = C/2 by the aggregate leaky bucket of `dnf_kv_sched` (32 MB sub-batches,
+one 32 MB burst), with the GPUs, model, trace and prompts of every other condition and **no competing traffic**: this is the
+isolated execution of a tenant that owns its GPUs and half of the network, i.e. FairInference's isolated configuration extended to
+partitioned GPUs plus a shared link (not a reproduction of its single-GPU theorem). C was calibrated in-job with a 10 s NCCL
+GPUDirect stream: 11.17 GB/s on GPU 1 of this allocation, which sits on the other socket than the HCA; the KV GPU (GPU 0, NIC-local)
+moves 1.15 GB uncontended at **11.8 GB/s** (p10 11.6, p90 11.9; 300 MB at 11.9), so C/2 = 5.59 GB/s is 5 % below half of the KV
+path's own capacity — a slightly generous baseline (it lengthens T^ISO by ≤ 10 ms for the 8 k request). Later jobs calibrate on GPU 0.
+
+**Validation of the pacer (per-request rates from the sender log; 86 requests per condition).**
+
+| condition | set rate (GB/s) | sub-batch | achieved, 1.15 GB (median, p10–p90) | 300 MB | 78 MB | first token vs 32 MB pacing (8 k / 2 k / 512, median) |
+|---|---|---|---|---|---|---|
+| `alone_orig` (pinned SGLang, no patch) | — | — | (not instrumented) | | | 815.6 / 200.5 / 302.2 ms |
+| `alone_instr` (patched, unrestricted) | 0 | 32 MB | **11.77** (11.55–11.92) | 11.9 | 11.7 | 811.9 / 200.4 / 304.3 ms: **overhead ≤ 2 ms** (KV stage 67.5 vs 67.5 ms) |
+| `paced_half` | 5.586 | 32 MB | **5.80** (5.79–5.80) | 6.4 | 10.7 | 916.8 / 220.2 / 405.5 ms |
+| `paced_half_rep` | 5.586 | 32 MB | 5.80 (5.80–5.80) | 6.4 | 10.7 | −0.3 / −0.1 / +0.0 ms (noise floor, below) |
+| `paced_half_c8` | 5.586 | 8 MB | 5.64 | 5.7 | 6.5 | +3.8 / +5.1 / +3.6 ms |
+| `paced_half_c128` | 5.586 | 128 MB | 6.42 | 11.2 | 11.8 | −14.3 / −12.3 / −1.5 ms |
+| `paced_quarter` | 2.793 | 32 MB | 2.91 | 3.3 | 3.4 | +211 / +50 / +207 ms vs paced_half (1.15 GB at C/4: predicted +207) |
+
+The pacer delivers the set rate to within the one-chunk burst allowance (+3.8 % at 32 MB because the first chunk of every transfer
+is free; 8 MB chunks give +1 %, 128 MB +15 %); on the wire each 32 MB sub-batch takes 2.8 ms (11.4 GB/s), so the paced transfer
+is on–off at the 2.8 ms scale and the link is busy 51 % of the transfer's duration. Transfers shorter than a few chunks (78 MB) are
+barely paced at 32 MB and fully paced at 8 MB: the granularity decides which transfer sizes the baseline slows, and a 78 MB
+request's first token moves by at most 4 ms between 8 and 128 MB. **The baseline is therefore an emulation of a dedicated C/2
+pipe with ≤ 32 MB of burst tolerance, not a hardware rate limiter**; its accuracy for the transfers that matter (≥ 300 MB) is
+within 4 % of the entitlement, and the instrumentation itself costs nothing measurable.
+
+**Noise floor.** Two paced-half runs 20 minutes apart (same trace, unique prompts): per-token Δ median −0.1 ms, p95 +9 ms,
+p99 +14 ms, max +19 ms; first tokens median −0.1, p95 +8.5; **0 % of tokens beyond δ = 25 ms**. Everything below δ = 25 ms is
+inside the floor of this metric on these nodes.
+
+**How wrong was the analytical baseline (memo Q1)?** The first campaign used T^ISO = T^alone + (N−1) × (exposed KV tail). Against
+the measured C/2 execution, per request (first token):
+
+| prompt | T^alone | exposed tail alone | analytical T^ISO | **measured T^ISO** (C/2) | measured − analytical: median (p10 … p90) |
+|---|---|---|---|---|---|
+| 512 tokens | 304 ms | 15 ms | 341 ms | **406 ms** | −7 ms (−24 … **+78**) |
+| 2048 | 200 | 31 | 228 | **220** | −9 (−36 … +2) |
+| 8192 | 812 | 68 | 880 | **917** | **+39** (−68 … +54) |
+
+For the 8 k request the analytical estimate was **39 ms too optimistic**: at half rate the *whole* 1.15 GB transfer is exposed
+(208 ms instead of 103 ms, +106 ms), whereas the estimate only doubled the 68 ms tail that is exposed at full rate — the
+pipelining of the chunk's send behind the next chunk's compute does not scale with the rate. For short requests the sign depends
+on the arrival state: a 512-token request whose send queues behind a long request's transfer inherits the *doubled* long transfer
+in the isolated execution (p90 +78 ms), which the additive estimate ignored; requests arriving into an idle sender are ≈ 7 ms
+*slower* in the estimate than measured. The first campaign's violation counts for 8 k requests at δ = 50 ms (14 % against a 1-QP
+neighbour, §5.4 of the Della report) are therefore inflated by a ~39 ms baseline error; §3 re-evaluates them.
+
+**First re-evaluation (1-QP neighbour, instrumented engine, same job).** Against the measured baseline the saturating single-QP
+neighbour produces **0 % violations at every δ ≥ 25 ms** (first tokens: 8 k −22 ms median, 2 k −2, 512 −1; all tokens p95 +5 ms,
+max +10 ms): the KV path received 6.4 GB/s (more than its 5.6 GB/s entitlement, because the single-QP neighbour's demand leaves it
+that much under per-QP max-min), so the tenant is strictly *inside* its fair share. The first campaign's "14 % > 50 ms, 1.2 % > 250 ms"
+for this neighbour were artefacts of the analytical baseline.
 
 ## 3. RQ2 — violations against the measured baseline *(pending: job 18368795 `main`)*
 

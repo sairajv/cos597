@@ -3,7 +3,11 @@
 Research question: is enforcing a tenant's fair share of communication sufficient to preserve its token-latency isolation in
 P/D-disaggregated serving, or is coordination between communication and inference scheduling necessary?
 
-1. **How inaccurate was the analytical isolation baseline?** — pending (plan `main`: `p2_main_analytical_vs_measured.csv`).
+1. **How inaccurate was the analytical isolation baseline?** — For the 8 k-token request it was 39 ms (≈ 4 % of the first-token
+   time, 37 % of the extra isolated delay) too optimistic: at half rate the whole 1.15 GB transfer is exposed, not only the 68 ms tail
+   visible at full rate. For short requests queued behind a long one it was up to 78 ms too optimistic (p90), for idle arrivals
+   7 ms too pessimistic. Consequence: the first campaign's violations against a 1-QP neighbour (14 % of 8 k first tokens > 50 ms)
+   disappear against the measured baseline (0 % at δ ≥ 25 ms). (PHASE2_REPORT §2; job 18385527.)
 2. **Do meaningful token-latency violations remain against the measured baseline?** — pending (plan `main`).
 3. **Does enforcing fair tenant bandwidth eliminate them?** — pending (plan `fairshare` M2_*, harness b12).
 4. **Is average bandwidth sufficient, or does short-term predictability matter?** — pending (plan `fairshare` R4_*, M2_qp4_burst50; harness b11).
