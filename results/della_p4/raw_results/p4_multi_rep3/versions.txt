@@ -1,0 +1,2 @@
+sglang 0.5.23 mooncake 0.3.14 router 0.3.2
+model=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218

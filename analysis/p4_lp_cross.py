@@ -48,7 +48,13 @@ def load(cond):
     c = pd.read_csv(f); c = c[c["http_status"] == 200].copy(); c["bucket"] = c["target_tokens"]
     c["tokens"] = c["token_times_ms_json"].apply(lambda s: json.loads(s) if isinstance(s, str) else [])
     st = stats(f"{D}/{cond}_prefill.log") if os.path.exists(f"{D}/{cond}_prefill.log") else pd.DataFrame()
-    if len(st): c = c.merge(st, on="rid", how="left")
+    if len(st):   # the fork's router does not preserve the client-visible rid: join by prompt class and arrival order (both FCFS in time)
+        st = st[st["input_len"] > 100].copy(); st["cls"] = pd.cut(st["input_len"], [0, 1200, 4000, 20000], labels=[512, 2048, 8192]).astype(int)
+        parts = []
+        for L in (512, 2048, 8192):
+            cc = c[c["bucket"] == L].sort_values("t_send").reset_index(drop=True); ss = st[st["cls"] == L].sort_values("entry_time").reset_index(drop=True)
+            n = min(len(cc), len(ss)); m = pd.concat([cc.iloc[:n].reset_index(drop=True), ss.iloc[:n].drop(columns=["rid", "input_len", "cls"]).reset_index(drop=True)], axis=1); parts.append(m)
+        c = pd.concat(parts).sort_values("idx").reset_index(drop=True)
     return c, st
 
 rows = []; per_req = []

@@ -1,0 +1,14 @@
+stack s0 variant=c8192_lp0 cps=8192 lp=0 venv=/scratch/gpfs/MPMILANO/sv4318/venvs/sglang-lp/bin/python args=--mem-fraction-static 0.7 --attention-backend triton --sampling-backend pytorch --chunked-prefill-size 8192 
+PD_BACKEND=mooncake
+PD_BOOTSTRAP_PORT=8998
+PD_DECODE_GPU=0
+PD_DECODE_NODE=della-l09g4
+PD_DECODE_PORT=30001
+PD_EXTRA_ARGS=--mem-fraction-static 0.7 --attention-backend triton --sampling-backend pytorch --chunked-prefill-size 8192 
+PD_IB_DEVICE=mlx5_0
+PD_LB_PORT=8000
+PD_MODEL=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218
+PD_PREFILL_GPU=0
+PD_PREFILL_NODE=della-l08g6
+PD_PREFILL_PORT=30000
+PD_TAG=p4_lpcross_rep1_s0_c8192_lp0

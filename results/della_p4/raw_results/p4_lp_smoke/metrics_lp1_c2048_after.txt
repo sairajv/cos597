@@ -1,0 +1,12 @@
+# HELP sglang:kv_transfer_layer_group_ms Histogram of per-layer-group KV chunk transfer time in ms (enqueue → RDMA completion).
+# TYPE sglang:kv_transfer_layer_group_ms histogram
+sglang:kv_transfer_layer_group_ms_sum{engine_type="prefill",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 169476.25702199995
+sglang:kv_transfer_layer_group_ms_bucket{engine_type="prefill",le="1.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 76.0
+sglang:kv_transfer_layer_group_ms_bucket{engine_type="prefill",le="2.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 166.0
+sglang:kv_transfer_layer_group_ms_bucket{engine_type="prefill",le="5.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 171.0
+sglang:kv_transfer_layer_group_ms_bucket{engine_type="prefill",le="10.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 173.0
+sglang:kv_transfer_layer_group_ms_bucket{engine_type="prefill",le="25.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 227.0
+sglang:kv_transfer_layer_group_ms_bucket{engine_type="prefill",le="50.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 257.0
+sglang:kv_transfer_layer_group_ms_bucket{engine_type="prefill",le="100.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 366.0
+sglang:kv_transfer_layer_group_ms_bucket{engine_type="prefill",le="250.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 511.0
+sglang:kv_transfer_layer_group_ms_bucket{engine_type="prefill",le="500.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 832.0

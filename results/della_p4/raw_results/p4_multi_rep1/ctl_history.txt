@@ -1,0 +1,13 @@
+12:51:08 ctl s0 <- {"policy":"default","rate_gbps":0,"chunk_mb":32,"spread":0}
+12:51:28 ctl s1 <- {"policy":"default","rate_gbps":0,"chunk_mb":32,"spread":0}
+12:51:48 ctl s2 <- {"policy":"default","rate_gbps":0,"chunk_mb":32,"spread":0}
+12:52:08 ctl s3 <- {"policy":"default","rate_gbps":0,"chunk_mb":32,"spread":0}
+12:53:39 ctl s0 <- {"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":6.122,"burst_mb":32,"chunk_max":2048,"chunk_tail":2048,"chunk_ratio":0}
+12:55:22 ctl s0 <- {"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":3.061,"burst_mb":32,"chunk_max":2048,"chunk_tail":2048,"chunk_ratio":0}
+12:58:47 ctl s0 <- {"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0,"burst_mb":32,"chunk_max":2048,"chunk_tail":2048,"chunk_ratio":0}
+13:04:00 ctl s0 <- {"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":6.122,"burst_mb":32,"chunk_max":1024,"chunk_tail":1024,"chunk_ratio":0}
+13:05:42 ctl s0 <- {"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":3.061,"burst_mb":32,"chunk_max":1024,"chunk_tail":1024,"chunk_ratio":0}
+13:07:26 ctl s0 <- {"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0,"burst_mb":32,"chunk_max":1024,"chunk_tail":1024,"chunk_ratio":0}
+13:12:35 ctl s0 <- {"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":6.122,"burst_mb":32,"chunk_max":8192,"chunk_tail":1024,"chunk_ratio":0.5}
+13:14:19 ctl s0 <- {"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":3.061,"burst_mb":32,"chunk_max":8192,"chunk_tail":1024,"chunk_ratio":0.5}
+13:16:07 ctl s0 <- {"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0,"burst_mb":32,"chunk_max":8192,"chunk_tail":1024,"chunk_ratio":0.5}

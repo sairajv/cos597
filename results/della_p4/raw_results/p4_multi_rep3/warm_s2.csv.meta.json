@@ -1,0 +1,35 @@
+{
+  "args": {
+    "url": "http://della-l08g6:8002",
+    "tokenizer": "/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+    "tenants": "[{\"name\":\"W\",\"period_s\":2,\"duration_s\":9,\"prompt_tokens\":[512,2048,8192],\"max_tokens\":8,\"seed\":9}]",
+    "tag": "warm_s2",
+    "out": "/home/sv4318/cos597/results/della_p4/raw_results/p4_multi_rep3/warm_s2.csv",
+    "timeout": 600,
+    "lead_s": 3.0,
+    "max_tokens": 64,
+    "dry_run": false
+  },
+  "tenants": [
+    {
+      "name": "W",
+      "period_s": 2,
+      "duration_s": 9,
+      "prompt_tokens": [
+        512,
+        2048,
+        8192
+      ],
+      "max_tokens": 8,
+      "seed": 9
+    }
+  ],
+  "n_requests": {
+    "W": 4
+  },
+  "host": "della-l08g6",
+  "t0_wall": 1795717439.717905,
+  "start": "2026-11-26 13:23:59",
+  "end": "2026-11-26 13:24:07",
+  "v1_models": "{\"object\":\"list\",\"data\":[{\"id\":\"pd-b968826d9c46dd6066d109eabc6255\",\"object\":\"model\",\"owned_by\":\"local\"}]}"
+}

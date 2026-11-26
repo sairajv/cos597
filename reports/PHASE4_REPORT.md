@@ -130,9 +130,50 @@ remained — which is the trace the brief asked for.  (iii) **Outputs are unchan
 LP on vs off at both chunk sizes.  (iv) Cost: the eager prefill (no CUDA graph) and the hook make the 8 k forward 818 vs 814 ms (c8192) and
 840 ms with chunked 2048; alone, LP shortened 2 k TTFT 204 → 169 ms and 8 k 837 → 831 (c8192) but lengthened 8 k 822 → 870 (c2048).
 
-**Crossed comparison (job 18450553, pending at the time of writing): A on the fork venv with chunked 2048 / 8192 × LP off / on, each alone, with
+**Crossed comparison (job 18450553): A on the fork venv with chunked 2048 / 8192 × LP off / on, each alone, with
 three natural and three aligned competitors (the same competitor stacks and traces as §3), lateness against the same-variant alone run and
-absolute TTFT per class; `analysis/p4_lp_cross.py` → `p4_lp_cross.md`.**  Results are appended in §5a when the job completes.
+absolute TTFT per class; `analysis/p4_lp_cross.py` → `p4_lp_cross.md`.**  Results in §5a.
+
+### 5a. Crossed comparison (job 18450553, one run; `p4_lp_cross.md`, `p4_lp_cross.csv`)
+
+A on the fork venv (unpatched, the engine's own uniform chunking), the same three competitor stacks and traces as §3; control = the same variant
+alone (unpaced).  TTFT per prompt class (ms) and A's tokens beyond the alone run's paired token:
+
+| A's engine variant | competitors | TTFT 512 p50 | TTFT 2 k p50 | TTFT 8 k p50 | TTFT 8 k p95 | first-token excess p90 | tokens > 25 / 50 ms | 8 k post-forward transfer |
+|---|---|---|---|---|---|---|---|---|
+| chunked 2048, LP off | alone | 79 | 186 | 810 | 1062 | 0 | 0 / 0 % | 1156 MB |
+| | three natural | 80 | 189 | 823 | 1064 | +13 | 1.8 / 0.0 % | |
+| | **three aligned** | 82 | **226** | 834 | 1064 | **+46** | **20.2 / 5.5 %** | |
+| chunked 2048, **LP on** | alone | 85 | 186 | 814 | **1182** | 0 | 0 / 0 % | **0.8 MB** |
+| | three natural | 85 | 187 | 827 | 1183 | +2 | 0.3 / 0.3 % | |
+| | three aligned | 84 | **187** | 825 | 1184 | **+9** | **3.4 / 0.0 %** | |
+| chunked 8192, LP off | alone | 84 | 199 | 808 | 1079 | 0 | 0 / 0 % | 1156 MB |
+| | three natural | 81 | 199 | 802 | 1075 | +5 | 1.1 / 1.1 % | |
+| | three aligned | 82 | 197 | 802 | 1075 | +1 | 0.0 / 0.0 % | |
+| chunked 8192, LP on | alone | 82 | 175 | 807 | **1453** | 0 | 0 / 0 % | 0.8 MB |
+| | three natural | 84 | 175 | 809 | 1454 | +4 | 0.0 / 0.0 % | |
+| | three aligned | 83 | 174 | 808 | 1459 | +5 | 0.0 / 0.0 % | |
+
+* **Against the same-engine unpaced control the contention is visible where the paced reference hid it.**  Chunked 2048 with pipelining off
+  under aligned competitors: the 2 k requests' TTFT rises 186 → 226 ms (+22 %), first-token excess p90 +46 ms, 20 % of tokens more than 25 ms
+  late and 5.5 % more than 50 ms.  (The primary experiment's reference was A paced to C/4, 90–120 ms slower than this unpaced control for a
+  2 k request; measured against *that*, the same traffic produces 0 % violations.  Both statements are true; they answer different questions —
+  the FairInference contract versus what a user alone on the link would have seen.)
+* **Layer pipelining removes it**: with LP on, 2 k TTFT stays at 187 ms under aligned competitors, excess p90 +9 ms, 3.4 % beyond 25 ms, 0 beyond
+  50 — the post-forward transfer of an 8 k request falls from 1156 MB to 0.8 MB and there is almost nothing left on the wire to contend for.
+* **But LP costs more than it saves**, at this stack: eager prefill (CUDA graph disabled) and the per-layer hook raise the 8 k TTFT p95 from
+  1062 to 1182 ms at chunk 2048 (+120 ms) and from 1079 to 1453 ms at chunk 8192 (+370 ms), while p50s and throughput are unchanged; the 512
+  class pays +6 ms.  Per request it trades a 13–46 ms contention term on the affected classes for a 120–370 ms tail term on the long prompts.
+* **With chunk 8192 the fork engine shows no contention effect at all** (aligned: 8 k TTFT 802 vs 808 alone, 0 % beyond 25 ms) even though the
+  whole 1.15 GB is sent after the forward.  The aligned competitors' sends (0.75 s after arrival) precede A's 8 k send (after its ~0.81 s
+  unchunked forward) by enough that the three 1.15 GB transfers are largely over when A's starts; at chunk 2048 A's 2 k requests' transfers, not
+  its 8 k ones, are the ones that land inside the competitors' sends.  This is the timing argument of Model C in a form the model did not
+  predict (it was built for the patched 0.5.23 path).
+* **Limitations of this arm.**  One run, one node pair (della-l08g6 → della-l09g4), a different engine build from the primary experiment (dev
+  branch, torch 2.11, flashinfer 0.6.12), no paced reference (the DNF sender is not ported to the fork), and the per-request overlap could not be
+  measured on A's side (the fork's post-forward `transfer_speed` statistic is undefined for chunked prefill; competitor occupancy was the same
+  17–18 % as in §3 by construction of the traces).  The geometric schedule could not be crossed with LP (the chunk injector is part of the DNF
+  patch); the engine's uniform 2048 stands in for the same-cost anchor.
 
 ## 6. Findings
 
@@ -146,10 +187,13 @@ absolute TTFT per class; `analysis/p4_lp_cross.py` → `p4_lp_cross.md`.**  Resu
    2 k and 512 latency within 10–15 ms, identical throughput.  Uniform 2048 is the better configuration under independent-job traffic; the
    Phase III claim that geometric came "at the same cost" is withdrawn (erratum recorded in PHASE3_REPORT §12.4 and the memo).  The
    dependency-aware model predicted the null and the ordering before the runs.
-3. **Layer-wise transfer is real, available only as an unmerged prototype, and composes with chunked prefill**; it moves a 1.15 GB request's
-   post-forward transfer to under 1 MB at the cost of eager prefill.  Whether it changes the conclusion for the contended case is the one open
-   comparison, running as job 18450553 (§5a); it cannot change finding 1, and it can only make finding 2 stronger (it attacks the same exposed
-   term the schedule attacks, on top of any schedule).
+3. **Layer-wise transfer does not change the conclusion.**  It is real but exists only as an unmerged prototype (fork of PR #28529); it composes
+   with chunked prefill, moves a 1.15 GB request's post-forward transfer to under 1 MB, and under aligned competitors it removes the contention
+   that the unpaced control exposes at chunk 2048 (2 k TTFT +40 ms → +1; tokens beyond 25 ms 20 % → 3 %).  It does so at a tail cost — eager
+   prefill adds 120–370 ms to the 8 k p95 — larger than the 13–46 ms contention it removes, exactly as the geometric schedule's compute premium
+   exceeded its network saving.  In this regime both remedies attack a term worth tens of milliseconds and pay a hundred or more for it; the
+   finding that independent-job traffic is not consequential stands, now also against an unpaced control, and the remaining open item is a
+   mainline implementation of layer-wise transfer that keeps the CUDA graph (one run, one engine build here: §5a's limitations).
 
 Deliverables: comparison table (§4), lateness-vs-overlap plots (`figures/della_p4/fig_p4_1_lateness_vs_overlap.png` per run,
 `fig_p4_2_request_overlap.png` per 8 k request), job IDs and configurations (`results/della_p4/.jobs_submitted.txt`, `raw_results/p4_multi_rep<k>/{traces.json,

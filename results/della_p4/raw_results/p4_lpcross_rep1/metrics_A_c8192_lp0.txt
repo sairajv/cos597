@@ -1,0 +1,78 @@
+# HELP sglang:kv_transfer_latency_ms Histogram of KV cache transfer latency in ms.
+# TYPE sglang:kv_transfer_latency_ms histogram
+sglang:kv_transfer_latency_ms_sum{engine_type="prefill",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 18251.663175644353
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="1.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="2.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="5.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="10.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 56.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="25.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 64.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="50.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 173.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="100.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 249.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="250.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 255.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="500.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 261.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="1000.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="2500.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="5000.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="+Inf",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_latency_ms_count{engine_type="prefill",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+# HELP sglang:kv_transfer_total_mb Histogram of KV cache transfer size in MB.
+# TYPE sglang:kv_transfer_total_mb histogram
+sglang:kv_transfer_total_mb_sum{engine_type="prefill",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 135294.328125
+sglang:kv_transfer_total_mb_bucket{engine_type="prefill",le="1.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:kv_transfer_total_mb_bucket{engine_type="prefill",le="5.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:kv_transfer_total_mb_bucket{engine_type="prefill",le="10.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:kv_transfer_total_mb_bucket{engine_type="prefill",le="50.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:kv_transfer_total_mb_bucket{engine_type="prefill",le="100.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 92.0
+sglang:kv_transfer_total_mb_bucket{engine_type="prefill",le="500.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 183.0
+sglang:kv_transfer_total_mb_bucket{engine_type="prefill",le="1000.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 183.0
+sglang:kv_transfer_total_mb_bucket{engine_type="prefill",le="5000.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_total_mb_bucket{engine_type="prefill",le="10000.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_total_mb_bucket{engine_type="prefill",le="+Inf",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_total_mb_count{engine_type="prefill",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+# HELP sglang:kv_transfer_speed_gb_s Histogram of KV cache transfer speed in GB/s.
+# TYPE sglang:kv_transfer_speed_gb_s histogram
+sglang:kv_transfer_speed_gb_s_sum{engine_type="prefill",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 3024.9181366971866
+sglang:kv_transfer_speed_gb_s_bucket{engine_type="prefill",le="0.1",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:kv_transfer_speed_gb_s_bucket{engine_type="prefill",le="0.5",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 10.0
+sglang:kv_transfer_speed_gb_s_bucket{engine_type="prefill",le="1.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 13.0
+sglang:kv_transfer_speed_gb_s_bucket{engine_type="prefill",le="5.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 41.0
+sglang:kv_transfer_speed_gb_s_bucket{engine_type="prefill",le="10.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 114.0
+sglang:kv_transfer_speed_gb_s_bucket{engine_type="prefill",le="25.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 268.0
+sglang:kv_transfer_speed_gb_s_bucket{engine_type="prefill",le="50.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_speed_gb_s_bucket{engine_type="prefill",le="100.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_speed_gb_s_bucket{engine_type="prefill",le="200.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_speed_gb_s_bucket{engine_type="prefill",le="400.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_speed_gb_s_bucket{engine_type="prefill",le="+Inf",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_speed_gb_s_count{engine_type="prefill",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+# HELP sglang:kv_transfer_bootstrap_ms Histogram of KV transfer bootstrap time in ms.
+# TYPE sglang:kv_transfer_bootstrap_ms histogram
+sglang:kv_transfer_bootstrap_ms_sum{engine_type="prefill",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 2854.019930586219
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="prefill",le="1.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 90.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="prefill",le="2.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 180.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="prefill",le="5.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 199.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="prefill",le="10.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 245.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="prefill",le="25.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 268.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="prefill",le="50.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 268.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="prefill",le="100.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 268.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="prefill",le="250.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 268.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="prefill",le="500.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 268.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="prefill",le="1000.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="prefill",le="2500.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_bootstrap_ms_bucket{engine_type="prefill",le="+Inf",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_bootstrap_ms_count{engine_type="prefill",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+# HELP sglang:kv_transfer_alloc_ms Histogram of KV transfer allocation waiting time in ms.
+# TYPE sglang:kv_transfer_alloc_ms histogram
+sglang:kv_transfer_alloc_ms_sum{engine_type="prefill",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 1.4923813287168741
+sglang:kv_transfer_alloc_ms_bucket{engine_type="prefill",le="1.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="prefill",le="2.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="prefill",le="5.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="prefill",le="10.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="prefill",le="25.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="prefill",le="50.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="prefill",le="100.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="prefill",le="250.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="prefill",le="500.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="prefill",le="1000.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="prefill",le="2500.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_alloc_ms_bucket{engine_type="prefill",le="+Inf",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0
+sglang:kv_transfer_alloc_ms_count{engine_type="prefill",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 271.0

@@ -1,0 +1,46 @@
+[trace] B2: 44 requests over 85.2 s; lengths [8192]
+[      B2 #  0] sched=   0.74s late=    0.5ms prompt=  8220 ttft=1434.637 ms itl= 0.012 n=32 
+[      B2 #  1] sched=   0.92s late=    0.6ms prompt=  8220 ttft=1448.393 ms itl=12.572 n=32 
+[      B2 #  2] sched=   5.41s late=    0.3ms prompt=  8221 ttft= 919.405 ms itl=12.758 n=32 
+[      B2 #  3] sched=   6.70s late=    0.1ms prompt=  8221 ttft= 912.456 ms itl=12.566 n=32 
+[      B2 #  4] sched=   8.01s late=    0.5ms prompt=  8221 ttft= 887.148 ms itl=12.577 n=32 
+[      B2 #  5] sched=  11.48s late=    0.2ms prompt=  8222 ttft= 911.691 ms itl=12.674 n=32 
+[      B2 #  6] sched=  13.88s late=    0.2ms prompt=  8222 ttft=1416.478 ms itl= 0.011 n=32 
+[      B2 #  7] sched=  14.05s late=    0.2ms prompt=  8222 ttft=1461.662 ms itl=12.579 n=32 
+[      B2 #  8] sched=  15.68s late=    0.5ms prompt=  8222 ttft= 896.514 ms itl=12.571 n=32 
+[      B2 #  9] sched=  17.71s late=    0.3ms prompt=  8222 ttft=1416.266 ms itl= 0.011 n=32 
+[      B2 # 10] sched=  17.78s late=    0.2ms prompt=  8222 ttft=  1573.7 ms itl=12.566 n=32 
+[      B2 # 11] sched=  21.36s late=    0.1ms prompt=  8222 ttft= 919.238 ms itl=12.976 n=32 
+[      B2 # 12] sched=  23.44s late=    0.6ms prompt=  8222 ttft= 890.224 ms itl=12.613 n=32 
+[      B2 # 13] sched=  24.74s late=    0.1ms prompt=  8222 ttft= 895.689 ms itl=12.606 n=32 
+[      B2 # 14] sched=  27.30s late=    0.6ms prompt=  8222 ttft= 915.515 ms itl=12.792 n=32 
+[      B2 # 15] sched=  29.87s late=    0.5ms prompt=  8222 ttft= 902.045 ms itl=12.867 n=32 
+[      B2 # 16] sched=  31.04s late=    0.2ms prompt=  8222 ttft= 893.423 ms itl= 12.59 n=32 
+[      B2 # 17] sched=  35.39s late=    0.5ms prompt=  8222 ttft= 908.285 ms itl=12.788 n=32 
+[      B2 # 18] sched=  37.30s late=    0.2ms prompt=  8222 ttft=1415.626 ms itl= 0.011 n=32 
+[      B2 # 19] sched=  37.50s late=    0.4ms prompt=  8222 ttft=1404.791 ms itl= 12.57 n=32 
+[      B2 # 20] sched=  41.92s late=    0.1ms prompt=  8222 ttft= 916.296 ms itl=12.868 n=32 
+[      B2 # 21] sched=  43.18s late=    0.3ms prompt=  8222 ttft=1418.212 ms itl=  0.01 n=32 
+[      B2 # 22] sched=  43.70s late=    0.4ms prompt=  8222 ttft=1102.359 ms itl=12.572 n=32 
+[      B2 # 23] sched=  45.97s late=    0.5ms prompt=  8222 ttft=1417.371 ms itl= 0.011 n=32 
+[      B2 # 24] sched=  46.14s late=    0.4ms prompt=  8222 ttft=1966.088 ms itl= 0.011 n=32 
+[      B2 # 25] sched=  46.75s late=    0.6ms prompt=  8222 ttft=1547.019 ms itl=12.596 n=32 
+[      B2 # 26] sched=  49.97s late=    0.5ms prompt=  8222 ttft= 927.407 ms itl= 12.85 n=32 
+[      B2 # 27] sched=  52.87s late=    0.3ms prompt=  8222 ttft= 913.968 ms itl= 12.76 n=32 
+[      B2 # 28] sched=  53.94s late=    0.3ms prompt=  8222 ttft=1419.352 ms itl= 0.011 n=32 
+[      B2 # 29] sched=  54.54s late=    0.2ms prompt=  8222 ttft=1042.157 ms itl= 12.59 n=32 
+[      B2 # 30] sched=  56.57s late=    0.2ms prompt=  8222 ttft=  898.08 ms itl=12.638 n=32 
+[      B2 # 31] sched=  58.64s late=    0.5ms prompt=  8222 ttft= 890.803 ms itl= 12.58 n=32 
+[      B2 # 32] sched=  61.23s late=    0.1ms prompt=  8222 ttft= 898.028 ms itl=12.828 n=32 
+[      B2 # 33] sched=  63.56s late=    0.5ms prompt=  8222 ttft= 899.988 ms itl=12.697 n=32 
+[      B2 # 34] sched=  64.63s late=    0.1ms prompt=  8222 ttft= 884.638 ms itl=12.612 n=32 
+[      B2 # 35] sched=  67.50s late=    0.6ms prompt=  8222 ttft= 910.651 ms itl=12.799 n=32 
+[      B2 # 36] sched=  72.64s late=    0.6ms prompt=  8222 ttft=1435.644 ms itl= 0.011 n=32 
+[      B2 # 37] sched=  72.92s late=    0.6ms prompt=  8222 ttft=1352.591 ms itl=12.563 n=32 
+[      B2 # 38] sched=  75.96s late=    0.4ms prompt=  8222 ttft= 925.434 ms itl=12.722 n=32 
+[      B2 # 39] sched=  77.08s late=    0.6ms prompt=  8222 ttft= 887.747 ms itl=12.579 n=32 
+[      B2 # 40] sched=  80.51s late=    0.2ms prompt=  8222 ttft= 935.061 ms itl=12.951 n=32 
+[      B2 # 41] sched=  82.23s late=    0.6ms prompt=  8222 ttft= 887.028 ms itl=12.574 n=32 
+[      B2 # 42] sched=  84.84s late=    0.6ms prompt=  8222 ttft=1435.694 ms itl= 0.011 n=32 
+[      B2 # 43] sched=  85.23s late=    0.6ms prompt=  8222 ttft=1237.606 ms itl=12.568 n=32 
+[done] 44 requests, 44 ok -> /home/sv4318/cos597/results/della_p4/raw_results/p4_multi_rep2/ali3_u2048_B2.csv

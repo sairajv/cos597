@@ -1,0 +1,14 @@
+kind,t_mono,t_wall,pid,room,data
+cfg,1455514.088565,1795717313.915525,1179565,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1455514.088981,1795717313.915929,1179565,,{"argv":"-m --model-path /scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218 --served-model-name pd-b968826d9c46dd6066d109eabc6255 --disaggregat","ctl":"/home/sv4318/cos597/results/della_p4/raw_results/p4_multi_rep3/kv_ctl_s1.json"}
+patched,1455524.660578,1795717324.487530,1179565,,{"module":"sglang.srt.disaggregation.prefill"}
+patched,1455525.072560,1795717324.899510,1179565,,{"module":"sglang.srt.managers.scheduler"}
+cfg,1455525.427950,1795717325.254906,1179722,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1455525.428269,1795717325.255216,1179722,,{"argv":"-c","ctl":"/home/sv4318/cos597/results/della_p4/raw_results/p4_multi_rep3/kv_ctl_s1.json"}
+cfg,1455525.428660,1795717325.255615,1179723,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1455525.428970,1795717325.255918,1179723,,{"argv":"-c --multiprocessing-fork","ctl":"/home/sv4318/cos597/results/della_p4/raw_results/p4_multi_rep3/kv_ctl_s1.json"}
+cfg,1455525.431161,1795717325.258122,1179724,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1455525.431606,1795717325.258554,1179724,,{"argv":"-c --multiprocessing-fork","ctl":"/home/sv4318/cos597/results/della_p4/raw_results/p4_multi_rep3/kv_ctl_s1.json"}
+patched,1455535.750596,1795717335.577546,1179723,,{"module":"sglang.srt.disaggregation.prefill"}
+patched,1455536.116941,1795717335.943892,1179723,,{"module":"sglang.srt.managers.scheduler"}
+patched,1455557.810868,1795717357.637818,1179723,,{"module":"sglang.srt.disaggregation.mooncake.conn","ctl":"/home/sv4318/cos597/results/della_p4/raw_results/p4_multi_rep3/kv_ctl_s1.json","cfg":{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}}

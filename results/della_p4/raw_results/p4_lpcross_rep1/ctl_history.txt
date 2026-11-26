@@ -1,0 +1,3 @@
+13:52:26 ctl s1 <- {"policy":"default","rate_gbps":0,"chunk_mb":32,"spread":0}
+13:52:46 ctl s2 <- {"policy":"default","rate_gbps":0,"chunk_mb":32,"spread":0}
+13:53:06 ctl s3 <- {"policy":"default","rate_gbps":0,"chunk_mb":32,"spread":0}

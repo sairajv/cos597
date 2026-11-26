@@ -1,0 +1,46 @@
+{
+  "args": {
+    "url": "http://della-l07g7:8000",
+    "tokenizer": "/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+    "tenants": "[{\"name\":\"L\",\"period_s\":5.0,\"start_s\":1.0,\"duration_s\":61,\"prompt_tokens\":[8192],\"max_tokens\":32,\"seed\":5},{\"name\":\"M\",\"period_s\":5.0,\"start_s\":3.5,\"duration_s\":31,\"prompt_tokens\":[2048],\"max_tokens\":32,\"seed\":6}]",
+    "tag": "lp1_c8192",
+    "out": "/home/sv4318/cos597/results/della_p4/raw_results/p4_lp_smoke/lp1_c8192.csv",
+    "timeout": 600,
+    "lead_s": 3.0,
+    "max_tokens": 64,
+    "dry_run": false
+  },
+  "tenants": [
+    {
+      "name": "L",
+      "period_s": 5.0,
+      "start_s": 1.0,
+      "duration_s": 61,
+      "prompt_tokens": [
+        8192
+      ],
+      "max_tokens": 32,
+      "seed": 5
+    },
+    {
+      "name": "M",
+      "period_s": 5.0,
+      "start_s": 3.5,
+      "duration_s": 31,
+      "prompt_tokens": [
+        2048
+      ],
+      "max_tokens": 32,
+      "seed": 6
+    }
+  ],
+  "n_requests": {
+    "L": 12,
+    "M": 5
+  },
+  "host": "della-l07g7",
+  "t0_wall": 1795718197.9105856,
+  "start": "2026-11-26 13:36:37",
+  "end": "2026-11-26 13:37:40",
+  "v1_models": "{\"object\":\"list\",\"data\":[{\"id\":\"pd-b968826d9c46dd6066d109eabc6255\",\"object\":\"model\",\"owned_by\":\"local\"}]}"
+}

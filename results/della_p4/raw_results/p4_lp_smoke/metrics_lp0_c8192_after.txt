@@ -1,0 +1,12 @@
+# HELP sglang:kv_transfer_latency_ms Histogram of KV cache transfer latency in ms.
+# TYPE sglang:kv_transfer_latency_ms histogram
+sglang:kv_transfer_latency_ms_sum{engine_type="prefill",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 1265.2986091561615
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="1.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="2.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="5.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="10.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="25.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 0.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="50.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 6.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="100.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 19.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="250.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 19.0
+sglang:kv_transfer_latency_ms_bucket{engine_type="prefill",le="500.0",model_name="pd-b968826d9c46dd6066d109eabc6255",moe_ep_rank="0",pp_rank="0",tp_rank="0"} 19.0

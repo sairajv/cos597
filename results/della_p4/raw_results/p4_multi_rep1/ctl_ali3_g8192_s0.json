@@ -1,0 +1,1 @@
+{"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0,"burst_mb":32,"chunk_max":8192,"chunk_tail":1024,"chunk_ratio":0.5}

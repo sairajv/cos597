@@ -1,0 +1,2 @@
+kind,t_mono,t_wall,pid,room,data
+send_chunk,1442481.390207,1795716497.187724,2065763,0,{"last":1,"end_idx":-1,"start_send_idx":0,"t_prefill_finished":1442481.390168582}

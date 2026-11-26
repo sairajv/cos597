@@ -1,0 +1,6 @@
+[trace] W: 4 requests over 8.0 s; lengths [512, 2048, 8192]
+[       W #  0] sched=   2.00s late=    0.7ms prompt=   540 ttft= 107.587 ms itl=10.883 n=8 
+[       W #  1] sched=   4.00s late=    0.3ms prompt=  2075 ttft= 204.553 ms itl=11.461 n=8 
+[       W #  2] sched=   6.00s late=    0.2ms prompt=  8220 ttft= 826.707 ms itl=14.039 n=8 
+[       W #  3] sched=   8.00s late=    0.2ms prompt=   540 ttft=  62.537 ms itl=10.719 n=8 
+[done] 4 requests, 4 ok -> /home/sv4318/cos597/results/della_p4/raw_results/p4_lpcross_rep1/warm_s0_c8192_lp0.csv

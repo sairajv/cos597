@@ -1,0 +1,2 @@
+della-l08g6 mlx5_0 xmit_data=7283163345356 rcv_data=20386767431088
+della-l09g4 mlx5_0 xmit_data=9725210847853 rcv_data=32307163536248
