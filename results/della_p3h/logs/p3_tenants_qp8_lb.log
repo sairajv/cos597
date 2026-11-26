@@ -1,0 +1,16 @@
+
+thread '<unnamed>' (2052582) panicked at /home/runner/work/sglang/sglang/src/observability/metrics.rs:360:10:
+failed to install Prometheus metrics exporter: FailedToCreateHTTPListener("Address already in use (os error 98)")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/scratch/gpfs/MPMILANO/sv4318/venvs/sglang/lib/python3.12/site-packages/sglang_router/launch_router.py", line 109, in <module>
+    main()
+  File "/scratch/gpfs/MPMILANO/sv4318/venvs/sglang/lib/python3.12/site-packages/sglang_router/launch_router.py", line 105, in main
+    launch_router(router_args)
+  File "/scratch/gpfs/MPMILANO/sv4318/venvs/sglang/lib/python3.12/site-packages/sglang_router/launch_router.py", line 48, in launch_router
+    router.start()
+  File "/scratch/gpfs/MPMILANO/sv4318/venvs/sglang/lib/python3.12/site-packages/sglang_router/router.py", line 319, in start
+    self._router.start()
+pyo3_runtime.PanicException: failed to install Prometheus metrics exporter: FailedToCreateHTTPListener("Address already in use (os error 98)")
