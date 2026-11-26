@@ -63,7 +63,16 @@ for block in BLOCKS:
                 if cur: busy += cur[1] - cur[0]
                 row["neighbour_busy_frac"] = busy / (b["t_done"].max() - b["t_issue"].min())
         # foreign traffic on the shared HCA (non-exclusive nodes: other users' jobs, mostly GPFS I/O): NIC bytes minus our tenants' bytes
-        ours = dcl["bytes"].sum() + (b["bytes"].sum() if os.path.exists(bf) and len(b) else 0.0)
+        # (all competitor tenants: B, B2, A2 ... whose rows exist)
+        others = []
+        for of in glob.glob(f"{d}/{run}_*.csv"):
+            tn = os.path.basename(of)[len(run) + 1:-4]
+            if tn in ("A",) or tn.endswith("_rank1") or tn.startswith("nic.") or tn.startswith("nic_"): continue
+            try:
+                ob_ = pd.read_csv(of); ob_ = ob_[ob_["i"] > 0]
+                if len(ob_): others.append(ob_)
+            except Exception: pass
+        ours = dcl["bytes"].sum() + sum(o["bytes"].sum() for o in others)
         for role, col in (("A", "xmit_bytes"), ("B", "rcv_bytes")):
             nf2 = f"{d}/{run}_nic.{role}.csv"
             if not os.path.exists(nf2): nf2 = f"{d}/{run}_nic.{'N0' if role == 'A' else 'N2'}.csv"   # three-node runs: sender N0, receiver N2
@@ -74,8 +83,7 @@ for block in BLOCKS:
                     tot = s2[col].iloc[-1] - s2[col].iloc[0]; dtw = s2["t"].iloc[-1] - s2["t"].iloc[0]
                     # our tenants' bytes inside the same window (B is continuous: scale by window fraction)
                     ob = dcl["bytes"].sum()
-                    if os.path.exists(bf) and len(b):
-                        bb = b[(b["t_issue"] >= w0) & (b["t_done"] <= w1)]["bytes"].sum(); ob += bb
+                    for o in others: ob += o[(o["t_issue"] >= w0) & (o["t_done"] <= w1)]["bytes"].sum()
                     row[f"foreign_{'xmit' if role == 'A' else 'rcv'}_gbps"] = max(0.0, tot - ob) / dtw / 1e9
         nf = f"{d}/{run}_nic.A.csv"
         if not os.path.exists(nf): nf = f"{d}/{run}_nic.N2.csv"   # three-node runs: the shared point is the receiver's ingress
