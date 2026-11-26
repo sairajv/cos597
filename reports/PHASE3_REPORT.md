@@ -830,7 +830,7 @@ their information gain.  Scripts: `p3_theory.py` (Kingman, critical path), `p3_s
    +24 ms, 0 % beyond 50 ms, 382 vs 380 ms; measured +2 ms, 0.7 %, 373 vs 373).  The reason is the one the model encodes: each chunk's
    KV (at the lane share) fits under the next, half-size chunk's compute, so the only exposed transfer is the tail's.  This is a static,
    model-selected configuration — the one H1 result that moves the isolation-cost frontier — not an adaptive mechanism.  **Novelty (checked,
-   PHASE3_ABSTRACTIONS §8):** decreasing chunk schedules exist — Sarathi-Serve's dynamic chunking ramps the chunk size linearly for decode
+   PHASE3_ABSTRACTIONS §5):** decreasing chunk schedules exist — Sarathi-Serve's dynamic chunking ramps the chunk size linearly for decode
    latency; Niyama / Kairos pick it from deadline slack or decode load — so the shape is not new; the isolation rationale (size each chunk
    so its KV at the *contended* rate fits under the next chunk's compute → a halving sequence) and the measured zero-cost gain are.
    Layer-wise KV transfer (fabric-lib; concurrent disaggregation work) attacks the same exposed term more directly and would make the

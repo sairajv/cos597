@@ -48,7 +48,7 @@ claimed as our contribution.
   chunk structure (Model C vs A/B) — or the finding that it does not, if B suffices on held-out data; (iii) the explanatory
   decomposition of a token's excess into admission, sender queue and service terms with measured traces.
 
-## 8. Decreasing prefill chunk schedules and layer-wise KV transfer (checked 2026-11-26 for the H follow-up, PHASE3_REPORT §12.4)
+## 5. Decreasing prefill chunk schedules and layer-wise KV transfer (checked 2026-11-26 for the H follow-up, PHASE3_REPORT §12.4)
 
 The geometric schedule measured in plan `shape` (chunks halving to a 1024- or 512-token tail: uniform-1024 isolation at uniform-2048
 compute) is a *schedule shape*; the question is whether the shape or its rationale is new.
