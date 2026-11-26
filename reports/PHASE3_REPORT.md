@@ -432,6 +432,66 @@ adaptive chunk size; the chunk size matters when the operator cannot bound the c
 static rate-and-burst configuration is zero at a known allowance and ≤ 18 % compute at an unknown one, within the model's own
 error for the 1024 / 2048 boundary cases (§5: chunk 4096 over-predicted by 23 points at δ = 50).
 
+## 9. C2 — arrival rate (plan `rate`, job 18399941, della-l07g5 → della-l08g4, non-exclusive; C = 12.2 GB/s)
+
+*(standard mix 512 / 2 k / 8 k, Poisson at 0.5 / 2.0 / 3.0 req/s for 90 s (43 / 171 / 260 requests), chunk 8192 and 2048, each rate with its
+own C/2 baseline; 1.0 req/s from plans `replicate`.  Serving capacity: mean prefill forward per request 0.31 s (profile), so 3 req/s is
+≈ 93 % prefill utilisation — the baseline's own admission wait is 130–670 ms there.)*
+
+| chunk | rate (req/s) | tokens > 50 / 100 / 250 ms under 4 QPs | 8 k Δ median / p90 (ms) | 512 Δ median / p90 | admission wait, baseline (512 / 8 k, ms) |
+|---|---|---|---|---|---|
+| 8192 | 0.5 | 78.8 / 46.4 / **46.2** | +273 / +303 | +25 / +317 | 11 / 14 |
+| 8192 | 1.0 (§4) | 86–87 / 63–65 / 27–38 | +239…+248 / +255…+261 | +240 / +280 | 92 / 14 |
+| 8192 | 2.0 | 81.2 / 74.0 / **56.2** | +263 / **+685** | +274 / **+716** | 274 / 24 |
+| 8192 | 3.0 | 69.2 / 62.2 / 30.4 | +6 / **+680** | +38 / +674 | 360 / 141 |
+| 2048 | 0.5 | 68.4 / **0** / 0 | +65 / +70 | +28 / +73 | 6 / 14 |
+| 2048 | 1.0 (§4) | 66–73 / 0.3–1.4 / 0 | +48…+56 / +72…+74 | +28 / +71 | 174 / 15 (Phase II) |
+| 2048 | 2.0 | 73.9 / **3.5** / 0 | +34 / +133 | +33 / +123 | 333 / 30 |
+| 2048 | 3.0 | 75.9 / **1.4** / 0 | +1 / +44 | +1 / +63 | 667 / 265 |
+
+**Reading.** (i) The chunk-size effect is independent of load: at every rate chunk 2048 removes the δ = 100 ms violations that 8192
+leaves (0–3.5 % vs 46–74 %), and δ = 250 ms is never violated at 2048.  (ii) At 8192 the tail *grows* with load: p90 excess +300 at
+0.5 req/s, +685 at 2–3 req/s, and the δ = 250 ms fraction peaks at 2 req/s (56 %) — the sender FIFO: each 8 k transfer takes 440 ms
+instead of 190 at the neighbour's share, so at 2 req/s the sender is ~60 % utilised in the contended run against ~30 % isolated and
+transfers queue behind each other (the admission waits are identical in both runs: 274 vs 274 ms for 512 at 2 req/s).  (iii) Near
+capacity (3 req/s) the medians collapse towards zero (+1…+6 ms) while the tails stay: the admission queue (130–670 ms in both
+executions) dominates the first-token time and the network term is hidden behind it for most requests, but it still produces 62 % >
+100 ms at 8192.  **Model relevance:** the FIFO-sender term that Model C carries is what the 2 req/s tails test (h4, pending).
+**Limitations.** One run per cell; non-exclusive pair (two other jobs on l07g5); the 3 req/s baseline is itself a 93 %-loaded server
+(its tails are admission tails).
+
+## 10. C4 — admission between chunks (plan `admit`, job 18404266, della-l09g3 → della-l09g4, exclusive-quality; C = 12.2 GB/s)
+
+*(SGLang 0.5.23's `--schedule-policy shortest-prefill-first` on the prefill server: caps the in-progress chunked request's next chunk to
+reserve budget for shorter waiting requests (`shortest_prefill_chunk_limit`); FCFS otherwise.  Conditions per chunk size 8192 / 2048:
+the 25-request controlled sequence (Phase II plan `sched`), the standard trace alone / at C/2 / under 4 QPs / repeat.  A prior attempt
+passed the flag to both servers and the decode server rejected it (ANOMALIES).)*
+
+**Controlled sequence: short request's first-token excess over the same request alone (ms); Phase II FCFS values in brackets.**
+
+| scenario | SPF, chunk 8192 | SPF, chunk 2048 | FCFS 8192 (Phase II) | FCFS 2048 (Phase II) |
+|---|---|---|---|---|
+| s2S: 0.10 s into a long prefill | +658 (wait 610) | **+567** (wait 71, forward 344) | +659…+683 | +678 |
+| s3S: 0.60 s into it | +178 | +184 (wait 161) | +176…+177 | +202 |
+| s7S: 0.30 s into it (M follows) | +558 | +525 (wait 28, forward 397) | +559…+580 | — |
+| s10S: 0.40 s into it | +375 | +376 (wait 132, forward 297) | +379…+381 | +381 |
+| s9S: behind two long requests | +536 | +537 (wait 118, forward 393) | +528…+537 | — |
+
+**Standard trace (tokens > 50 / 100 / 250 ms vs the SPF stack's own C/2 baseline):** SPF-8192 under 4 QPs 87.3 / 62.6 / 43.9 % (FCFS: 86 /
+63 / 27–38), 8 k Δ +248; SPF-2048 68.3 / 0.5 / 0 % (FCFS: 72 / 1.4 / 0), 8 k Δ +56; floors 0 / 0.1 %.  Uncontended, SPF-2048 admits the
+512-token requests of the Poisson trace after 13 ms instead of 93 (FCFS-8192) or 174–181 ms (FCFS-2048, Phase II) and their isolated
+first token is 324 ms instead of 396–410.
+
+**Reading.** Admission between chunks exists in SGLang and works as advertised for the *queue*: with 2048-token chunks the short request
+is admitted at the next chunk boundary (wait 71 ms instead of 600) — but it is then co-batched with the long request's remaining chunks
+and its own forward spans several of their iterations (344–397 ms), so its first token moves by only 110 ms (+567 instead of +678).  At
+8192 there is no chunk boundary to admit at (the single 8192-token chunk fills the budget) and nothing changes.  The network-induced
+violations are untouched by the policy (SPF-2048 = FCFS-2048 within 4 points at every δ): admission and communication are separate
+terms, as Phase II concluded, and the policy acts on the former only.  The within-tenant stall that remains (+375…+567 for a short
+request arriving early in a long prefill) is the co-batched forward, i.e. a *prefill batching* term that neither chunk size nor
+admission order removes without preempting the long request's chunks — out of scope here (FairBatching/SLOWEAVE-style time budgets).
+**Limitations.** One run per condition; the policy is marked experimental upstream; sequence of 25 requests once per stack.
+
 ## 9. Limitations (running list)
 
 1. Non-exclusive nodes so far (one other user's single-GPU job per node in every job; foreign traffic recorded per run); the exclusive
