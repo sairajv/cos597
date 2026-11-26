@@ -50,8 +50,9 @@ def chunk_rows(D, cond, chunk, full=None):
 rows = []
 for D in sorted(glob.glob(f"{RAW}/p3_chunk*")):
     for f in sorted(glob.glob(f"{D}/L_full_c*.csv")):
-        if f.endswith(".tokens.csv"): continue
-        c = int(re.search(r"L_full_c(\d+)\.csv", f).group(1))
+        mm = re.search(r"L_full_c(\d+)\.csv$", f)
+        if not mm: continue   # .tokens.csv / .kvlog.csv companions
+        c = int(mm.group(1))
         full = load_condition(f"L_full_c{c}", D)
         full = full.set_index(["tenant", "idx"]) if full is not None and len(full) else None
         for cond in (f"L_full_c{c}", f"L_half_c{c}", f"L_qp4_c{c}"):

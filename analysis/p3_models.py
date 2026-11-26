@@ -333,9 +333,17 @@ def process_plan(D, split, w, profiles):
                     preds.append(((pred_first - arr_mt) - (first_iso_wall - arr_iso)) * 1e3)
                     parts.append(((entry - b["p_forward_entry_time"]) * 1e3, (one["kv_start"] - one["entry"] - (b["kv_t_start_wall"] - b["p_forward_entry_time"])) * 1e3 if not pd.isna(b.get("kv_t_start_wall", np.nan)) else np.nan, (one["kv_end"] - one["kv_start"] - (b["kv_t_end_wall"] - b["kv_t_start_wall"])) * 1e3 if not pd.isna(b.get("kv_t_end_wall", np.nan)) else np.nan))
                 res_expl[model] = np.array(preds); expl_parts[model] = parts
+        # condition-level pooled quantiles over (phase x request) — the per-request mean would flatten the phase variability
+        pooled = {}
+        is8k = np.array([x["bucket"] >= 8192 for x in reqs])
+        for model in MODELS:
+            for var in ("pros", "prosR"):
+                Dm = res_pros[model + ("R" if var == "prosR" else "")]
+                pooled[f"cpool_{model}_{var}_p90"] = float(np.percentile(Dm, 90)); pooled[f"cpool_{model}_{var}_p50"] = float(np.percentile(Dm, 50))
+                if is8k.any(): pooled[f"cpool_{model}_{var}_p90_8k"] = float(np.percentile(Dm[:, is8k], 90)); pooled[f"cpool_{model}_{var}_p50_8k"] = float(np.percentile(Dm[:, is8k], 50))
         for i_, x in enumerate(reqs):
             r, b = x["r"], x["b"]
-            row = dict(plan=plan, split=split, cond=c, base=base_c, stack=st, chunk=chunk, tenant=x["key"][0], idx=int(x["key"][1]), prompt_tokens=x["prompt_len"], bucket=x["bucket"], S_MB=x["prompt_len"] * KV_PER_TOKEN / 1e6, t_sched=x["t_arr"],
+            row = dict(plan=plan, split=split, cond=c, base=base_c, **pooled, stack=st, chunk=chunk, tenant=x["key"][0], idx=int(x["key"][1]), prompt_tokens=x["prompt_len"], bucket=x["bucket"], S_MB=x["prompt_len"] * KV_PER_TOKEN / 1e6, t_sched=x["t_arr"],
                        nb_present=nb["present"], nb_k=nb["k"], nb_pattern=nb["pattern"], nb_on_ms=1e3 * nb["on_s"], nb_off_ms=1e3 * nb["off_s"], nb_real_on_ms=1e3 * nb.get("realized_on_s", 0), nb_avg_gbps=nb["avg_gbps"], nb_amp_gbps=nb.get("amp_realized_gbps", nb["amp_gbps"]), nb_busy_frac=nb["busy_frac"], tenant_cap_gbps=(cap_mt or 0) / 1e9, wire_gbps=C / 1e9,
                        meas_delta_first_ms=x["meas"], meas_kv_total_ms=r.get("kv_total_ms", np.nan), base_kv_total_ms=b.get("kv_total_ms", np.nan), meas_kv_rate_gbps=r.get("kv_rate_gbps", np.nan), meas_wait_sched_ms=r.get("wait_sched_ms", np.nan), base_wait_sched_ms=b.get("wait_sched_ms", np.nan), meas_kv_stage_ms=r.get("kv_stage_ms", np.nan), base_kv_stage_ms=b.get("kv_stage_ms", np.nan))
             for model in MODELS:
@@ -366,7 +374,10 @@ def evaluate(R, w, profiles):
                 if len(g8):
                     e8 = g8[col].values - g8["meas_delta_first_ms"].values
                     row[f"{model}_{mode}_mae_8k"] = np.nanmean(np.abs(e8)); row[f"{model}_{mode}_bias_8k"] = np.nanmedian(e8); row[f"{model}_{mode}_pred_p90"] = np.nanpercentile(g[col].values, 90)
-                    row["meas_p90_8k"] = np.percentile(g8["meas_delta_first_ms"], 90); row[f"{model}_{mode}_pred_p90_8k"] = np.nanpercentile(g8[col].values, 90)
+                    row["meas_p90_8k"] = np.percentile(g8["meas_delta_first_ms"], 90); row["meas_p50_8k"] = np.percentile(g8["meas_delta_first_ms"], 50)
+                    row[f"{model}_{mode}_pred_p90_8k"] = g[f"cpool_{model}_{mode}_p90_8k"].iloc[0] if f"cpool_{model}_{mode}_p90_8k" in g else np.nanpercentile(g8[col].values, 90)
+                    row[f"{model}_{mode}_pred_p50_8k"] = g[f"cpool_{model}_{mode}_p50_8k"].iloc[0] if f"cpool_{model}_{mode}_p50_8k" in g else np.nanpercentile(g8[col].values, 50)
+                if mode != "expl" and f"cpool_{model}_{mode}_p90" in g: row[f"{model}_{mode}_pred_p90"] = g[f"cpool_{model}_{mode}_p90"].iloc[0]
                 if mode != "expl":
                     emax = g[f"pred_{model}_{mode}_max"].values - meas
                     row[f"{model}_{mode}_cover"] = float((emax >= -5).mean()); row[f"{model}_{mode}_slack_med"] = float(np.median(emax))
