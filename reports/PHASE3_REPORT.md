@@ -214,6 +214,66 @@ analysis of §3 predicts.  The noise floor on this pair is 0 % at δ ≥ 25 ms (
 
 **Exclusive pair (18398454).** *(running; same plan on two exclusive nodes, della-l09g3 → della-l09g4, C = 12.24 GB/s)*
 
+## 5. D/E — Models A, B, C: calibration on Phase II, validation on the Phase III serving sweeps
+
+*(analysis/p3_models.py; tables processed_results/p3_models_h1_{requests,conditions}.csv, summary p3_models_h1_summary.md;
+figure fig_p3_models_violation.png.  Status: first validation round — held-out = plan `burst` (seven windows, smooth control) and
+plan `replicate` (one more pair, chunk 2048); the chunk / rate / admission plans are queued and will be added as further held-out
+families.)*
+
+**What is predicted.** Per request, the first-token excess Δ over the measured isolated execution; per condition, the fraction of
+requests with Δ > δ (later tokens follow the first, so this is the token-violation rate), the median and p90 of Δ, and a one-sided
+bound (the phase-maximum).  **Common service law:** per-QP max-min on the shared HCA with a lane weight w = 1.3 for the KV engine's
+single QP, fitted once on the saturating 4- and 8-QP calibration conditions (grid 1.0–1.6; the measured 2.7 GB/s against four lanes
+is 1.3/5.3 of the wire, not 1/5).  **Models:** A — the neighbour's average demand, whole KV exposed after the forward, FIFO sender;
+B — A plus the neighbour's temporal pattern (on/off windows, amplitude) at a random phase; C — B plus the prefill chunk structure
+(each chunk's KV available when its compute ends, from a per-chunk compute profile fitted on the isolated runs: forward(n_new, n_ctx)
+= 19 + 0.081·n_new ms for the 8192 stack, 24 + 0.059·n_new + 6.3e-6·n_new·n_ctx for the 2048 stack), with FCFS admission simulated
+from the trace's arrival times.  **Modes:** prospective (nothing from the predicted run; the neighbour's envelope from its
+configuration or, `prosR`, from its own realized rows) and explanatory (the run's measured admission times, the isolated run's
+per-chunk compute, the measured sender occupancy, and the neighbour's realized busy intervals on the wall clock).
+
+**Held-out accuracy (serving burst sweep + replication, conditions with a neighbour; one run per condition).**
+
+| metric (mean over conditions) | A | B | **C** | C explanatory |
+|---|---|---|---|---|
+| abs. error of the token-violation fraction at δ = 50 ms (points) | 10.1 | 5.1 | **3.6** | 4.8 |
+| at δ = 100 ms | 8.3 | 5.0 | **1.7** | 1.5 |
+| at δ = 250 ms | 3.6 | 3.4 | **2.9** | 2.2 |
+| median per-request |error| (ms) | 34 | 35 | 28 | **20** |
+| requests covered by the phase-maximum bound (+5 ms) | 0.44 | 0.69 | 0.67 | — |
+
+Per condition (held-out): the 10–100 ms windows are predicted at 0 % by B and C and measured 0–0.6 %; 250 ms: C 19 % vs measured
+12–15 % (two pairs); 500 ms: 31 vs 28 %; 1 s: 38 vs 26–31 %; chunk 2048 under 4 QPs: C 53 % vs 60 % measured where A/B say 90 %;
+the continuous 4-QP and 8-QP conditions of the second pair: 88 / 92 % predicted vs 80 / 90 % measured, 8 k median +209 / +518 vs
++222 / +558.  Model A predicts zero violations for every bursty neighbour (it sees a 50 % average) and is wrong by 10–31 points
+from 250 ms on; it is right only where the neighbour is smooth or saturating.  Model B gets the violation fractions of the bursty
+conditions within 5 points once the window is longer than the request's transfer, but it cannot see the chunk structure (chunk 2048:
++209 ms predicted, +59 measured).
+
+**Where all three prospective models are biased.**  Their median Δ is too negative for every bursty or neighbour-free condition
+(e.g. A_full: −100 predicted vs −22 measured; 250 ms windows: −31 vs 0), while the explanatory mode is not (−19 and −3).  The cause is in
+the admission structure of the isolated reference, not in the service law: a 512-token request that arrives during an 8 k request's
+8192-token chunk is admitted when that chunk ends and co-batched with the remainder; its first token then completes at ≈ the end of
+the 8 k request's KV transfer whether its own KV waited in the sender FIFO (kv_stage ≈ 129 ms, the "forward" 80 ms) or the prefill event
+loop processed its batch result only after that transfer ended ("forward" 220 ms, kv_stage 15 ms) — the two groups have the same
+first-token time in the baseline (0.90–0.94 s after the 8 k request's arrival, 13 cases in `p3_replicate/B_half`).  In the multi-tenant
+run the same request lands in either group independently, so its measured Δ is −105 or 0 at random: a within-tenant scheduler
+coin-flip of ±100 ms that no deterministic model reproduces per request, and that pulls the measured median of the short requests
+towards 0 while the model (which always queues them) predicts −105.  The violation fractions at δ ≥ 50 ms are insensitive to it
+(the coin-flip makes short requests *faster*, never late); the 8 k requests are free of it (median error of C on the 8 k bucket:
+−13 ms for the continuous neighbours, −30 … +20 for bursts).
+
+**Reading so far (to be confirmed on the chunk / rate / admission families).**  Outcome A is excluded: average bandwidth cannot
+predict the isolation outcome of any bursty neighbour, and it is these that the measured boundary is about.  Outcome B holds for the
+*communication stage in isolation* — the harness (§2) and the single-transfer structure (8192-token chunks, where the KV is one
+exposed transfer) are predicted by the rate-latency picture with a random phase within ~5 points — but the same model fails as soon
+as the prefill is chunked, because the exposed part of the KV is then a scheduling outcome, not a byte count.  Model C, the
+dependency-aware recurrence with the per-chunk compute profile and the FIFO sender, is the simplest model that predicts both, and it
+does so prospectively (no quantity from the predicted run) within 2–4 points of violation rate on held-out windows and the held-out
+chunk size.  The bound (phase-maximum) covers 67–69 % of requests at +5 ms for B and C: it is a bound on the *service* term, and the
+admission coin-flip and the ±14 ms noise floor are outside it — it is a statistical, not a deterministic, statement.
+
 ## 9. Limitations (running list)
 
 1. Non-exclusive nodes so far (one other user's single-GPU job per node in every job; foreign traffic recorded per run); the exclusive
