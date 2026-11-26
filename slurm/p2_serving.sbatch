@@ -196,6 +196,18 @@ case $PLAN in
     run_cond R4_batch4GB "[$A_SPEC]" "$BG_BATCH4"
     run_cond R4_cont_full "[$A_SPEC]" "$BG_NIC1"
     stop_stack ;;
+  fairshare2) # RQ4 follow-up (2026-11-25 20:10): the harness showed that the damaging case is a LANE-MULTIPLYING neighbour with LONG bursts at the
+              # same average (b12: 4 QPs, 250 ms on/off -> victim p90 at 1/5 of the wire); the serving plan `fairshare` only had 50 ms bursts.
+    launch_stack instr 1 || exit 1
+    set_ctl '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32}';   run_cond B_half_f2 "[$A_SPEC]"
+    set_ctl '{'"$DEF"',"rate_gbps":0}'
+    run_cond M2_qp4_burst250 "[$A_SPEC]" "$(bg "4 QPs bursts 250 ms on / 250 ms off (50 % average)" '"pattern":"burst","burst_s":0.25,"idle_s":0.25,"bytes":'$GB','$QP4)"
+    run_cond M2_qp4_burst1s "[$A_SPEC]" "$(bg "4 QPs bursts 1 s on / 1 s off (50 % average)" '"pattern":"burst","burst_s":1.0,"idle_s":1.0,"bytes":'$GB','$QP4)"
+    run_cond M2_qp4_batch4GB "[$A_SPEC]" "$(bg "4 QPs synchronised 4 GB batches every $P4GB s (50 % average)" '"pattern":"arrivals","bytes":'$((4*GB))',"period_s":'$P4GB',"n":'$N4GB',"warm_s":0.5,"seed":3,'$QP4)"
+    run_cond M2_qp4_half_rep "[$A_SPEC]" "$BG_QP4_HALF"
+    run_cond M2_qp4_paced_3of4 "[$A_SPEC]" "$(bg "4 QPs paced to 3/4 of the wire (over its entitlement, smooth)" '"pattern":"continuous","bytes":'$GB',"pace_gbps":'$("$DNF_ANALYSIS_PYTHON" -c "print(round(0.75*$WIRE,3))")',"chunk":33554432,'$QP4)"
+    set_ctl '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32}';   run_cond H_half_f2 "[$A_SPEC]"
+    stop_stack ;;
   sched)      # RQ5 (blocking inside the KV engine, controlled sequences, policies) and RQ6 (default / fair-only / deadline-only / combined)
     launch_stack instr 1 || exit 1
     set_ctl '{'"$DEF"',"rate_gbps":0}';                                      run_cond S_default "$SEQ_SPEC"

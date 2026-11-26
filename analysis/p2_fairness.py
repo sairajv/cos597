@@ -34,14 +34,20 @@ WIRE = json.load(open(f"{D}/wire.json")) if os.path.exists(f"{D}/wire.json") els
 def load_condition(cond): return _load_condition(cond, D, WIRE)
 
 conds = sorted(os.path.basename(p)[:-4] for p in glob.glob(f"{D}/*.csv") if not p.endswith(".tokens.csv") and not p.endswith(".kvlog.csv") and "/kvlog_" not in p and "/bg_" not in p and "/warm" not in p and "nicsample" not in p and "calib" not in p)
+CF = os.environ.get("DNF_P2_CONDS", "")   # optional regex: analyse only matching conditions (e.g. plan mech has two stacks with their own baselines)
+if CF: conds = [c for c in conds if re.search(CF, c)]
 frames = {c: load_condition(c) for c in conds}
 frames = {c: f for c, f in frames.items() if f is not None and len(f)}
+BASE_DIR = os.environ.get("DNF_P2_BASE_DIR", "")   # baseline condition taken from another plan directory (same trace, same node pair), e.g. validate's paced_half for plan fairshare
+if BASE_DIR and BASE not in frames:
+    bf = _load_condition(BASE, BASE_DIR, json.load(open(f"{BASE_DIR}/wire.json")) if os.path.exists(f"{BASE_DIR}/wire.json") else {})
+    if bf is not None and len(bf): bf["cond"] = BASE; frames[BASE] = bf
 if BASE not in frames:
     cands = [c for c in frames if c.startswith("alone")]
     if not cands: print("no baseline", BASE, "and no alone* in", D); sys.exit(0)
     BASE = cands[0]; print("baseline fallback:", BASE)
 base = frames[BASE].set_index(["tenant", "idx"])
-md = [f"# Phase II per-token delta-fairness — plan {PLAN} ({D})\n", f"Baseline (measured isolated fair share): **{BASE}** ctl={frames[BASE]['ctl'].iloc[0]}; wire C = {WIRE.get('wire_gbps', '?')} GB/s (job {WIRE.get('job', '?')}, nodes {WIRE.get('nodes', '?')}).\n"]
+md = [f"# Phase II per-token delta-fairness — plan {PLAN} ({D})\n", f"Baseline (measured isolated fair share): **{BASE}**{' from ' + BASE_DIR if BASE_DIR else ''} ctl={frames[BASE]['ctl'].iloc[0]}; wire C = {WIRE.get('wire_gbps', '?')} GB/s (job {WIRE.get('job', '?')}, nodes {WIRE.get('nodes', '?')}).\n"]
 
 # ---------------- per-token deltas against the measured baseline ----------------
 tok_rows, req_rows = [], []
