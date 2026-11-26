@@ -89,3 +89,4 @@ job_id,job_name,step,node,start,end,rc,note
 18400204,dnf-p3-admit,calib,della-l09g3,della-l09g4,2026-11-26 00:15:23,2026-11-26 00:15:54,0,"wire=12.219 GB/s "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"]"
 18399941,dnf-p3-rate,cond_B_half_r0.5_c8192,della-l07g5,della-l08g4,2026-11-26 00:14:44,2026-11-26 00:16:24,0,"stack=c8192 ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":5.580,"burst_mb":32} bg="
 18400204,dnf-p3-admit,launch_spf8192,della-l09g3,della-l09g4,2026-11-26 00:15:55,2026-11-26 00:17:10,1,"LAUNCH FAILED"
+18399941,dnf-p3-rate,cond_D_nicqp4_r0.5_c8192,della-l07g5,della-l08g4,2026-11-26 00:17:04,2026-11-26 00:18:45,0,"stack=c8192 ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0} bg=yes"

@@ -406,6 +406,32 @@ model predicts per-transfer completion with MAE 1.1 ms over the 17 competitor ru
 point; copy-engine transfers (NCCL-kernel transports interfere far beyond the share on the same node, Della campaign §4, and were not
 re-run); host-staged InfiniBand not repeated (two host-staged flows do not contend, Della §3.5); no RoCE on Della.
 
+## 8. H1 — offline configuration search with Model C (analysis/p3_optimize.py; p3_optimize_grid.csv, p3_optimize_summary.md)
+
+**Setting.** Standard trace (Poisson 1 req/s, 512 / 2 k / 8 k), competing 4-QP tenant at 50 % average load with a burst allowance of
+0 (smooth) … 1 s, prefill chunk 512 … 8192 with the five measured per-chunk compute profiles (§5), equal entitlements; target: ≤ 1 % of
+requests beyond δ.  Cost = mean prefill forward time per request from the profile (308 / 315 / 326 / 363 / 405 ms for 8192 / 4096 / 2048
+/ 1024 / 512, i.e. +2 / +6 / +18 / +31 %).  Everything here is a prediction of the model validated in §5; nothing was run.
+
+| δ | competing burst allowance the operator can rely on | cheapest chunk size meeting the target | compute cost vs 8192 |
+|---|---|---|---|
+| 50 ms | ≤ 100 ms (e.g. a token bucket with ≤ 100 ms of burst at the entitlement) | **8192** | 0 |
+| 50 ms | up to 250 ms … 1 s | 1024 | **+18 %** |
+| 100 ms | ≤ 250 ms | 8192 | 0 |
+| 100 ms | 500 ms … 1 s | 2048 | +6 % |
+| 250 ms | any tested (≤ 1 s) | 8192 | 0 |
+
+**Reading.** The headroom that a model-driven selector could exploit over the best *fixed* configuration is the difference between the
+two rows of each δ: +18 % prefill compute at δ = 50 ms and +6 % at δ = 100 ms, and it exists only if the competing traffic's burst
+allowance is *unknown* — once the mediator that pacing already requires (Phase II) enforces a burst allowance (≤ 100 ms here, i.e.
+less than half of the protected tenant's largest transfer at its entitlement, §2–3), the default chunk size satisfies the target and a
+selector has nothing to choose.  The cheaper knob is therefore the burst allowance of an existing tenant-level mediator, not an
+adaptive chunk size; the chunk size matters when the operator cannot bound the competitor (no mediator), and there a fixed 1024 or
+2048 buys the isolation at a fixed, modest compute price.  Adaptive chunk sizing itself already exists for other objectives
+(related_work/PHASE3_ABSTRACTIONS.md §3).  **Decision (H2): no adaptive controller is built** — the predicted headroom over a
+static rate-and-burst configuration is zero at a known allowance and ≤ 18 % compute at an unknown one, within the model's own
+error for the 1024 / 2048 boundary cases (§5: chunk 4096 over-predicted by 23 points at δ = 50).
+
 ## 9. Limitations (running list)
 
 1. Non-exclusive nodes so far (one other user's single-GPU job per node in every job; foreign traffic recorded per run); the exclusive
