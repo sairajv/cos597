@@ -484,8 +484,8 @@ RoCE; the first two attempts at this block failed for harness reasons (`ANOMALIE
    granularity and a 32 MB burst tolerance, not a hardware rate limiter. Its rate error is ≤ 4 % for transfers ≥ 300 MB and it barely
    paces 78 MB transfers (§2); the first token of a 78 MB request moves ≤ 4 ms between 8 and 128 MB chunks.
 2. **Non-exclusive nodes.** No two fully idle A100 nodes became available in 5 h; every Phase II job shared each node with 1–2 other
-   users' single-GPU jobs. Their GPFS traffic on the same HCA was measured at ≤ 0.2 GB/s inbound and ≤ 0.002 GB/s outbound per run
-   (`foreign_*_gbps`), the calibrated C varied 10.2–11.3 GB/s between jobs (vs 12.2–12.3 on the exclusive nodes of the first
+   users' single-GPU jobs. Their GPFS traffic on the same HCA was measured at ≤ 0.2 GB/s inbound in the serving runs (up to 0.8 GB/s in one harness
+   run) and ≤ 0.002 GB/s outbound (`foreign_*_gbps`), the calibrated C varied 10.2–11.3 GB/s between jobs (vs 12.2–12.3 on the exclusive nodes of the first
    campaign), and the uncontended harness run of job 18385526 carried a 72 ms outlier. Every plan carries its own in-job baseline
    and co-located jobs are recorded; the one cross-plan baseline (fairshare vs validate) uses the same node pair.
 3. **Capacity C.** Jobs 18385526/18385527 calibrated on GPU 1 (cross-socket on those allocations: 11.2–11.5 GB/s vs the KV GPU's

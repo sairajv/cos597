@@ -4,6 +4,11 @@ Newest first. Record every change of substance: new experiments, changed code, c
 
 ## 2026-11-25 — Phase II (branch `phase2`, results in `results/della_p2/`)
 
+* 20:26–21:00 **chunk (18386531) and incast (18392997)**: chunked prefill 2048 hides three quarters of the 8 k KV behind compute (4-QP
+  neighbour +49 instead of +234 ms per request) but leaves the admission stall; three-node incast shows per-QP arbitration is a
+  property of the shared sending HCA (a 1/4/8-QP sender from another node gets a per-sender half). Two incast attempts failed in the
+  harness (three-node meta-file name; rendezvous port counter) — fixed, failed outputs kept under `xnode_b13/failed_18392764/`.
+  Report §6.1, §8; memo Q5, Q7; related-work ledger rows and POSITIONING §6; `scripts/check_repo.sh` step 6c; README pointer.
 * 18:40–20:20 **Phase II jobs ran** (non-exclusive twins after the exclusive allocations did not start in 5 h; co-tenant jobs and foreign
   NIC traffic recorded per run): b11/b12 (18385526), validate (18385527), main (18385528), b11b (18386532), mech (18386529),
   fairshare (18386528), sched (18386530). Results in PHASE2_REPORT §2–§7 and PHASE2_MEMO Q1–Q6: analytical baseline 39 ms too
