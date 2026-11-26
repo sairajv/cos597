@@ -241,10 +241,9 @@ calibrated C by 5–15 % and the saturating neighbour's rate by ~10 %, which the
 
 ## 5. D/E — Models A, B, C: calibration on Phase II, validation on the Phase III serving sweeps
 
-*(analysis/p3_models.py; tables processed_results/p3_models_h1_{requests,conditions}.csv, summary p3_models_h1_summary.md;
-figure fig_p3_models_violation.png.  Status: first validation round — held-out = plan `burst` (seven windows, smooth control) and
-plan `replicate` (one more pair, chunk 2048); the chunk / rate / admission plans are queued and will be added as further held-out
-families.)*
+*(analysis/p3_models.py; tables processed_results/p3_models_h3_{requests,conditions}.csv, summary p3_models_h3_summary.md,
+profiles p3_models_h3_profile.json; figure fig_p3_models_violation.png.  Held-out: plan `burst`, both replication pairs, the three
+chunk plans; the arrival-rate and admission plans will be added when their jobs finish.)*
 
 **What is predicted.** Per request, the first-token excess Δ over the measured isolated execution; per condition, the fraction of
 requests with Δ > δ (later tokens follow the first, so this is the token-violation rate), the median and p90 of Δ, and a one-sided
@@ -252,29 +251,34 @@ bound (the phase-maximum).  **Common service law:** per-QP max-min on the shared
 single QP, fitted once on the saturating 4- and 8-QP calibration conditions (grid 1.0–1.6; the measured 2.7 GB/s against four lanes
 is 1.3/5.3 of the wire, not 1/5).  **Models:** A — the neighbour's average demand, whole KV exposed after the forward, FIFO sender;
 B — A plus the neighbour's temporal pattern (on/off windows, amplitude) at a random phase; C — B plus the prefill chunk structure
-(each chunk's KV available when its compute ends, from a per-chunk compute profile fitted on the isolated runs: forward(n_new, n_ctx)
-= 19 + 0.081·n_new ms for the 8192 stack, 24 + 0.059·n_new + 6.3e-6·n_new·n_ctx for the 2048 stack), with FCFS admission simulated
+(each chunk's KV available when its compute ends, from a per-chunk compute profile fitted on the isolated long-prompt runs of the
+same chunk size: forward(n_new, n_ctx) = a + b·n_new + c·n_new·n_ctx + d·n_ctx with b ≈ 0.06–0.084 ms/token, c ≈ 6–7e-6 ms/token²,
+d ≈ 2.8–3.3e-3 ms per context token — the d term is the cost of reading the context, which makes a 27-token trailing chunk take 37 ms at
+8 k and 113 ms at 32 k and is what hides the last transfer; fits over 33–285 chunks per size, rmse 7–13 ms), with FCFS admission simulated
 from the trace's arrival times.  **Modes:** prospective (nothing from the predicted run; the neighbour's envelope from its
 configuration or, `prosR`, from its own realized rows) and explanatory (the run's measured admission times, the isolated run's
 per-chunk compute, the measured sender occupancy, and the neighbour's realized busy intervals on the wall clock).
 
-**Held-out accuracy (serving burst sweep + replication, conditions with a neighbour; one run per condition).**
+**Held-out accuracy (33 conditions with a neighbour, one run each: the serving burst sweep, the second and the exclusive pair,
+and the chunk families 512 / 1024 / 4096 with both the Poisson trace and the long-prompt sequence; chunk 8192 and 2048 appear in both
+calibration and held-out plans, on different pairs).**  Tables p3_models_h3_conditions.csv.
 
 | metric (mean over conditions) | A | B | **C** | C explanatory |
 |---|---|---|---|---|
-| abs. error of the token-violation fraction at δ = 50 ms (points) | 10.1 | 5.1 | **3.6** | 4.8 |
-| at δ = 100 ms | 8.3 | 5.0 | **1.7** | 1.5 |
-| at δ = 250 ms | 3.6 | 3.4 | **2.9** | 2.2 |
-| median per-request |error| (ms) | 34 | 35 | 28 | **20** |
-| requests covered by the phase-maximum bound (+5 ms) | 0.44 | 0.69 | 0.67 | — |
+| abs. error of the token-violation fraction at δ = 50 ms (points) | 21.9 | 19.2 | **5.7** | 8.8 |
+| at δ = 100 ms | 22.9 | 20.9 | **2.4** | 2.6 |
+| at δ = 250 ms | 12.6 | 12.5 | **3.9** | 3.2 |
+| median |error| of the 8 k requests' first-token excess (ms) | 59 | 60 | **26** | 32 |
+| median bias of the 8 k requests (ms) | −6 | −3 | −8 | +3 |
 
-Per condition (held-out): the 10–100 ms windows are predicted at 0 % by B and C and measured 0–0.6 %; 250 ms: C 19 % vs measured
-12–15 % (two pairs); 500 ms: 31 vs 28 %; 1 s: 38 vs 26–31 %; chunk 2048 under 4 QPs: C 53 % vs 60 % measured where A/B say 90 %;
-the continuous 4-QP and 8-QP conditions of the second pair: 88 / 92 % predicted vs 80 / 90 % measured, 8 k median +209 / +518 vs
-+222 / +558.  Model A predicts zero violations for every bursty neighbour (it sees a 50 % average) and is wrong by 10–31 points
-from 250 ms on; it is right only where the neighbour is smooth or saturating.  Model B gets the violation fractions of the bursty
-conditions within 5 points once the window is longer than the request's transfer, but it cannot see the chunk structure (chunk 2048:
-+209 ms predicted, +59 measured).
+Per family: the ten burst windows on two pairs — B and C predict 0 % for ≤ 100 ms (measured 0–0.6 %), 19–21 % at 250 ms (measured
+12–16 %), 31–38 % at 500 ms–1 s (measured 26–35 %), A predicts 0 everywhere; the saturating 4- and 8-QP neighbours on two more pairs —
+88 / 92 % predicted vs 80–81 / 87–90 % measured, 8 k median +206…+209 vs +239…+248 (all three models, w = 1.3 slightly generous on
+exclusive nodes where the neighbour reaches 11.9 GB/s); **the chunk families, where A and B fail entirely**: predicted 91 % at δ = 50 ms
+for every chunk size, measured 63 / 60 / 7 / 0 % for 4096 / 2048 / 1024 / 512, while C gives 86 / 66 / 0 / 0 % and, for the 8 k requests,
++109 / +52 / +14 / +1 ms against measured +122 / +54 / +6 / +4 (the long-prompt sequence: C 100 % at 4096 and 8192, 50 % at 2048, 0 at 1024
+and 512; measured 100 / 100 / 42 / 17 / 0).  C's one systematic miss is chunk 4096 on the Poisson trace (86 vs 63 % at δ = 50): it
+predicts the 8 k request right (+109 vs +122) but puts too many short requests behind it in the sender FIFO (the coin-flip below).
 
 **Where all three prospective models are biased.**  Their median Δ is too negative for every bursty or neighbour-free condition
 (e.g. A_full: −100 predicted vs −22 measured; 250 ms windows: −31 vs 0), while the explanatory mode is not (−19 and −3).  The cause is in

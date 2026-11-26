@@ -32,7 +32,9 @@ def load_profiles():
     prof = {}
     for f in sorted(glob.glob(f"{PROC}/p3_models*_profile.json")):
         for k, v in json.load(open(f)).items():
-            if v.get("calib") and v.get("n", 0) >= 6: prof[int(v["chunk"])] = v
+            if v.get("n", 0) < 8: continue
+            c = int(v["chunk"])   # isolated-run profiles of any plan; prefer the widest context coverage, then more samples
+            if c not in prof or (v.get("max_ctx", 0), v["n"]) > (prof[c].get("max_ctx", 0), prof[c]["n"]): prof[c] = v
     return prof
 
 def trace(seed=11, rate=1.0, dur=90.0, lens=(512, 2048, 8192)):
