@@ -1,0 +1,1 @@
+{"_duration_s":130,"_label":"1 QP paced to C/2 (smooth 50 % load)","_env":{"NCCL_NET_GDR_LEVEL":"SYS","NCCL_P2P_DISABLE":"1","NCCL_SHM_DISABLE":"1","NCCL_IB_HCA":"mlx5_0"},"_nic_sample_ms":5,"B":{"src_gpu":1,"dst_gpu":1,"pattern":"continuous","bytes":1073741824,"pace_gbps":5.627,"chunk":33554432}}
