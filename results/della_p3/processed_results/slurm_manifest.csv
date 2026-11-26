@@ -36,3 +36,4 @@ job_id,job_name,step,node,start,end,rc,note
 18398454,dnf-p3-replicate-excl,cond_C_nic1,della-l09g3,della-l09g4,2026-11-25 23:08:43,2026-11-25 23:10:21,0,"stack=instr ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0} bg=yes"
 18399786,dnf-p3-xnode-b14d,xnode_sweep,della-l08g4,della-l08g6,2026-11-25 23:00:28,2026-11-25 23:10:58,0,"run_xnode_sweep.py --only b14d"
 18398453,dnf-p3-replicate,cond_H_half_c2k,della-l08g1,della-l08g2,2026-11-25 23:09:42,2026-11-25 23:11:20,0,"stack=c2k ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":6.029,"burst_mb":32} bg="
+18398454,dnf-p3-replicate-excl,cond_D_nicqp4,della-l09g3,della-l09g4,2026-11-25 23:11:22,2026-11-25 23:13:01,0,"stack=instr ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0} bg=yes"

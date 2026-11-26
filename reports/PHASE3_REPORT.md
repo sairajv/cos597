@@ -177,9 +177,42 @@ NIC 5 ms samples on both nodes (prefill node total 1.9–5.6 GB/s matching tenan
 (3.3 → 5.1 GB/s), so the short-window conditions carry less load as well as shorter windows (harness b14d addresses the amplitude;
 the serving boundary at ≤ 100 ms is in any case 0 % at δ ≥ 50 with the 8 k request's p90 ≤ +3 ms).
 
-## 4. A — controlled replication (plan `replicate`, job 18398453, della-l08g1 → della-l08g2, non-exclusive; exclusive twin 18398454 pending)
+## 4. A — controlled replication (plan `replicate`; job 18398453, della-l08g1 → della-l08g2, non-exclusive, C = 12.06 GB/s; exclusive twin 18398454 on della-l09g3 → della-l09g4, C = 12.24 GB/s, running)
 
-*(pending)*
+*(analysis: scripts/p3_analyse.sh serving p3_replicate "" B_half "_c2k" B_half_c2k; tables p3_replicate_* and p3_replicate_c2k_*)*
+
+**Design.** The eight decisive Phase II conditions on ONE node pair in one job, each stack with its own measured C/2 baseline and a
+repeat: chunk 8192 — B_half, A_full, C (1 QP), D (4 QPs), E (8 QPs), M2 (4 QPs paced to C/2), 4-QP bursts 250 ms and 1 s (repaired
+generator, depth 1), H (repeat); chunk 2048 — B_half_c2k, D_c2k, 250 ms bursts, H_c2k.  Recorded per job: topology, calibrated C and
+transport line, chrony offsets (≤ 17 µs), co-located jobs (non-exclusive: 2 other single-GPU jobs on l08g2, 1 on l08g1; foreign
+traffic ≤ 0.08 GB/s), NIC counters per condition.
+
+**Non-exclusive pair (18398453): token-violation fractions (%) against the in-stack baseline, and the 8 k request's first-token excess.**
+
+| condition | δ = 25 | 50 | 100 | 250 | 500 | 8 k Δ median / p90 (ms) | KV rate 8 k (GB/s) | Phase II (δ = 50 / 250; 8 k Δ) |
+|---|---|---|---|---|---|---|---|---|
+| H repeat of B (floor) | **0** | 0 | 0 | 0 | 0 | +0.8 / +7.5 | 6.3 | 3.5 / 0.8; −0.1 |
+| A alone, full capacity | 0 | 0 | 0 | 0 | 0 | −92 / 0 | 11.8 | 1.2 / 0.8; −98 |
+| C 1-QP neighbour | **0** | 0 | 0 | 0 | 0 | −4 / +3 | 6.4 | 1.2 / 0.8; −18 |
+| **D 4-QP neighbour** | 88.9 | **86.9** | 64.8 | **38.0** | 0.8 | **+248 / +261** | 2.7 | 86–88 / 18–25; +213…+236 |
+| **E 8-QP neighbour** | 95.4 | **90.6** | 89.0 | **74.8** | 67.0 | **+557 / +586** | 1.6 | 91.6 / 73.9 / 65.1; +525 |
+| M2 4-QP paced to C/2 | 2.1 | **0** | 0 | 0 | 0 | +3 / +12 | 6.0 | 0 / 0; −14 |
+| 4-QP bursts 250 ms (realized 4.95 GB/s avg) | 22.0 | **13.3** | **0** | 0 | 0 | −1 / +47 | 7.3 | 39 / 1.6 (old generator, 309/190 ms); plan burst §3: 12 / 0 |
+| 4-QP bursts 1 s (5.1 GB/s avg) | 38.0 | **27.3** | 20.4 | 0.2 | 0 | −1 / +183 | 8.7 | 43 / 13.9; §3: 35 / 1.7 |
+| **chunk 2048**: D_c2k vs B_half_c2k | 89.4 | 72.8 | **0.3** | 0 | 0 | **+51 / +74** | 2.7 | 64 / 0; +49 / +71 |
+| chunk 2048: 250 ms bursts vs B_half_c2k | 31.8 | 7.2 | 0.3 | 0 | 0 | +0.1 / +50 | 5.3 | — |
+| chunk 2048: H_c2k vs B_half_c2k (floor) | 0.2 | 0.1 | 0 | 0 | 0 | +2 / +6 | 6.9 | 0 / 0 |
+
+**Result.** Every Phase II finding survives on one pair with its own baselines: the 1-QP and the paced 4-QP neighbour sit on the noise
+floor (0 % at δ ≥ 50 ms); the 4-QP neighbour costs the 8 k request +248 ms at the median (KV at 2.7 GB/s, as before) and 87 % of all
+tokens exceed δ = 50 ms; the 8-QP neighbour +557 ms and 91 %; chunk 2048 cuts the same neighbour's cost to +51 ms (a factor 4.9, Phase II
+4.8) and the > 100 ms fraction to 0.3 %.  The only quantitative difference is at δ = 250 ms for the 4-QP neighbour (38 % here vs 18–25 %),
+which comes from the short requests queued behind the long transfer (512: Δ median +240, 2 k: p90 +313) and the Poisson gaps of this
+trace realisation: same mechanism, one more request-pair in the tail.  The repaired 250 ms and 1 s bursts agree with plan `burst` (§3)
+on a different pair (13 vs 12 % and 27 vs 35 % at δ = 50) and both are below Phase II's old-generator values, as the realized-pattern
+analysis of §3 predicts.  The noise floor on this pair is 0 % at δ ≥ 25 ms (no admission-race request in this realisation).
+
+**Exclusive pair (18398454).** *(running; same plan on two exclusive nodes, della-l09g3 → della-l09g4, C = 12.24 GB/s)*
 
 ## 9. Limitations (running list)
 

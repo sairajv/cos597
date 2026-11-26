@@ -15,7 +15,7 @@ case ${1:-} in
     [ $# -eq 0 ] && set -- "" B_half
     while [ $# -ge 2 ]; do
       sfx=$1; base=$2; shift 2
-      if [ -z "$sfx" ]; then re='^(?!.*_c(512|1024|2048|4096|8192)|.*_spf).*'; tag=$plan; else re=".*${sfx}\$"; tag=${plan}${sfx}; fi
+      if [ -z "$sfx" ]; then re='^(?!.*_c(512|1024|2048|4096|8192|2k)|.*_spf).*'; tag=$plan; else re=".*${sfx}\$"; tag=${plan}${sfx}; fi
       echo "== $plan stack '$sfx' baseline $base -> $tag"
       DNF_P2_PLAN=$plan DNF_P2_DIR=$DNF_RESULTS_DIR/raw_results/$plan DNF_P2_TAG=$tag DNF_P2_BASE=$base DNF_P2_CONDS="$re" DNF_P2_BOOT=${DNF_P2_BOOT:-300} "$PY" analysis/p2_fairness.py 2>&1 | grep -v Warning | sed -n '1,/## Fraction of requests/p' | head -40
     done ;;
