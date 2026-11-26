@@ -111,7 +111,50 @@ amplitude run at 250 ms: max realized window 35 / 144 / 407 ms, means on schedul
 
 ## 3. B3 — burst duration in real serving (plan `burst`, job 18398455, della-l09g3 → della-l09g4, non-exclusive; C = 11.32 GB/s)
 
-*(pending: the job is finishing; analysis/p2_fairness.py with DNF_P2_DIR=.../p3_burst DNF_P2_BASE=B_half)*
+*(analysis/p2_fairness.py with DNF_P2_DIR=.../p3_burst DNF_P2_BASE=B_half; tables processed_results/p3_burst_*; one other user's job per node)*
+
+**Configuration.** Standard trace (Poisson 1 req/s, 512 / 2 k / 8 k prompts, 48 output tokens, 86 requests), chunked prefill 8192,
+in-job baseline B_half (KV sender paced to C/2 = 5.66 GB/s, achieved 5.7–6.2) and its repeat H; neighbour: one 4-QP NCCL flow on GPU 1
+with the repaired generator, windows 10 … 1000 ms on = off, line-rate amplitude, message size per window as in §1; smooth control (4 QPs
+paced to C/2).  Realized neighbour average: 3.3 (10 ms), 4.0 (25), 4.4 (50), 4.4 (100), 4.9 (250), 5.0 (500), 5.1 (1000) GB/s; smooth 5.7.
+Windows realized within 5 % (b14 §1).  Noise floor (H vs B): 0 % of tokens beyond δ = 25 ms, p99 +14.6 ms, max +17.
+
+| 4-QP neighbour, 50 % duty | tokens > 25 / 50 / 100 / 250 ms | requests with ≥ 1 token > 50 / 100 ms | first-token Δ median / p95 / max (ms) | 8 k: Δ median / p90, tokens > 50 | 512: Δ p90 / max |
+|---|---|---|---|---|---|
+| windows **10 ms** | **0 / 0 / 0 / 0 %** | 0 / 0 | −15.7 / +2.4 / +8.4 | −65 / +0.2, 0 % | +1.5 / +8 |
+| **25 ms** | **0 / 0 / 0 / 0** | 0 / 0 | −9.3 / +7.5 / +15.7 | −45 / +2.3, 0 | +7 / +16 |
+| **50 ms** | 0.9 / **0** / 0 / 0 | 0 / 0 | −9 / +9 / +27 | −34 / +2.8, 0 | +9 / +27 |
+| **100 ms** | 4.3 / **0.6** / **0** / 0 | 1.2 / 0 | −8.5 / +14 / +48 | −28 / +0.8, 0 | +13 / +26 |
+| **250 ms** | 25 / **12** [CI 6–20] / **0** / 0 | 15 / 0 | +0.5 / +63 / +74 | +0.6 / +57, 21 % | +24 / +74 |
+| **500 ms** | 40 / **29** / **19** / 1.7 | 31 / 21 | +9 / +190 / +679 | +13 / +174, 45 % | +189 / +679 |
+| **1000 ms** | 47 / **35** [27–44] / **30** / 1.7 | 40 / 33 | +10 / +197 / +679 | +10 / +187, 46 % | +196 / +679 |
+| smooth C/2 (control) | 0 / 0 / 0 / 0 | 0 / 0 | −3 / +4 / +19 | −1.5 / +1.8, 0 | +4 / +19 |
+
+**Result (empirical boundary for this workload, one run per point).** Against a lane-multiplying neighbour at 50 % average load:
+* δ = **25 ms**: windows ≤ 50 ms are inside the noise floor (≤ 0.9 %), 100 ms is not (4.3 %).
+* δ = **50 ms**: windows ≤ 100 ms (0.6 %, one request); 250 ms costs 12 % of tokens, 500 ms 29 %, 1 s 35 %.
+* δ = **100 ms**: windows ≤ **250 ms** (0 %); 500 ms costs 19 %, 1 s 30 %.
+* δ = **250 ms**: every window up to 1 s stays ≤ 1.7 % — the 1.7 % are two 512-token requests that lost the admission race
+  (Δ +679 ms, the floor's structure, PHASE2_REPORT §3), not a network effect.
+The boundary moves with the tenant's largest transfer: the 8 k request (1.15 GB, 211 ms at C/2) is untouched by windows up to 100 ms
+(its p90 Δ ≤ +3 ms; median −28 … −65 ms, because the idle half of the cycle lets it borrow), pays +57 at p90 under 250 ms windows and
++174–187 under 500 ms and 1 s windows (it is then entirely inside one window at 1/5 of the wire, the §2 plateau: 1.15 GB at ~2.8
+GB/s = +200 ms); the 512-token requests follow the 8 k through the sender FIFO (p90 +189–196 under long windows).
+
+**Comparison with Phase II (fairshare2, same pattern class, old generator).** 250 ms windows there cost 39 % of tokens > 50 ms and
+p90 +139–154; here 12 % and p90 +57–63.  The old generator realized 309 ms on / ~190 ms off at 60 % busy with 1 GB messages (its
+rows), the new one 238 / 259 ms at 49 %; the per-transfer model (§2) predicts a maximum excess of (window) × (1 − r_on/r_ISO), i.e.
++158 ms for 309 ms windows and +120 ms for 238 ms windows against an 8 k transfer that spans the whole window — the difference in
+the realized pattern accounts for the direction and most of the size of the difference; the rest is one run per point on different
+pairs (C 10.7 vs 11.3 GB/s).  The 1 s windows agree between the two generators (43 vs 35 % > 50 ms).  **This is why the realized
+pattern must be reported with every bursty condition.**
+
+**Evidence.** 10 × 86 requests, per-token pairing with the in-job baseline, sender log per transfer (achieved KV rate per request:
+8 k median 4.8–5.9 GB/s under 250 ms–1 s windows, 7.3–9.7 under 10–100 ms), neighbour rows (average and busy fraction per condition),
+NIC 5 ms samples on both nodes (prefill node total 1.9–5.6 GB/s matching tenant + neighbour), foreign traffic ≤ 0.05 GB/s.
+**Limitations.** One run per window; non-exclusive nodes (one other job per node); realized neighbour average rises with window length
+(3.3 → 5.1 GB/s), so the short-window conditions carry less load as well as shorter windows (harness b14d addresses the amplitude;
+the serving boundary at ≤ 100 ms is in any case 0 % at δ ≥ 50 with the 8 k request's p90 ≤ +3 ms).
 
 ## 4. A — controlled replication (plan `replicate`, job 18398453, della-l08g1 → della-l08g2, non-exclusive; exclusive twin 18398454 pending)
 
