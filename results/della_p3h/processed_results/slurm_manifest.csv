@@ -51,3 +51,4 @@ job_id,job_name,step,node,start,end,rc,note
 18409637,dnf-p3-shape,cond_D_nicqp4_t4096_1024,della-l08g1,della-l08g2,2026-11-26 02:58:16,2026-11-26 02:59:54,0,"stack=instr ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0,"chunk_max":4096,"chunk_tail":1024} bg=yes"
 18409637,dnf-p3-shape,cond_H_half_u8192,della-l08g1,della-l08g2,2026-11-26 03:00:20,2026-11-26 03:01:58,0,"stack=instr ctl={"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":6.109,"burst_mb":32,"chunk_max":8192,"chunk_tail":0} bg="
 18410215,dnf-p3-allow-b20b,xnode_sweep,della-l08g4,della-l09g6,2026-11-26 02:55:48,2026-11-26 03:02:40,0,"run_xnode_sweep.py --only b20b"
+18414232,dnf-p3-shape-geo,calib,della-l08g2,della-l08g4,2026-11-26 03:05:34,2026-11-26 03:06:05,0,"wire=12.233 GB/s "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"]"

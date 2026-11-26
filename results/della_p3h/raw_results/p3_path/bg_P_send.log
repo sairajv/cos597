@@ -1,0 +1,14 @@
+{"out": "/home/sv4318/cos597/results/della_p3h/raw_results/p3_path/bg_P_send", "role": "N1", "host": "della-l08g6", "results": {}, "transports": [], "exit": []}
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+srun: First task exited 60s ago
+srun: StepId=18407960.57 tasks 0,2: running
+srun: StepId=18407960.57 task 1: exited
+srun: Terminating StepId=18407960.57
+srun: Job step aborted: Waiting up to 47 seconds for job step to finish.
+[2026-11-26T02:39:56.390] error: *** STEP 18407960.57 ON della-l08g5 CANCELLED AT 2026-11-26T02:39:56 DUE to SIGNAL Killed ***
+srun: error: della-l08g5: task 0: Killed
+srun: Terminating StepId=18407960.57
+srun: error: della-l09g5: task 2: Killed

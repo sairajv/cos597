@@ -741,10 +741,29 @@ is the aggressor, as in §2.  The knee is where the bucket model puts it (betwee
 implemented as specified; but the allowance *boundary* that the §2 window law predicts for this victim (b ≤ 64 MB harmless, ≥ 362 MB the
 full per-lane loss) was not exercised because B never burst at the intermediate allowances.  **Lesson recorded:** a burst allowance only
 matters for an *intermittent* tenant (offered load below its pace); a tenant at or above its pace is simply paced, and the allowance
-then only decides whether it bursts never or always.  Block b20b repeats the sweep with B at half its pace (1 GiB every 350 ms,
-25 % of the wire), allowances 32 … 1024 MB; predictions (window = b/(r_on − C/2) = 10 / 21 / 41 / 82 / 164 / 328 ms): 32 and 64 MB
-harmless, 128 MB partial (+≤ 21 ms for the ~⅓ of A's transfers that overlap a window), ≥ 362 MB (whole batch at line rate, 116 ms)
-the unpaced per-lane loss (+43 ms) for overlapping transfers.
+then only decides whether it bursts never or always.  Block b20b (job 18410215, same pair) repeats the sweep with B at half its pace (1 GiB every 350 ms, 25 % of the wire), allowances
+32 / 64 / 128 / 256 / 512 / 1024 MB (`p3_b20b_summary.md`, fig_p3_13_allowance_harness_b20b).  **Now the bucket cycles and the window law
+appears in the allowance:**
+
+| allowance | window (b/(r_on − C/2)) | A excess p95 / max (ms) | A transfers > ref + 10 / 25 / 50 ms | B batch completion (ms) |
+|---|---|---|---|---|
+| 32 MB | 10 ms | +0.5 / +10.6 | 2 % / 0 / 0 | 177 |
+| 64 MB | 21 ms | +6.0 / +14.2 | 2 % / 0 / 0 | 172 |
+| 128 MB | 41 ms | +14.6 / +24.2 | 14 % / 0 / 0 | 161 |
+| 256 MB | 82 ms | +35.8 / +46.3 | 26 % / 19 % / 0 | 140 |
+| 512 MB | 164 ms | +53.5 / +58.1 | 33 % / 26 % / 14 % | 110 |
+| 1024 MB | 328 ms | +53.6 / +57.1 | 33 % / 26 % / 14 % | 108 |
+| unpaced | — | +58.8 / +66.5 | 33 % / 28 % / 14 % | 110 |
+| 1-QP control, unpaced | — | +0.3 / +2.5 | 0 / 0 / 0 | 110 |
+
+A's reference transfer is 44 ms (256 MB at C/2).  Windows up to half of it (32 and 64 MB → 10 and 21 ms) are harmless (p95 within
++6 ms, nothing beyond +25 ms); a window about equal to the transfer (128 MB → 41 ms) costs the overlapping third of A's transfers up to
++24 ms; windows longer than the transfer (≥ 256 MB) cost the full per-lane loss (+54 … +66 ms for the transfers inside a window: 256 MB at
+A's lane share 1/5 of C instead of 1/2, predicted +63 at w = 1, +43 at w = 1.3), and above ~360 MB (the whole batch at line rate) the
+result is unpaced.  B's cost moves the other way, 177 → 110 ms per batch.  **The allowance is therefore a real knob with the predicted
+boundary (half of the victim's fair-share transfer), and the model picks it without a sweep:** for this victim 64 MB; for the 1.15 GB
+serving transfer (190 ms at C/2) ~95 ms of window → 170–310 MB, the §12.1 choice.  Whether the knob is *worth* having depends on the
+tenant: §12.1's real KV tenant never needed it, this batch-sending tenant (4 lanes, 25 % of the wire, 1 GiB bursts) does.
 
 ### 12.4 Classical ideas applied to the data (analysis-only unless stated; results/della_p3h/processed_results)
 
@@ -782,6 +801,26 @@ their information gain.  Scripts: `p3_theory.py` (Kingman, critical path), `p3_s
    ([4096, 3099, 1024]) +26 ms at 360 ms.  Under 250 ms bursts both are at 0 % beyond 50 ms.  The serving plan `shape` measures
    uniform 8192 / 2048 / 1024, tail-4096-1024, geo-8192-1024 (r 0.5 and 0.35) and tail-8192-1024 against each schedule's own C/2
    reference (implemented as a per-batch `chunked_prefill_size` injector in `dnf_kv_sched.patch_scheduler`, controlled by the ctl file).
+   **Measured (job 18409637, della-l08g[1-2], C = 12.2 GB/s; the job ran the schedule list of the commit it was submitted from, i.e.
+   without the geometric schedules — those run in job 18414232):** the injector applied the schedules (KV log: 8 k request under
+   tail-4096-1024 sent as [4096, 3093, 1024] chunks; 2 k as [1045, 1024]).  Against each schedule's own C/2 reference, 4-QP neighbour,
+   8 k / 2 k / 512 median first-token excess and tokens beyond 50 ms, with the 8 k prefill forward time (compute cost):
+
+   | schedule | 8 k | 2 k | 512 | tokens > 50 ms | 8 k forward |
+   |---|---|---|---|---|---|
+   | uniform 8192 | +295 | +82 | +284 | 89 % | 712 ms |
+   | uniform 2048 | +74 | +66 | +35 | 71 % | 758 |
+   | uniform 1024 | **+39** | +36 | +22 | **2 %** | **864** |
+   | tail 4096 → 1024 | +66 | +35 | +23 | 54 % | 747 |
+   | tail 8192 → 1024 | +257 | +37 | +220 | 74 % | 736 |
+   | tail 8192 → 512 | +256 | +62 | +233 | 87 % | 739 |
+
+   The two-chunk tails do not help (as predicted: the first chunk's 1 GB of KV at the lane share outlasts the tail's compute, so the
+   exposed transfer is the first chunk's); tail-4096-1024 lands between uniform 2048 and 1024 at uniform-2048's cost (8 k +66 vs the
+   model's +26: the 3093-token middle chunk's 435 MB is not fully hidden under the 1024-token tail's compute at 7 k context — the
+   per-chunk profile underestimates that chunk's exposure).  Uniform 1024 buys its 2 % at +21 % prefill compute on 8 k prompts.  The
+   geometric schedule, where every chunk's KV fits under the next chunk's compute by construction, is the one the model favours and
+   the one still to be measured.
 5. **Jitter buffer / GCRA: choose the allowance from the model** (`p3_allowance_pred_keff*.md`, GPU plan `tenants`, job 18410048
    pending; 18408232 failed at launch, §12.1 note).  Prospective prediction with B = 16 k prompts at 0.4 req/s on 8 QPs: unpaced B puts
    2–5 % of A's requests beyond 50 ms; the largest allowance keeping A at ≤ 1 % is 300 MB at δ = 50 ms and 200 MB at δ = 25 ms; above

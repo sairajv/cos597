@@ -1,0 +1,11 @@
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+{"out": "/home/sv4318/cos597/results/della_p3h/raw_results/p3_path/bg_P_both_qp4send", "role": "N0", "host": "della-l08g5", "results": {"B2:0": {"rows": 705, "integrity_ok": true, "realized": {"n_msgs": 705, "bytes": 756987985920, "span_s": 130.05948766157962, "gbps_avg": 5.820321143273418, "busy_frac": 0.9999315246156877, "msg_ms_med": 174.1623340640217}}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0]}
+{"out": "/home/sv4318/cos597/results/della_p3h/raw_results/p3_path/bg_P_both_qp4send", "role": "N2", "host": "della-l09g5", "results": {"B1:1": {"rows": 747, "integrity_ok": true, "realized": {"n_msgs": 746}}, "B2:1": {"rows": 706, "integrity_ok": true, "realized": {"n_msgs": 705}}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0, 0]}
+{"out": "/home/sv4318/cos597/results/della_p3h/raw_results/p3_path/bg_P_both_qp4send", "role": "N1", "host": "della-l08g6", "results": {"B1:0": {"rows": 746, "integrity_ok": true, "realized": {"n_msgs": 746, "bytes": 801011400704, "span_s": 129.95149890589528, "gbps_avg": 6.1639258296209, "busy_frac": 0.9999417603518513, "msg_ms_med": 174.10804401151836}}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0]}

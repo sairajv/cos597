@@ -14,6 +14,13 @@ Newest first. Record every change of substance: new experiments, changed code, c
 * **Fixes:** second router crashed on the shared Prometheus port 29000 (`pd_launch_xnode.sh`: port = LB port + 21000; tenants job
   18408232 failed, resubmitted 18410048).  b20's neighbour load equalled its pace (bucket never refilled, bistable sweep; knee at the
   predicted 515 MB); b20b repeats at half the pace (18410215).
+* **Results (continued):** tenants (18410048): the bucket binds as modelled (B's transfers 5.7 → 9.6 GB/s over the allowance), B's KV cost
+  +92 → 0 ms is absorbed by its ~1 s decode slack, A's violations 0–3.5 % at δ = 50 at every allowance including unpaced — mediator
+  unnecessary for a prefill-bound tenant.  Serving `path` (18407960): unpaced 55 % > 50 ms (+84 ms at 8 k), sender-side pacing 54 %,
+  path-share pacing 0 % > 25 ms; 4-QP B2 +543 ms → 0 % > 50 under path-share pacing.  b18b (18410724): the three-source split is the
+  GPU time-slicing two receiver processes (predict_timeslice, MAE 0.023).  b20b (18410215): allowance ≤ 64 MB harmless, ≥ 256 MB full
+  per-lane loss, ≥ 512 MB = unpaced; B 177 → 110 ms.  shape (18409637): two-chunk tails do not help, tail-4096-1024 +66 ms at uniform-2048
+  cost, uniform 1024 +39 / 2 % at +21 % compute; geometric schedules resubmitted (18414232, DNF_P3_SCHEDS).
 * **Results so far:** b17 (18407957): sender-only pacing leaves A at 1/4, path-share pacing restores 1/3 (0.348; with a 4-QP B2 0.318 vs
   0.112 unpaced); per-link composition predicts all nine conditions with MAE 0.009 (w = 1) / 0.026 (w = 1.3), path max-min 0.079.
   b18 (18407958): two single-flow sources per-source (0.34 vs 1/3); three sources split 1/2 : 1/4 : 1/4 = per destination GPU, not per

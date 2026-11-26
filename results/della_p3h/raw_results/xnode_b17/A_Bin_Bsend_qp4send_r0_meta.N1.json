@@ -1,0 +1,101 @@
+{
+ "label": "[H-path] unpaced with a 4-QP B2 (predicted 1/10)",
+ "role": "N1",
+ "host": "della-l08g6",
+ "master": "della-l08g5",
+ "config": {
+  "A": {
+   "pattern": "arrivals",
+   "bytes": 268435456,
+   "period_s": 0.25,
+   "n": 44,
+   "jitter_s": 0.15,
+   "warm_s": 1.0,
+   "seed": 7,
+   "src_gpu": 0,
+   "dst_gpu": 0,
+   "direction": "ab",
+   "src_node": 0,
+   "dst_node": 2
+  },
+  "B1": {
+   "pattern": "continuous",
+   "bytes": 1073741824,
+   "chunk": 0,
+   "flows": 1,
+   "src_gpu": 0,
+   "dst_gpu": 1,
+   "src_node": 1,
+   "dst_node": 2
+  },
+  "B2": {
+   "pattern": "continuous",
+   "bytes": 1073741824,
+   "chunk": 0,
+   "flows": 1,
+   "src_gpu": 1,
+   "dst_gpu": 2,
+   "src_node": 0,
+   "dst_node": 2,
+   "env": {
+    "NCCL_IB_QPS_PER_CONNECTION": "4"
+   }
+  }
+ },
+ "env": {
+  "NCCL_NET_GDR_LEVEL": "SYS",
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SHM_DISABLE": "1",
+  "NCCL_IB_HCA": "mlx5_0"
+ },
+ "t0": 1795676972.788671,
+ "duration_s": 13.65,
+ "wall_start": 1795676952.941104,
+ "wall_end": 1795676987.3867154,
+ "results": {
+  "B1:0": {
+   "rows": 78,
+   "integrity_ok": true,
+   "realized": {
+    "n_msgs": 78,
+    "bytes": 83751862272,
+    "span_s": 13.590434591518715,
+    "gbps_avg": 6.162559534649938,
+    "busy_frac": 0.9999167055563484,
+    "msg_ms_med": 174.34029607102275
+   }
+  }
+ },
+ "exit_codes": [
+  0
+ ],
+ "nccl_transports_seen": [
+  "NET/IB/0/GDRDMA",
+  "NET/IB/0/GDRDMA/Shared"
+ ],
+ "nic_counters_before": {
+  "mlx5_0:1": {
+   "port_xmit_data": 4426650015384,
+   "port_rcv_data": 19391855675867,
+   "port_xmit_packets": 6676034273,
+   "port_rcv_packets": 20875758247,
+   "port_xmit_wait": 3324872069,
+   "port_rcv_errors": 0,
+   "port_xmit_discards": 0
+  }
+ },
+ "nic_counters_after": {
+  "mlx5_0:1": {
+   "port_xmit_data": 4448046855224,
+   "port_rcv_data": 19391881162467,
+   "port_xmit_packets": 6698092624,
+   "port_rcv_packets": 20877628028,
+   "port_xmit_wait": 1273908272,
+   "port_rcv_errors": 0,
+   "port_xmit_discards": 0
+  }
+ },
+ "slurm_job": "18407957",
+ "cuda_visible_devices": "0,1,2",
+ "nic_sample_ms": 5.0
+}

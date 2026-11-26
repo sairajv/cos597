@@ -1,0 +1,88 @@
+{
+ "label": "[H-allow] B 1 QP, same batches, unpaced (lane-equal control)",
+ "role": "A",
+ "host": "della-l08g6",
+ "master": "della-l08g6",
+ "config": {
+  "A": {
+   "pattern": "arrivals",
+   "bytes": 268435456,
+   "period_s": 0.25,
+   "n": 44,
+   "jitter_s": 0.15,
+   "warm_s": 1.0,
+   "seed": 7,
+   "src_gpu": 0,
+   "dst_gpu": 0,
+   "direction": "ab"
+  },
+  "B": {
+   "pattern": "arrivals",
+   "bytes": 1073741824,
+   "period_s": 0.175,
+   "n": 78,
+   "warm_s": 0.5,
+   "seed": 3,
+   "src_gpu": 1,
+   "dst_gpu": 1,
+   "env": {
+    "NCCL_IB_QPS_PER_CONNECTION": "1"
+   }
+  }
+ },
+ "env": {
+  "NCCL_NET_GDR_LEVEL": "SYS",
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SHM_DISABLE": "1",
+  "NCCL_IB_HCA": "mlx5_0"
+ },
+ "t0": 1795676146.8085926,
+ "duration_s": 13.65,
+ "wall_start": 1795676126.9398978,
+ "wall_end": 1795676161.4395385,
+ "results": {
+  "A:0": {
+   "rows": 44,
+   "integrity_ok": true,
+   "realized": {}
+  },
+  "B:0": {
+   "rows": 78,
+   "integrity_ok": true,
+   "realized": {}
+  }
+ },
+ "exit_codes": [
+  0,
+  0
+ ],
+ "nccl_transports_seen": [
+  "NET/IB/0/GDRDMA",
+  "NET/IB/0/GDRDMA/Shared"
+ ],
+ "nic_counters_before": {
+  "mlx5_0:1": {
+   "port_xmit_data": 4199219233723,
+   "port_rcv_data": 19300158792812,
+   "port_xmit_packets": 6434003186,
+   "port_rcv_packets": 20757395036,
+   "port_xmit_wait": 1418610907,
+   "port_rcv_errors": 0,
+   "port_xmit_discards": 0
+  }
+ },
+ "nic_counters_after": {
+  "mlx5_0:1": {
+   "port_xmit_data": 4223370070458,
+   "port_rcv_data": 19300188122854,
+   "port_xmit_packets": 6458900686,
+   "port_rcv_packets": 20759589722,
+   "port_xmit_wait": 1436465607,
+   "port_rcv_errors": 0,
+   "port_xmit_discards": 0
+  }
+ },
+ "slurm_job": "18409617",
+ "cuda_visible_devices": "0,1",
+ "nic_sample_ms": 5.0
+}

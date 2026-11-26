@@ -1,0 +1,9 @@
+kind,t_mono,t_wall,pid,room,data
+cfg,1391662.201918,1795679596.044936,2083247,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1,"chunk_max":8192,"chunk_tail":512}
+installed,1391662.202260,1795679596.045273,2083247,,{"argv":"scripts/nic_sample.py /home/sv4318/cos597/results/della_p3h/raw_results/p3_shape/nicsample_D_nicqp4_t8192_512_della-l08g2.csv 5 145","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_shape/kv_ctl.json"}
+cfg,1391663.177251,1795679597.020268,2083297,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1,"chunk_max":8192,"chunk_tail":512}
+installed,1391663.177505,1795679597.020518,2083297,,{"argv":"benchmarks/xnode/xnode_tenants.py --config /home/sv4318/cos597/results/della_p3h/raw_results/p3_shape/bg_D_nicqp4_t8192_512.json --out /home/sv4318/cos597/results/della_p3h/raw_results/p3_shape/bg_D_n","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_shape/kv_ctl.json"}
+cfg,1391663.233781,1795679597.076800,2083318,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1,"chunk_max":8192,"chunk_tail":512}
+installed,1391663.234054,1795679597.077066,2083318,,{"argv":"-c","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_shape/kv_ctl.json"}
+cfg,1391663.237596,1795679597.080614,2083320,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1,"chunk_max":8192,"chunk_tail":512}
+installed,1391663.237838,1795679597.080850,2083320,,{"argv":"-c --multiprocessing-fork","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_shape/kv_ctl.json"}

@@ -1,0 +1,11 @@
+kind,t_mono,t_wall,pid,room,data
+cfg,1392406.782782,1795678870.629208,4005395,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1392406.783173,1795678870.629586,4005395,,{"argv":"scripts/nic_sample.py /home/sv4318/cos597/results/della_p3h/raw_results/p3_path/nicsample_P_both_della-l09g5.csv 5 145","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_path/kv_ctl.json"}
+cfg,1392410.225528,1795678874.071949,4005410,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1392410.225762,1795678874.072175,4005410,,{"argv":"benchmarks/xnode/xnode_tenants.py --config /home/sv4318/cos597/results/della_p3h/raw_results/p3_path/bg_P_both.json --out /home/sv4318/cos597/results/della_p3h/raw_results/p3_path/bg_P_both --t0 17956","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_path/kv_ctl.json"}
+cfg,1392410.281923,1795678874.128344,4005414,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1392410.282174,1795678874.128587,4005414,,{"argv":"-c","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_path/kv_ctl.json"}
+cfg,1392410.289359,1795678874.135779,4005417,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1392410.289643,1795678874.136056,4005417,,{"argv":"-c --multiprocessing-fork","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_path/kv_ctl.json"}
+cfg,1392410.288392,1795678874.134822,4005416,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1392410.288803,1795678874.135217,4005416,,{"argv":"-c --multiprocessing-fork","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_path/kv_ctl.json"}

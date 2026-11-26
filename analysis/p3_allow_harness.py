@@ -40,16 +40,16 @@ for cf in runs:
         if pace and b:
             win = b / max(1e-9, r_on - C / 2); row["pred_window_ms"] = win * 1e3
             tA = 256e6 / (C / 2)                                   # A's fair-share transfer time
-            loss = min(win, tA) * (1 - rA_on / (C / 2))            # time lost inside one window if A's whole transfer overlaps it, relative to C/2
-            row["pred_loss_ms_if_overlap"] = loss * 1e3; row["pred_harmless"] = win <= tA / 2
+            loss = min(win, tA) * ((C / 2) / rA_on - 1)            # extra completion time when A's transfer overlaps a window for min(window, transfer) seconds
+            row["pred_loss_ms_if_overlap"] = loss * 1e3; row["pred_loss_ms_w1"] = min(win, tA) * ((C / 2) / (C / (1 + k)) - 1) * 1e3; row["pred_harmless"] = win <= tA / 2
         elif not pace:
-            row["pred_window_ms"] = np.inf; row["pred_loss_ms_if_overlap"] = (256e6 / rA_on - 256e6 / (C / 2)) * 1e3; row["pred_harmless"] = False
+            row["pred_window_ms"] = np.inf; row["pred_loss_ms_if_overlap"] = (256e6 / rA_on - 256e6 / (C / 2)) * 1e3; row["pred_loss_ms_w1"] = (256e6 / (C / (1 + k)) - 256e6 / (C / 2)) * 1e3; row["pred_harmless"] = False
     rows.append(row)
-R = pd.DataFrame(rows); R.to_csv(f"{PROC}/p3_b20_runs.csv", index=False)
+R = pd.DataFrame(rows); R.to_csv(f"{PROC}/{BLOCK.replace('xnode_', 'p3_')}_runs.csv", index=False)
 md = [f"# Phase III H — token-bucket burst allowance in the harness (block {BLOCK}; C = {C/1e9:.2f} GB/s, w = {W})\n",
       "A: 256 MB arrivals (1 QP), reference = A alone paced to C/2.  B: 1 GB batches at 50 % load on k QPs, paced to C/2 with a token bucket of b MB (B_burst_mb; 0/NaN = unpaced).  excess = per-transfer completion minus the reference (same arrival sequence); viol<d> = fraction of A's transfers beyond reference + d ms.  pred_window = how long a full bucket lets B send at its lane share; pred_harmless = window <= half of A's fair-share transfer (42 ms).\n",
-      R[[c for c in ["run", "n", "fct_med", "fct_p95", "fct_max", "share_med", "ratio_to_half", "excess_med", "excess_p95", "excess_max", "viol10", "viol25", "viol50", "B_qps", "B_burst_mb", "B_gbps", "B_fct_med", "B_fct_p95", "pred_window_ms", "pred_loss_ms_if_overlap", "pred_harmless"] if c in R]].to_string(index=False, float_format=lambda x: f"{x:.2f}"), ""]
-open(f"{PROC}/p3_b20_summary.md", "w").write("\n".join(md)); print("\n".join(md))
+      R[[c for c in ["run", "n", "fct_med", "fct_p95", "fct_max", "share_med", "ratio_to_half", "excess_med", "excess_p95", "excess_max", "viol10", "viol25", "viol50", "B_qps", "B_burst_mb", "B_gbps", "B_fct_med", "B_fct_p95", "pred_window_ms", "pred_loss_ms_if_overlap", "pred_loss_ms_w1", "pred_harmless"] if c in R]].to_string(index=False, float_format=lambda x: f"{x:.2f}"), ""]
+open(f"{PROC}/{BLOCK.replace('xnode_', 'p3_')}_summary.md", "w").write("\n".join(md)); print("\n".join(md))
 S = R[R["run"].str.contains("qp4")].copy(); S["x"] = S["B_burst_mb"].fillna(0); S.loc[S["B_pace_gbps"].fillna(0) == 0, "x"] = 1e5; S = S.sort_values("x")
 fig, ax = plt.subplots(1, 2, figsize=(10, 3.8)); x = np.arange(len(S)); labs = [("unpaced" if v >= 1e5 else f"{int(v)} MB") for v in S["x"]]
 ax[0].plot(x, S["excess_med"], "o-", label="A: median excess over paced reference (ms)"); ax[0].plot(x, S["excess_p95"], "s--", label="A: p95 excess (ms)")
@@ -57,5 +57,5 @@ ax[0].axhline(0, color="k", lw=.5); ax[0].set_xticks(x); ax[0].set_xticklabels(l
 ax[1].plot(x, 100 * S["viol25"], "o-", label="A transfers > ref + 25 ms (%)"); ax[1].plot(x, 100 * S["viol50"], "s--", label="> ref + 50 ms (%)")
 ax2 = ax[1].twinx(); ax2.plot(x, S["B_fct_med"], "^:", color="grey", label="B: median batch completion (ms)"); ax2.set_ylabel("B batch completion (ms)")
 ax[1].set_xticks(x); ax[1].set_xticklabels(labs, rotation=30); ax[1].set_xlabel("B's burst allowance"); ax[1].set_ylabel("A violation fraction (%)"); ax[1].legend(loc="upper left"); ax2.legend(loc="upper right")
-fig.suptitle(f"Harness token-bucket allowance sweep (Della HDR100 GPUDirect, C = {C/1e9:.1f} GB/s, one run per allowance, 44 victim transfers)", fontsize=8); fig.tight_layout(); fig.savefig(f"{PLOTS}/fig_p3_13_allowance_harness.png"); plt.close(fig)
+fig.suptitle(f"Harness token-bucket allowance sweep (Della HDR100 GPUDirect, C = {C/1e9:.1f} GB/s, one run per allowance, 44 victim transfers)", fontsize=8); fig.tight_layout(); fig.savefig(f"{PLOTS}/fig_p3_13_allowance_harness{'' if BLOCK == 'xnode_b20' else '_' + BLOCK[6:]}.png"); plt.close(fig)
 print("->", PROC, PLOTS)

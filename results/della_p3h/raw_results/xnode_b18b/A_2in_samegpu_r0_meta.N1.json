@@ -1,0 +1,98 @@
+{
+ "label": "[H-path4b] B1 N1 and B3 N3 both into N2 GPU 1",
+ "role": "N1",
+ "host": "della-l08g6",
+ "master": "della-l08g5",
+ "config": {
+  "A": {
+   "pattern": "arrivals",
+   "bytes": 268435456,
+   "period_s": 0.25,
+   "n": 44,
+   "jitter_s": 0.15,
+   "warm_s": 1.0,
+   "seed": 7,
+   "src_gpu": 0,
+   "dst_gpu": 0,
+   "direction": "ab",
+   "src_node": 0,
+   "dst_node": 2
+  },
+  "B1": {
+   "pattern": "continuous",
+   "bytes": 1073741824,
+   "chunk": 0,
+   "flows": 1,
+   "src_gpu": 0,
+   "dst_gpu": 1,
+   "src_node": 1,
+   "dst_node": 2
+  },
+  "B3": {
+   "pattern": "continuous",
+   "bytes": 1073741824,
+   "chunk": 0,
+   "flows": 1,
+   "src_gpu": 0,
+   "dst_gpu": 1,
+   "src_node": 3,
+   "dst_node": 2
+  }
+ },
+ "env": {
+  "NCCL_NET_GDR_LEVEL": "SYS",
+  "NCCL_P2P_DISABLE": "1",
+  "NCCL_SHM_DISABLE": "1",
+  "NCCL_IB_HCA": "mlx5_0"
+ },
+ "t0": 1795677889.939898,
+ "duration_s": 13.65,
+ "wall_start": 1795677870.1015477,
+ "wall_end": 1795677904.75261,
+ "results": {
+  "B1:0": {
+   "rows": 70,
+   "integrity_ok": true,
+   "realized": {
+    "n_msgs": 70,
+    "bytes": 75161927680,
+    "span_s": 13.569631974911317,
+    "gbps_avg": 5.538980557392104,
+    "busy_frac": 0.9999010621887363,
+    "msg_ms_med": 199.56238707527518
+   }
+  }
+ },
+ "exit_codes": [
+  0
+ ],
+ "nccl_transports_seen": [
+  "NET/IB/0/GDRDMA",
+  "NET/IB/0/GDRDMA/Shared"
+ ],
+ "nic_counters_before": {
+  "mlx5_0:1": {
+   "port_xmit_data": 4714761239814,
+   "port_rcv_data": 19437957415036,
+   "port_xmit_packets": 6976816701,
+   "port_rcv_packets": 20950323979,
+   "port_xmit_wait": 4294967295,
+   "port_rcv_errors": 0,
+   "port_xmit_discards": 0
+  }
+ },
+ "nic_counters_after": {
+  "mlx5_0:1": {
+   "port_xmit_data": 4733996687099,
+   "port_rcv_data": 19437980702910,
+   "port_xmit_packets": 6996646228,
+   "port_rcv_packets": 20952062058,
+   "port_xmit_wait": 863810267,
+   "port_rcv_errors": 0,
+   "port_xmit_discards": 0
+  }
+ },
+ "slurm_job": "18410724",
+ "cuda_visible_devices": "0,1,2",
+ "nic_sample_ms": 5.0
+}

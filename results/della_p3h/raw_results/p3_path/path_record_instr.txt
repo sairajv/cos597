@@ -1,0 +1,17 @@
+stack=instr patched=1 extra= backend=mooncake ib_device=mlx5_0 model=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218 wire=12.239
+prefill della-l08g5 GPU 0; decode della-l08g6 GPU 0
+DNF_KV_CTL=/home/sv4318/cos597/results/della_p3h/raw_results/p3_path/kv_ctl.json
+DNF_KV_LOG=/home/sv4318/cos597/results/della_p3h/raw_results/p3_path/kvlog_instr_%h.csv
+DNF_KV_SCHED=1
+PD_BACKEND=mooncake
+PD_DECODE_GPU=0
+PD_DECODE_NODE=della-l09g5
+PD_EXTRA_ARGS=--mem-fraction-static 0.7 --attention-backend triton --sampling-backend pytorch
+PD_IB_DEVICE=mlx5_0
+PD_MODEL=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218
+PD_PREFILL_GPU=0
+PD_PREFILL_NODE=della-l08g5
+PD_TAG=p3_path_instr
+PYTHONPATH=/home/sv4318/cos597/serving/sglang/dnf_patch
+SGLANG_DISAGGREGATION_QUEUE_SIZE=8
+SGLANG_DISAGGREGATION_THREAD_POOL_SIZE=8

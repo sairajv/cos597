@@ -1,8 +1,8 @@
 {
  "label": "calibration: continuous 1GB GPUDirect alone (GPU 1 -> GPU 1)",
  "role": "A",
- "host": "della-l08g2",
- "master": "della-l08g2",
+ "host": "della-l08g4",
+ "master": "della-l08g4",
  "config": {
   "A": {
    "pattern": "continuous",
@@ -17,21 +17,21 @@
   "NCCL_SHM_DISABLE": "1",
   "NCCL_IB_HCA": "mlx5_0"
  },
- "t0": 1795675724.0,
+ "t0": 1795678273.0,
  "duration_s": 10,
- "wall_start": 1795675705.0038521,
- "wall_end": 1795675735.2044663,
+ "wall_start": 1795678253.3175106,
+ "wall_end": 1795678284.4158695,
  "results": {
   "A:0": {
-   "rows": 114,
+   "rows": 104,
    "integrity_ok": true,
    "realized": {
-    "n_msgs": 114,
-    "bytes": 122406567936,
-    "span_s": 10.00386802200228,
-    "gbps_avg": 12.235923911309284,
-    "busy_frac": 0.9998780515727735,
-    "msg_ms_med": 87.70856098271906
+    "n_msgs": 104,
+    "bytes": 111669149696,
+    "span_s": 10.014366125687957,
+    "gbps_avg": 11.150895453038837,
+    "busy_frac": 0.9998792666823602,
+    "msg_ms_med": 95.15718696638942
    }
   }
  },
@@ -44,27 +44,27 @@
  ],
  "nic_counters_before": {
   "mlx5_0:1": {
-   "port_xmit_data": 7335692909197,
-   "port_rcv_data": 14977244460307,
-   "port_xmit_packets": 9363885970,
-   "port_rcv_packets": 16624056593,
-   "port_xmit_wait": 552584411,
+   "port_xmit_data": 9141064301065,
+   "port_rcv_data": 26268468335998,
+   "port_xmit_packets": 11792341987,
+   "port_rcv_packets": 27667100423,
+   "port_xmit_wait": 245803965,
    "port_rcv_errors": 0,
    "port_xmit_discards": 0
   }
  },
  "nic_counters_after": {
   "mlx5_0:1": {
-   "port_xmit_data": 7366847356078,
-   "port_rcv_data": 14977540723039,
-   "port_xmit_packets": 9396028875,
-   "port_rcv_packets": 16627155281,
-   "port_xmit_wait": 589794685,
+   "port_xmit_data": 9169487630165,
+   "port_rcv_data": 26268703997582,
+   "port_xmit_packets": 11821662161,
+   "port_rcv_packets": 27669878208,
+   "port_xmit_wait": 1554237376,
    "port_rcv_errors": 0,
    "port_xmit_discards": 0
   }
  },
- "slurm_job": "18408232",
+ "slurm_job": "18410048",
  "cuda_visible_devices": "0,1",
  "nic_sample_ms": 5.0
 }

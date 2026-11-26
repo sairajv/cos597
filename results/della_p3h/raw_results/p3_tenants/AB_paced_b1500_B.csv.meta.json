@@ -1,0 +1,34 @@
+{
+  "args": {
+    "url": "http://della-l08g4:8001",
+    "tokenizer": "/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218",
+    "tenants": "[{\"name\":\"B\",\"rate_rps\":0.4,\"duration_s\":90,\"prompt_tokens\":[16384],\"max_tokens\":32,\"seed\":23,\"concurrency_cap\":16}]",
+    "tag": "AB_paced_b1500_B",
+    "out": "/home/sv4318/cos597/results/della_p3h/raw_results/p3_tenants/AB_paced_b1500_B.csv",
+    "timeout": 600,
+    "lead_s": 3.0,
+    "max_tokens": 64,
+    "dry_run": false
+  },
+  "tenants": [
+    {
+      "name": "B",
+      "rate_rps": 0.4,
+      "duration_s": 90,
+      "prompt_tokens": [
+        16384
+      ],
+      "max_tokens": 32,
+      "seed": 23,
+      "concurrency_cap": 16
+    }
+  ],
+  "n_requests": {
+    "B": 41
+  },
+  "host": "della-l08g4",
+  "t0_wall": 1795679489.0982823,
+  "start": "2026-11-26 02:51:29",
+  "end": "2026-11-26 02:53:03",
+  "v1_models": "{\"object\":\"list\",\"data\":[{\"id\":\"pd-b968826d9c46dd6066d109eabc6255\",\"object\":\"model\",\"owned_by\":\"local\"}]}"
+}

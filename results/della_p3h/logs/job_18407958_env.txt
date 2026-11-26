@@ -1,0 +1,102 @@
+date: Thu Nov 26 01:56:54 AM EST 2026
+job: 18407958 name=dnf-p3-path-b18 nodes=della-l08g[5-6],della-l09g[5-6] gpus=0,1,2 gres=3 cpus=16 partition=gputest account=mpmilano qos=gpu-test
+ib lid della-l08g5: mlx5_0 lid=0xd3 sm_lid=0xba rate=100 Gb/sec (2X HDR) 
+ib lid della-l08g6: mlx5_0 lid=0xd4 sm_lid=0xba rate=100 Gb/sec (2X HDR) 
+ib lid della-l09g5: mlx5_0 lid=0xe1 sm_lid=0xba rate=100 Gb/sec (2X HDR) 
+ib lid della-l09g6: mlx5_0 lid=0xdf sm_lid=0xba rate=100 Gb/sec (2X HDR) 
+JobId=18407958 JobName=dnf-p3-path-b18
+   UserId=sv4318(384938) GroupId=cs(30016) MCS_label=N/A
+   Priority=5299 Nice=0 Account=mpmilano QOS=gpu-test
+   JobState=RUNNING Reason=None Dependency=(null)
+   Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   RunTime=00:00:03 TimeLimit=00:30:00 TimeMin=N/A
+   SubmitTime=2026-11-26T01:25:07 EligibleTime=2026-11-26T01:25:07
+   AccrueTime=2026-11-26T01:25:08
+   StartTime=2026-11-26T01:56:51 EndTime=2026-11-26T02:26:52 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-11-26T01:56:51 Scheduler=Backfill
+   Partition=gputest AllocNode:Sid=della9:1081217
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=della-l08g[5-6],della-l09g[5-6]
+   BatchHost=della-l08g5
+   NumNodes=4 NumCPUs=64 NumTasks=4 CPUs/Task=16 ReqB:S:C:T=0:0:*:*
+   ReqTRES=cpu=64,mem=512G,node=4,billing=768,gres/gpu=12
+   AllocTRES=cpu=64,mem=512G,node=4,billing=768,gres/gpu=12
+   Socks/Node=* NtasksPerN:B:S:C=1:0:*:* CoreSpec=*
+   MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0
+   Features=gpu80 DelayBoot=00:00:00
+   OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null)
+   Command=/home/sv4318/cos597/slurm/p3_incast.sbatch
+   SubmitLine=sbatch --parsable --nodes=4 --time=00:30:00 --job-name=dnf-p3-path-b18 --export=ALL,DNF_XNODE_ONLY=b18,DNF_XNODE_NODES=4 slurm/p3_incast.sbatch
+   WorkDir=/home/sv4318/cos597
+   StdErr=
+   StdIn=/dev/null
+   StdOut=/scratch/gpfs/MPMILANO/sv4318/dnf_runs/slurm-dnf-p3-path-b18-18407958.out
+   TresPerNode=gres/gpu:3
+   TresPerTask=cpu=16
+
+
+other jobs on our nodes (NIC co-tenants):
+18408262 nr2756 tiny-post gres/gpu:1 della-l08g5
+
+CUDA_VISIBLE_DEVICES=0,1,2
+DNF_ANALYSIS_PYTHON=/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-analysis/bin/python
+DNF_HF_HOME=/scratch/gpfs/MPMILANO/sv4318/hf_cache
+DNF_IB_HCA=mlx5_0
+DNF_PYTHON=/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python
+DNF_REPO=/home/sv4318/cos597
+DNF_RESULTS_DIR=/home/sv4318/cos597/results/della_p3h
+DNF_SCRATCH=/scratch/gpfs/MPMILANO/sv4318
+DNF_SGLANG_PYTHON=/scratch/gpfs/MPMILANO/sv4318/venvs/sglang/bin/python
+DNF_SITE=della
+DNF_SLURM_ACCOUNT=mpmilano
+DNF_SLURM_CONSTRAINT=gpu80
+DNF_XNODE_NODES=4
+DNF_XNODE_ONLY=b18
+RQ10_CACHE_DIR=/scratch/gpfs/MPMILANO/sv4318/dnf_cache
+RQ10_MODEL_8B=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218
+RQ10_MODEL=/scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen2.5-0.5B-Instruct/snapshots/7ae557604adf67be50417f59c2c2f167def9a775
+SLURM_CLUSTER_NAME=della
+SLURM_CONF=/etc/slurm/slurm.conf
+SLURM_CPUS_ON_NODE=16
+SLURM_CPUS_PER_TASK=16
+SLURM_EXPORT_ENV=ALL,DNF_XNODE_ONLY=b18,DNF_XNODE_NODES=4
+SLURM_GET_USER_ENV=1
+SLURM_GPUS_ON_NODE=3
+SLURM_GTIDS=0
+SLURM_JOB_ACCOUNT=mpmilano
+SLURM_JOB_CPUS_PER_NODE=16(x4)
+SLURM_JOB_END_TIME=1795678012
+SLURM_JOB_EXCLUSIVE=NO
+SLURM_JOB_GID=30016
+SLURM_JOB_GPUS=0,1,2
+SLURM_JOB_ID=18407958
+SLURM_JOBID=18407958
+SLURM_JOB_NAME=dnf-p3-path-b18
+SLURM_JOB_NODELIST=della-l08g[5-6],della-l09g[5-6]
+SLURM_JOB_NUM_NODES=4
+SLURM_JOB_OVERSUBSCRIBE=NO
+SLURM_JOB_PARTITION=gputest
+SLURM_JOB_QOS=gpu-test
+SLURM_JOB_SLUID=s8FXM8B8G39Q00
+SLURM_JOB_START_TIME=1795676211
+SLURM_JOB_UID=384938
+SLURM_JOB_USER=sv4318
+SLURM_LOCALID=0
+SLURM_MEM_PER_NODE=131072
+SLURM_NNODES=4
+SLURM_NODEID=0
+SLURM_NODELIST=della-l08g[5-6],della-l09g[5-6]
+SLURM_NPROCS=4
+SLURM_NTASKS=4
+SLURM_NTASKS_PER_NODE=1
+SLURM_OOM_KILL_STEP=0
+SLURM_PROCID=0
+SLURM_STEP_ID=-5
+SLURM_STEPID=-5
+SLURM_SUBMIT_DIR=/home/sv4318/cos597
+SLURM_SUBMIT_HOST=della9.princeton.edu
+SLURM_TASK_PID=2067521
+SLURM_TASKS_PER_NODE=1(x4)
+SLURM_TOPOLOGY_ADDR=.h13.tor-l08.della-l08g5
+SLURM_TOPOLOGY_ADDR_PATTERN=switch.switch.switch.node
+SLURM_TRES_PER_TASK=cpu=16
