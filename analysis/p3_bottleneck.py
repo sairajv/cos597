@@ -9,7 +9,7 @@ neighbours' delivered throughput, and A's measured share of the wire (bytes / co
 Both are stated per run in `pred_pathmaxmin` and `pred_perlink` (fractions of C); a paced neighbour has demand = its pace.
 Outputs: processed_results/p3_b15_runs.csv, p3_b15_summary.md; figure fig_p3_9_bottlenecks.png.
 """
-import os, sys, glob, json, warnings
+import os, sys, glob, json, re, warnings
 import numpy as np, pandas as pd
 warnings.filterwarnings("ignore")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -62,13 +62,57 @@ def predict(cfg, C, inside_window):
     pl = e["A"] * cap0
     return pm, pl
 
+def flows_of(cfg):
+    """all flows of a run as {name: (src_node, dst_node, qps, weight, demand_avg, demand_on)}; A is 1 QP with the fitted lane weight W"""
+    out = {}
+    for k, t in cfg.items():
+        if not isinstance(t, dict) or not (k == "A" or re.match(r"^B\d*$", k)): continue
+        src = int(t.get("src_node", 0)); dst = int(t.get("dst_node", 2 if k != "A" or "dst_node" in t else 1))
+        if k == "A": dav, don = 1.0, 1.0
+        else: dav, don = demand(t, C)
+        out[k] = (src, dst, qps(t) if k != "A" else 1, (W if k == "A" else qps(t)), dav, don)
+    return out
+
+def predict_graph(cfg, inside_window, weighted=True, per_source=True, iters=60):
+    """Bottleneck-structure predictor for any topology: links = each node's egress and each node's ingress.  Iterate to a fixed point:
+    rate_f = min(demand_f, egress share, ingress share).  weighted & per_source (per-link composition, Phase II reading): the egress
+    shares per queue pair (weights: A's fitted lane weight W, k for a k-QP flow) and the ingress shares per SOURCE NODE (equal), a node's
+    allotment split per QP among its flows into that destination.  Not weighted, not per_source: equal-weight per-flow path max-min."""
+    F = flows_of(cfg); i_d = 5 if inside_window else 4
+    rate = {f: F[f][i_d] for f in F}
+    for _ in range(iters):
+        new = {}
+        # egress of every source node
+        eg = {}
+        for s in set(v[0] for v in F.values()):
+            fl = [f for f in F if F[f][0] == s]
+            eg.update(maxmin({f: min(F[f][i_d], rate[f] if rate[f] < F[f][i_d] else F[f][i_d]) for f in fl}, {f: (F[f][3] if weighted else 1.0) for f in fl}))
+        ing = {}
+        for dnode in set(v[1] for v in F.values()):
+            fl = [f for f in F if F[f][1] == dnode]
+            dem = {f: min(F[f][i_d], eg[f]) for f in fl}
+            if per_source:
+                groups = {}
+                for f in fl: groups.setdefault(F[f][0], []).append(f)
+                g_alloc = maxmin({g: min(1.0, sum(dem[f] for f in fs)) for g, fs in groups.items()}, {g: 1.0 for g in groups})
+                for g, fs in groups.items():
+                    cap = g_alloc[g]
+                    if cap <= 0: ing.update({f: 0.0 for f in fs}); continue
+                    a = maxmin({f: dem[f] / cap for f in fs}, {f: (F[f][3] if weighted else 1.0) for f in fs}); ing.update({f: a[f] * cap for f in fs})
+            else:
+                ing.update(maxmin(dem, {f: 1.0 for f in fl}))
+        for f in F: new[f] = min(F[f][i_d], eg[f], ing[f])
+        if max(abs(new[f] - rate[f]) for f in F) < 1e-9: rate = new; break
+        rate = new
+    return rate
+
 rows = []; refs = {}
 metas = sorted(glob.glob(f"{d}/*_meta.A.json")) if os.path.isdir(d) else []
 for m in metas:
     run = os.path.basename(m)[:-len("_meta.A.json")]; meta = json.load(open(m)); cfg = meta["config"]; A = cfg.get("A")
     df = pd.read_csv(f"{d}/{run}_A.csv"); dcl, nd = clean_arrivals(df)
     med = dcl["host_ms"].median()
-    if "B1" not in cfg and "B2" not in cfg:
+    if not any(re.match(r"^B\d*$", k) for k in cfg):
         key = "alone" if not A.get("pace_gbps") else f"paced_{A['pace_gbps'] * 1e9 / C:.2f}"; refs[key] = med
 for m in metas:
     run = os.path.basename(m)[:-len("_meta.A.json")]; meta = json.load(open(m)); cfg = meta["config"]; A = cfg.get("A")
@@ -76,18 +120,25 @@ for m in metas:
     row = dict(run=run, label=meta.get("label", ""), n=len(dcl), wire_gbps=C / 1e9, fct_med=dcl["host_ms"].median(), fct_p95=q(dcl["host_ms"], 95), fct_max=dcl["host_ms"].max(),
                share_med=float(dcl["bytes"].median()) / (dcl["host_ms"].median() / 1e3) / C, share_p95=float(dcl["bytes"].median()) / (q(dcl["host_ms"], 95) / 1e3) / C)
     for k, v in refs.items(): row[f"ratio_to_{k}"] = row["fct_med"] / v
-    bursty = any((cfg.get(b) or {}).get("pattern") == "burst" for b in ("B1", "B2"))
-    pm, pl = predict(cfg, C, inside_window=False); row.update(pred_pathmaxmin=pm, pred_perlink=pl)
-    _W = W; globals()["W"] = 1.0; row["pred_perlink_w1"] = predict(cfg, C, inside_window=False)[1]; globals()["W"] = _W
-    if bursty:
-        pm_on, pl_on = predict(cfg, C, inside_window=True); row.update(pred_pathmaxmin_on=pm_on, pred_perlink_on=pl_on)
-    for b in ("B1", "B2"):
+    Bs = sorted(k for k in cfg if re.match(r"^B\d*$", k))
+    bursty = any((cfg.get(b) or {}).get("pattern") == "burst" for b in Bs)
+    if all(cfg[b].get("dst_node", 2) == 2 for b in Bs) and set(Bs) <= {"B1", "B2"}:
+        pm, pl = predict(cfg, C, inside_window=False); row.update(pred_pathmaxmin=pm, pred_perlink=pl)
+        _W = W; globals()["W"] = 1.0; row["pred_perlink_w1"] = predict(cfg, C, inside_window=False)[1]; globals()["W"] = _W
+        if bursty:
+            pm_on, pl_on = predict(cfg, C, inside_window=True); row.update(pred_pathmaxmin_on=pm_on, pred_perlink_on=pl_on)
+    # general bottleneck-graph predictor (any number of sources / destinations); equals the two closed forms above on b15 / b17
+    g_pl = predict_graph(cfg, False); g_pm = predict_graph(cfg, False, weighted=False, per_source=False)
+    row.update(pred_graph_perlink=g_pl["A"], pred_graph_pathmaxmin=g_pm["A"])
+    if "pred_pathmaxmin" not in row: row.update(pred_pathmaxmin=g_pm["A"], pred_perlink=g_pl["A"])
+    for b in Bs: row[f"pred_graph_{b}"] = g_pl[b]
+    for b in Bs:
         f = f"{d}/{run}_{b}.csv"
         if os.path.exists(f):
             bb = pd.read_csv(f); bb = bb[bb["i"] > 0]
             if len(bb): row[f"{b}_gbps"] = bb["bytes"].sum() / (bb["t_done"].max() - bb["t_issue"].min()) / 1e9; row[f"{b}_qps"] = qps(cfg[b]); row[f"{b}_pace"] = cfg[b].get("pace_gbps", 0.0)
     # NIC bytes: N0 xmit (A + B2), N2 rcv (all)
-    for role, col in (("N0", "xmit_bytes"), ("N2", "rcv_bytes")):
+    for role, col in (("N0", "xmit_bytes"), ("N2", "rcv_bytes"), ("N1", "xmit_bytes"), ("N3", "xmit_bytes")):
         nf = f"{d}/{run}_nic.{role}.csv"
         if os.path.exists(nf) and os.path.getsize(nf) > 100:
             s = pd.read_csv(nf); s = s[s["dev"].str.startswith("mlx5_0")].sort_values("t"); w0, w1 = dcl["t_issue"].min(), dcl["t_done"].max(); s = s[(s["t"] >= w0) & (s["t"] <= w1)]
@@ -98,7 +149,7 @@ if not len(R): print("no b15 runs under", d); sys.exit(0)
 R["base"] = R["run"].str.replace(r"_r\d+$", "", regex=True); R["rep"] = R["run"].str.extract(r"_r(\d+)$")[0].astype(float)
 R.to_csv(f"{PROC}/{BLOCK.replace('xnode_', 'p3_')}_runs.csv", index=False)
 md = [f"# Phase III F/H — shared bottlenecks (block {BLOCK}; C = {C/1e9:.2f} GB/s; w = {W})\n", f"References (A alone / paced): {json.dumps({k: round(v, 1) for k, v in refs.items()})} ms.  share = A's median rate / C.  pred_pathmaxmin: equal-weight per-flow max-min propagated along the path; pred_perlink: per-QP at the sending HCA x per-source-node at the receiver (Phase II reading).\n"]
-cols = ["run", "n", "fct_med", "fct_p95", "share_med", "share_p95", "pred_pathmaxmin", "pred_perlink", "pred_perlink_w1", "pred_pathmaxmin_on", "pred_perlink_on", "B1_gbps", "B1_qps", "B1_pace", "B2_gbps", "B2_qps", "B2_pace", "nic_N0_gbps", "nic_N2_gbps"] + [c for c in R.columns if c.startswith("ratio_to_")]
+cols = ["run", "n", "fct_med", "fct_p95", "share_med", "share_p95", "pred_pathmaxmin", "pred_perlink", "pred_perlink_w1", "pred_graph_perlink", "pred_graph_pathmaxmin", "pred_pathmaxmin_on", "pred_perlink_on", "B1_gbps", "B1_qps", "B1_pace", "B2_gbps", "B2_qps", "B2_pace", "B3_gbps", "B3_qps", "B3_pace", "pred_graph_B1", "pred_graph_B2", "pred_graph_B3", "nic_N0_gbps", "nic_N2_gbps"] + [c for c in R.columns if c.startswith("ratio_to_")]
 md.append(R[[c for c in cols if c in R]].to_string(index=False, float_format=lambda x: f"{x:.2f}")); md.append("")
 if R["rep"].notna().any() and R["rep"].max() > 0:
     A2 = R.groupby("base").agg(n_runs=("run", "size"), share_mean=("share_med", "mean"), share_min=("share_med", "min"), share_max=("share_med", "max"), share_p95_mean=("share_p95", "mean"), pred_pathmaxmin=("pred_pathmaxmin", "first"), pred_perlink=("pred_perlink", "first"), pred_perlink_w1=("pred_perlink_w1", "first")).reset_index()
