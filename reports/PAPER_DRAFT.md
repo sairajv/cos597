@@ -99,9 +99,18 @@ TENT: untested (no code in the pinned wheel).  The burst allowance of the pacer 
 
 ## 10. Compute–communication interaction
 
-Chunked prefill 2048 vs 8192: exposed KV stage of an 8 k request 67 → 2.4 ms; the 4-QP neighbour costs +49 instead of +234 ms per
-request (tokens > 250 ms: 22 → 0 %), at +12 % forward time; the admission stall is unchanged (+678 ms).  **[Phase III, in progress:
-chunk sizes 512–8192 x prompts 2–32 k; arrival rates 0.5–3 req/s.]**
+Chunked prefill 2048 vs 8192 (Phase II, replicated in Phase III on two pairs): the exposed KV stage of an 8 k request falls from 67 to
+2.4 ms, the 4-QP neighbour's cost from +234…+251 to +48…+56 ms per request, at +6 % forward time; the admission stall is unchanged.
+The Phase III sweep (chunk 512–8192 x prompts 2–32 k, per-chunk wall-clock transfer timelines) gives the mechanism: **the exposed
+communication is the last chunk's KV at the available rate minus whatever compute follows it, not the prompt's KV.**  With 8192-token
+chunks the neighbour costs 8 k, 16 k and 32 k prompts +250 ms alike (1.15 GB at 2.7 instead of 6 GB/s) although the longer prompts
+move 2–4x more KV, all of it hidden behind the next chunk's compute; 4096 halves the cost, 2048 gives +50 (and +2 ms at 32 k, where a
+113 ms trailing chunk hides the last 302 MB), 1024 and 512 hide everything.  The compute price is +2 / +6 / +18–25 / +31–55 % for
+4096 / 2048 / 1024 / 512: the knee is between 2048 and 1024.  Sensitivity to interference therefore decreases with context length for
+a fixed chunk size, and a request shorter than the chunk cannot be protected by chunking at all (+63…+68 ms for 2 k prompts at every
+size ≥ 2048).  On the same-node NVLink pair the burst-duration boundary reproduces in units of the transfer's duration (a 45 ms
+transfer tolerates 25 ms windows; the same bytes, 5 ms on NVLink, do not).  **[Phase III, pending: arrival rates 0.5–3 req/s;
+admission between chunks with SGLang's shortest-prefill-first policy.]**
 
 ## 11. Predictive modelling **[Phase III, first validation round done; chunk / rate / bottleneck families pending]**
 
@@ -112,19 +121,19 @@ competitor's on/off windows and amplitude as a time-varying rate at a random pha
 window); **C** the dependency-aware recurrence (each prefill chunk's KV released when its compute ends, from a per-chunk compute
 profile fitted on the isolated runs, FCFS admission from the arrival times).  Prospective mode uses nothing from the predicted run.
 
-Calibration: Phase II (chunk 8192 and 2048; continuous 1/4/8-QP, paced, 250 ms / 1 s bursts).  Held out: the seven burst windows
-of the Phase III sweep (10 ms–1 s), a second node pair, and chunk 2048 under the neighbour.  Mean absolute error of the predicted
-token-violation fraction over the held-out conditions, in points:
+Calibration: Phase II (chunk 8192 and 2048; continuous 1/4/8-QP, paced, 250 ms / 1 s bursts).  Held out (33 conditions with a
+competitor): the seven burst windows of the Phase III sweep (10 ms–1 s), two more node pairs (one exclusive), and the chunk families
+512 / 1024 / 4096 with 2–32 k prompts.  Mean absolute error of the predicted token-violation fraction, in points:
 
-| δ | A | B | C |
+| δ | A | B | **C** |
 |---|---|---|---|
-| 50 ms | 10.1 | 5.1 | **3.6** |
-| 100 ms | 8.3 | 5.0 | **1.7** |
-| 250 ms | 3.6 | 3.4 | **2.9** |
+| 50 ms | 21.9 | 19.2 | **5.7** |
+| 100 ms | 22.9 | 20.9 | **2.4** |
+| 250 ms | 12.6 | 12.5 | **3.9** |
 
 A predicts zero violations for every bursty competitor (it sees a 50 % average); B predicts the bursty single-transfer cases within
-~5 points but gives +209 ms for the chunk-2048 condition where +59 was measured (90 % vs 60 % at δ = 50); C predicts both (53 % vs
-60 %).  In the harness the time-varying per-QP model explains per-transfer completion to 5 ms (average bandwidth: 16 ms, p95 error
+~5 points but, like A, predicts 91 % at δ = 50 ms for every chunk size where 63 / 60 / 7 / 0 % were measured (4096 / 2048 / 1024 / 512);
+C gives 86 / 66 / 0 / 0 % and the 8 k requests' excess within 13 ms (+109 / +52 / +14 / +1 vs +122 / +54 / +6 / +4).  In the harness the time-varying per-QP model explains per-transfer completion to 5 ms (average bandwidth: 16 ms, p95 error
 70 ms).  The prospective medians of all three models are biased low by a within-tenant scheduler effect: a short request arriving
 during a long request's chunk completes at the end of the long request's transfer whether or not its own transfer queued, a ±100 ms
 coin-flip per request that the explanatory mode (measured admission, realized competitor intervals) removes and that never produces a
@@ -133,6 +142,10 @@ end-to-end bound.
 
 ## 12. Discussion, limitations, related work
 
-Limitations: non-exclusive nodes for most serving runs (exclusive replication in progress), one model, one workload family so far,
-software pacer as the isolated execution, scheduler race in the noise floor, no RoCE.  Related work: see
+Limitations: one run per condition (three requests per chunk x length cell); non-exclusive nodes for most serving runs (the exclusive
+replication agrees within the repeat spread); one model and one workload family; a software pacer as the isolated execution; a
+within-tenant admission coin-flip (±100 ms for short requests arriving during a long chunk) in the noise floor; the prompt's 27-token
+unique suffix acts as a trailing chunk; no RoCE.  Offline search with the validated model (Phase III H1): once the competitor's burst
+allowance is bounded (≤ 100 ms here) the default chunk meets δ = 50 ms, so no adaptive chunk controller is justified — the cheap knob
+is the burst allowance of an existing tenant-level mediator.  Related work: see
 related_work/POSITIONING.md, PHASE2_MECHANISMS.md, PHASE3_ABSTRACTIONS.md.
