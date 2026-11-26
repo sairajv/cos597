@@ -248,6 +248,32 @@ partial and double-edged, as before: the four-QP engine gets 4.2 GB/s of the 5.2
 and the neighbour the victim. **Memo Q3 (first half)**: a per-tenant lane budget or a per-class arbiter restores the bound; parity
 chosen by one tenant does not.
 
+### 4.2 Mechanism 2 in the serving system: the neighbour held to its aggregate entitlement (plan `fairshare`, job 18386528, della-l08g2 → della-l09g5, non-exclusive; C = 11.25 GB/s)
+
+*(analysis/p2_fairness.py with DNF_P2_BASE_DIR=p2_validate: the baseline is the `paced_half` run of the validate job on the SAME node pair,
+same trace; tables p2_fairshare_*)*
+
+The neighbour's single NCCL flow with 4 or 8 QPs is paced in software to C/2 = 5.63 GB/s in aggregate (32 MB chunks) — the
+sender-side realisation of "allocate bandwidth to logical tenants, independently of their QP count". The tenant's KV sender is
+unrestricted (it may borrow).
+
+| neighbour | neighbour average (GB/s) | tenant KV rate, 8 k (GB/s) | first-token Δ vs measured baseline: 8 k / 2 k / 512 median (p90) | tokens > 25 / 50 / 250 ms |
+|---|---|---|---|---|
+| 4 QPs unpaced (§3, other job) | 10.5 | 2.7 | +236 / +63 / +241 | 91 / 88 / 25 % |
+| **4 QPs paced to C/2** | 5.70 | **6.4** | **−14 / −3 / −3** (−2 / +4 / +4) | **0 / 0 / 0** |
+| **8 QPs paced to C/2** | 5.71 | 6.3 | −14 / −2 / −4 (−2 / +6 / +4) | 0 / 0 / 0 |
+| 4 QPs paced to C/2, **tenant also paced to C/2** (static split) | 5.70 | 5.8 | −1 / +2 / +2 (+9 / +7 / +7) | 1.1 / 0 / 0 |
+| 4 QPs, 50 ms on / 50 ms off, 256 MB messages (50 % average) | 5.79 | 6.8 (512-token transfers: **3.0**) | −20 / +2 / −3 (+1 / +17 / **+19**) | 0.8 / 0 / 0 |
+
+**Result (memo Q3).** Holding the lane-multiplying neighbour to its tenant entitlement — by aggregate pacing at the sender, without
+touching the victim, the fabric or the engine — **eliminates the violations entirely**: 0 % of tokens beyond δ = 25 ms against the
+measured baseline, with the tenant at 6.3–6.4 GB/s (above C/2, because the paced neighbour leaves it the remainder). The static
+split (both paced) reproduces the baseline to within the floor (median +2 ms, p90 +9). The 50 ms-bursty 4-QP neighbour at the same
+average is still inside the bound (0 % at δ = 50; 0.8 % at 25): over the 200 ms of a 1.15 GB transfer its bursts average out, and
+only the 78 MB transfers that fall entirely inside a burst are slowed (their KV rate 3.0 instead of 6.5 GB/s, +15–19 ms at p90) —
+too little to cross δ = 25 ms for more than 1 % of tokens. The harness (§4) showed the damaging case is a *longer* burst (250 ms, a
+whole victim transfer inside it); the serving-side test of that case is plan `fairshare2` (§5.1).
+
 ## 5. RQ4 in the NCCL harness — equal average, different burstiness (block b11, same job)
 
 Lane-equal neighbours (1 QP each) at ~50 % average load, victim as above (paced-half reference 46.1 ms; uncontended 22.0 ms
@@ -270,6 +296,26 @@ the neighbour is idle the victim gets the wire. Short-term service variability o
 inside the fair-share allowance at this transfer size (the first campaign's b4 conclusion, now with a real 50 % duty cycle,
 5 ms counters and the deficit metric). The service-deficit model distinguishes the two cases of §4 and §5 where average bandwidth
 cannot: the bursty 4-QP neighbour and the smooth C/2 neighbour deliver the same average, and only L separates them.
+
+### 5.1 RQ4 in the serving system: lane-equal neighbours at equal average load (plan `fairshare`, same job and baseline as §4.2)
+
+| neighbour (1 QP, ~5.5–6.4 GB/s average unless stated) | busy fraction | tenant KV rate, 8 k (GB/s) | first-token Δ vs measured baseline: 8 k / 2 k / 512 median (p90) | tokens > 25 / 50 ms |
+|---|---|---|---|---|
+| continuous, unpaced (100 %, 10.7 GB/s) | 1.00 | 6.3 | −19 / −1 / −4 (−2 / +3 / +3) | 0 / 0 |
+| smooth, paced to C/2 | 1.00 | 6.4 | −14 / −1 / −2 (+8 / +11 / +9) | 2.3 / 0 |
+| 50 ms on / off, 256 MB messages | ≈0.68 | 8.2 | −52 / −5 / −2 (−2 / +7 / +5) | 0.7 / 0 |
+| 250 ms on / off | ≈0.60 | 7.3 | −20 / −3 / −4 (0 / +2 / +4) | 0 / 0 |
+| 1 s on / off | ≈0.55 | 9.4 | −17 / −2 / −3 (−1 / +4 / +5) | 0 / 0 |
+| synchronised 2 GB batches every 0.38 s | ≈0.60 | 6.9 | −26 / −2 / −3 (−2 / +6 / +5) | 0 / 0 |
+| synchronised 4 GB batches every 0.76 s | ≈0.60 | 6.8 | −22 / −4 / −5 (−3 / −1 / +3) | 0 / 0 |
+
+**Result (memo Q4, lane-equal part).** With one lane per tenant, *no* temporal pattern of the neighbour at ≤ 100 % load pushes any
+token beyond the measured fair-share time by more than the noise floor: per-QP max-min guarantees the tenant at least C/2 whenever
+both are active and the whole wire otherwise, so burstiness can only help it (the 1 s-bursty neighbour leaves the tenant 9.4 GB/s on
+average). The smooth C/2-paced neighbour is the one with the most tokens past δ = 25 ms (2.3 %, p90 +11 ms): a neighbour that is
+*always* present at exactly the entitlement is the tightest case for a tenant whose baseline is exactly that entitlement. The
+NIC counters (5 ms samples, 100 ms windows) confirm the neighbours' duty cycles and the tenant's share; foreign traffic on these
+nodes ≤ 0.2 GB/s.
 
 **Correction to the first campaign.** The "50 ms on / 50 ms off" conditions of the Della report (harness b4 `Bburst50_50ms`, b4h,
 and the serving condition `nicburst` in §5.2–5.3) used 1 GB messages, which take 87 ms (206 ms host-staged) and are not

@@ -13,8 +13,18 @@ P/D-disaggregated serving, or is coordination between communication and inferenc
    measured isolated time (first token +213–222 ms; the 1.15 GB KV at 2.7 GB/s); an 8-QP neighbour 92 % / 74 % / 65 % at 50 / 250 /
    500 ms. A saturating single-QP neighbour produces nothing above the noise floor (1.2 % at δ = 50, the same as the repeat of the
    baseline). (PHASE2_REPORT §3; job 18385528.)
-3. **Does enforcing fair tenant bandwidth eliminate them?** — pending (plan `fairshare` M2_*, harness b12).
-4. **Is average bandwidth sufficient, or does short-term predictability matter?** — pending (plan `fairshare` R4_*, M2_qp4_burst50; harness b11).
+3. **Does enforcing fair tenant bandwidth eliminate them?** — Yes, when the enforcement is on the *tenant's aggregate* (all its
+   QPs) or on a per-class arbiter: pacing the 4- or 8-QP neighbour to C/2 in aggregate, or putting the KV engine on its own
+   InfiniBand service level, brings the tenant back to 0 % of tokens beyond δ = 25 ms against the measured baseline (KV path
+   6.1–6.4 GB/s ≥ C/2). Lane parity chosen by the victim does not (53 % of tokens > 50 ms remain, and it over-takes against a
+   1-QP neighbour). (PHASE2_REPORT §4–4.2; jobs 18385526, 18386528, 18386529.)
+4. **Is average bandwidth sufficient, or does short-term predictability matter?** — For lane-equal tenants, average is sufficient:
+   no burst pattern of a 1-QP neighbour at ≤ 100 % load (50 ms … 1 s on/off, 2–4 GB batches) moves a token past the measured
+   bound (harness: victim within −5…+7 ms of its C/2 time; serving: 0 % at δ ≥ 50 ms). Short-term service matters only when the
+   neighbour multiplies lanes AND bursts: at the same 50 % average, a 4-QP neighbour in 250 ms bursts takes the harness victim to
+   1/5 of the wire during the burst (p90 +57 ms on a 256 MB transfer, service deficit L ≈ 330 MB) while the smooth C/2-paced 4-QP
+   neighbour costs nothing; 50 ms bursts of the same neighbour cost the serving tenant's 78 MB transfers +15–19 ms (p90) and no
+   token > 50 ms. Serving-side test of long bursts: plan `fairshare2` (pending). (PHASE2_REPORT §4, §5, §5.1.)
 5. **What causes the short-request blocking observed in SGLang?** — Prefill admission, not the KV sender: a short request arriving
    while an 8192-token chunk is in its forward pass waits for that forward (660–700 ms early in it, 130–190 ms late in it) under
    every transfer-order policy; one arriving during the long request's KV transfer is delayed 1–5 ms. The KV-sender FIFO

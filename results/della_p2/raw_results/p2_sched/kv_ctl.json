@@ -1,1 +1,1 @@
-{"policy":"default","chunk_mb":32,"spread":0,"rate_gbps":0}
+{"policy":"slack","chunk_mb":32,"spread":1,"rate_gbps":0}

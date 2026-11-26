@@ -1,0 +1,18 @@
+kind,t_mono,t_wall,pid,room,data
+cfg,1377927.341147,1795655347.244889,1866083,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1377927.341419,1795655347.245155,1866083,,{"argv":"- /home/sv4318/cos597/results/della_p2/logs/p2_chunk_c2k_launch_meta.json","ctl":"/home/sv4318/cos597/results/della_p2/raw_results/p2_chunk/kv_ctl.json"}
+cfg,1377927.540516,1795655347.444258,1866171,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1377927.540788,1795655347.444523,1866171,,{"argv":"-m --model-path /scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218 --served-model-name pd-b968826d9c46dd6066d109eabc6255 --disaggregat","ctl":"/home/sv4318/cos597/results/della_p2/raw_results/p2_chunk/kv_ctl.json"}
+patched,1377939.497883,1795655359.401621,1866171,,{"module":"sglang.srt.disaggregation.prefill"}
+cfg,1377940.256821,1795655360.160563,1870734,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1377940.257210,1795655360.160946,1870734,,{"argv":"-c","ctl":"/home/sv4318/cos597/results/della_p2/raw_results/p2_chunk/kv_ctl.json"}
+cfg,1377940.256825,1795655360.160570,1870736,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1377940.257199,1795655360.160935,1870736,,{"argv":"-c --multiprocessing-fork","ctl":"/home/sv4318/cos597/results/della_p2/raw_results/p2_chunk/kv_ctl.json"}
+cfg,1377940.256827,1795655360.160570,1870735,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1377940.257170,1795655360.160907,1870735,,{"argv":"-c --multiprocessing-fork","ctl":"/home/sv4318/cos597/results/della_p2/raw_results/p2_chunk/kv_ctl.json"}
+patched,1377941.243623,1795655361.147361,1866171,,{"module":"sglang.srt.disaggregation.mooncake.conn","ctl":"/home/sv4318/cos597/results/della_p2/raw_results/p2_chunk/kv_ctl.json","cfg":{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}}
+patched,1377950.515397,1795655370.419135,1870735,,{"module":"sglang.srt.disaggregation.prefill"}
+patched,1377969.712128,1795655389.615864,1870735,,{"module":"sglang.srt.disaggregation.mooncake.conn","ctl":"/home/sv4318/cos597/results/della_p2/raw_results/p2_chunk/kv_ctl.json","cfg":{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}}
+meta,1377971.787773,1795655391.691510,1870735,0,{"rid":"cc90b7b899e04508b1fa878811a002ff","prompt_len":4,"t_arrival":1377971.710913611,"t_bootstrap_q":1377971.710913611,"t_bootstrap_done":1377971.710970608,"t_wait_q":1377971.710983251,"t_forward_entry":1377971.714066269}
+send_chunk,1377971.787792,1795655391.691527,1870735,0,{"last":1,"end_idx":-1,"start_send_idx":0,"t_prefill_finished":1377971.787206793}
+send_chunk,1377972.553221,1795655392.456957,1870735,0,{"last":1,"end_idx":-1,"start_send_idx":0,"t_prefill_finished":1377972.553181942}
