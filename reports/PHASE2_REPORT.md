@@ -96,6 +96,7 @@ node; recorded per run as `foreign_*_gbps`). Measured fair-share reference: A al
 | 4 QPs, paced to 3/4 C | 8.66 (1.00) | 75.9 / 78.8 / 83.3 | +29 / +32 / +38 | max-min: A gets the remainder (~3.4 GB/s) |
 | 4 QPs, bursts 250 ms on / 250 ms off (same average as C/2) | 6.51 (0.60) | **62.0 / 103.4 / 104.1** | +16 / **+57** / +58 | average within entitlement, but every transfer that meets a burst is at 1/5 of the wire |
 | 4 QPs, "50 ms on / 50 ms off" with 1 GB messages | 10.8 (0.99) | 101.9 / 103.8 / 104.3 | +55 / +57 / +58 | **not a 50 % pattern** (see the correction below): a 1 GB message takes 87 ms |
+| 4 QPs, 50 ms on / 50 ms off with **256 MB** messages (block b11b, job 18386532, C = 12.02, paced-half reference 44.2 ms) | 7.53 (0.67) | 45.8 / **67.0** / 70.0 | +1 / **+22** / +26 (35 % of transfers > reference + 10 ms; L p90 134 MB) | same mechanism at the 50 ms scale: median unharmed, every transfer that meets a burst pays |
 
 **Result.** Mechanism 2 of the plan — holding the neighbour to its tenant entitlement by pacing its aggregate across all its QPs
 — gives the victim its fair share exactly (within −5…+4 ms of the paced reference at p99) against 4 and 8 lanes, at no cost to
@@ -120,6 +121,7 @@ median but p99 57.9 / max 71.9 ms on these shared nodes — the uncontended run,
 | synchronised 2 GB batches every 0.37 s | 5.85 (0.59) | 43.3 / 45.3 / 47.4 / 47.4 | 0.94 | −1.2 / +0.9 |
 | synchronised 4 GB batches every 0.74 s | 5.92 (0.59) | 43.4 / 45.0 / 50.1 / 52.5 | 0.94 | −1.5 / +6.0 |
 | "50 ms on / off", 1 GB messages | 9.52 (0.95) | 43.6 / 46.6 / 53.0 / 53.8 | 0.95 | +0.1 / +7.3 |
+| 50 ms on / off, **256 MB** messages (b11b, C = 12.02, reference 44.2 ms) | 7.53 (0.68) | 39.8 / 45.0 / 45.4 / 45.5 | 0.90 | +0.3 / +0.8 |
 
 **Result.** With one lane per tenant, no temporal pattern at equal average pushes the victim's 256 MB transfers more than
 4–7 ms (p99) beyond the measured C/2 time: whenever the two QPs are both active the HCA gives the victim at least C/2, and when
@@ -133,7 +135,9 @@ and the serving condition `nicburst` in §5.2–5.3) used 1 GB messages, which t
 interrupted by the window boundary; their neighbours were **88–97 % busy at 10.5–10.7 GB/s** (measured from the neighbours' own
 rows), so those rows describe a near-continuous neighbour, not a 50 % bursty one. The conclusions drawn from them ("bursts
 cost the same as continuous") are consistent with this; the label was wrong. Phase II uses 256 MB messages for 50 ms bursts
-(block b11b, plan `fairshare`) and reports the busy fraction with every bursty condition.
+(block b11b, plan `fairshare`) and reports the busy fraction with every bursty condition. 20 ms windows could not be run: the
+harness's burst pattern lets sender and receiver choose windows from their own clocks and the two sides diverge at that scale
+(`processed_results/ANOMALIES.md`).
 
 ## 6. RQ5 (continued) — controlled sequences and transfer-order policies *(pending: plan `sched`)*
 
