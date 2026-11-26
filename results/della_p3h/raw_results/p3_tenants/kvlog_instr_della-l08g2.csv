@@ -3,3 +3,14 @@ cfg,1387807.028939,1795675740.871973,2051466,,{"policy":"default","rate_gbps":0,
 installed,1387807.029279,1795675740.872292,2051466,,{"argv":"- /home/sv4318/cos597/results/della_p3h/logs/p3_tenants_instr_launch_meta.json","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_tenants/kv_ctl.json"}
 cfg,1387807.281748,1795675741.124774,2051514,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
 installed,1387807.282036,1795675741.125048,2051514,,{"argv":"-m --model-path /scratch/gpfs/MPMILANO/sv4318/hf_cache/hub/models--Qwen--Qwen3-8B/snapshots/b968826d9c46dd6066d109eabc6255188de91218 --served-model-name pd-b968826d9c46dd6066d109eabc6255 --disaggregat","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_tenants/kv_ctl.json"}
+patched,1387836.647523,1795675770.490538,2051514,,{"module":"sglang.srt.disaggregation.prefill"}
+patched,1387837.266983,1795675771.109998,2051514,,{"module":"sglang.srt.managers.scheduler"}
+cfg,1387837.778204,1795675771.621228,2051592,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1387837.778473,1795675771.621485,2051592,,{"argv":"-c","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_tenants/kv_ctl.json"}
+cfg,1387837.778414,1795675771.621439,2051594,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1387837.778833,1795675771.621845,2051594,,{"argv":"-c --multiprocessing-fork","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_tenants/kv_ctl.json"}
+cfg,1387837.778425,1795675771.621453,2051593,,{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}
+installed,1387837.778773,1795675771.621785,2051593,,{"argv":"-c --multiprocessing-fork","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_tenants/kv_ctl.json"}
+patched,1387838.698360,1795675772.541375,2051514,,{"module":"sglang.srt.disaggregation.mooncake.conn","ctl":"/home/sv4318/cos597/results/della_p3h/raw_results/p3_tenants/kv_ctl.json","cfg":{"policy":"default","rate_gbps":0,"burst_mb":32.0,"chunk_mb":32,"spread":0,"tiso_a_ms":12.0,"tiso_b_ms_per_tok":0.096,"tdec_ms":15.0,"delta_ms":0.0,"log_sub":1}}
+patched,1387848.633421,1795675782.476437,2051593,,{"module":"sglang.srt.disaggregation.prefill"}
+patched,1387849.000881,1795675782.843897,2051593,,{"module":"sglang.srt.managers.scheduler"}

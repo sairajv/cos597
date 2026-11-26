@@ -1,0 +1,16 @@
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+{"out": "/home/sv4318/cos597/results/della_p3h/raw_results/xnode_calib/calib_1GB_cont_gdr_job18409617", "role": "B", "host": "della-l09g5", "results": {"A:1": {"rows": 114, "integrity_ok": true, "realized": {"n_msgs": 113}}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0]}
+{"out": "/home/sv4318/cos597/results/della_p3h/raw_results/xnode_calib/calib_1GB_cont_gdr_job18409617", "role": "A", "host": "della-l08g6", "results": {"A:0": {"rows": 113, "integrity_ok": true, "realized": {"n_msgs": 113, "bytes": 121332826112, "span_s": 9.913583670277148, "gbps_avg": 12.239047971701638, "busy_frac": 0.9998677908412342, "msg_ms_med": 87.7356540877372}}}, "transports": ["NET/IB/0/GDRDMA", "NET/IB/0/GDRDMA/Shared"], "exit": [0]}
+calibrated uncontended link rate [gdr]: 12.24 GB/s over 112 transfers (transports ['NET/IB/0/GDRDMA', 'NET/IB/0/GDRDMA/Shared'])
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/torch/distributed/distributed_c10d.py:4807: UserWarning: No device id is provided via `init_process_group` or `barrier `. Using the current device set by the user. 
+  warnings.warn(  # warn only once
+{"out": "/home/sv4318/cos597/results/della_p3h/raw_results/xnode_calib/calib_1GB_cont_host_job18409617", "role": "A", "host": "della-l08g6", "results": {"A:0": {"rows": 50, "integrity_ok": true, "realized": {"n_msgs": 50, "bytes": 53687091200, "span_s": 10.104329973924905, "gbps_avg": 5.313275728182291, "busy_frac": 0.9999283098825029, "msg_ms_med": 199.79589898139238}}}, "transports": ["NET/IB/0", "NET/IB/0/Shared"], "exit": [0]}
+{"out": "/home/sv4318/cos597/results/della_p3h/raw_results/xnode_calib/calib_1GB_cont_host_job18409617", "role": "B", "host": "della-l09g5", "results": {"A:1": {"rows": 51, "integrity_ok": true, "realized": {"n_msgs": 50}}}, "transports": ["NET/IB/0", "NET/IB/0/Shared"], "exit": [0]}
+calibrated uncontended link rate [host]: 5.31 GB/s over 49 transfers (transports ['NET/IB/0', 'NET/IB/0/Shared'])
+10 runs planned (link_gbps=12.23897677548441, A gpu 0, B gpu 1)
+[1/10] 01:50:16 b20/A256MB_alone_r0: [H-allow] A alone

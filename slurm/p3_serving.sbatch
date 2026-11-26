@@ -342,13 +342,13 @@ case $PLAN in
               # --chunked-prefill-size 8192).  uniform-N = chunk_max N, chunk_tail N; tail-M-T = chunk_max M, chunk_tail T.  Each schedule: own C/2
               # reference, 4-QP neighbour; the main schedules also 250 ms bursts.  Standard trace.
     launch_stack instr 1 || exit 1
-    for sched in "u8192:8192:0" "u2048:2048:2048" "u1024:1024:1024" "t8192_1024:8192:1024" "t8192_512:8192:512" "t4096_1024:4096:1024"; do
-      IFS=: read -r name cmax tail <<< "$sched"
-      set_ctl '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32,"chunk_max":'$cmax',"chunk_tail":'$tail'}';  run_cond "B_half_$name" "[$A_SPEC]"
-      set_ctl '{'"$DEF"',"rate_gbps":0,"chunk_max":'$cmax',"chunk_tail":'$tail'}';                        run_cond "D_nicqp4_$name" "[$A_SPEC]" "$BG_QP4"
-      case $name in u8192|u2048|t8192_1024) run_cond "M2_qp4_burst250_$name" "[$A_SPEC]" "$(bgburst 4 0.25 0.25)" ;; esac
+    for sched in "u8192:8192:0:0" "u2048:2048:2048:0" "u1024:1024:1024:0" "t4096_1024:4096:1024:0" "g8192_1024:8192:1024:0.5" "g8192_512:8192:512:0.5" "t8192_1024:8192:1024:0"; do
+      IFS=: read -r name cmax tail ratio <<< "$sched"   # geometric (g*): each chunk half of what remains, floor = tail (offline: isolation of uniform 1024 at ~the cost of uniform 4096)
+      set_ctl '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32,"chunk_max":'$cmax',"chunk_tail":'$tail',"chunk_ratio":'$ratio'}';  run_cond "B_half_$name" "[$A_SPEC]"
+      set_ctl '{'"$DEF"',"rate_gbps":0,"chunk_max":'$cmax',"chunk_tail":'$tail',"chunk_ratio":'$ratio'}';                        run_cond "D_nicqp4_$name" "[$A_SPEC]" "$BG_QP4"
+      case $name in u8192|u2048|g8192_1024) run_cond "M2_qp4_burst250_$name" "[$A_SPEC]" "$(bgburst 4 0.25 0.25)" ;; esac
     done
-    set_ctl '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32,"chunk_max":8192,"chunk_tail":0}';  run_cond H_half_u8192 "[$A_SPEC]"
+    set_ctl '{'"$DEF"',"rate_gbps":'$HALF',"burst_mb":32,"chunk_max":8192,"chunk_tail":0,"chunk_ratio":0}';  run_cond H_half_u8192 "[$A_SPEC]"
     stop_stack ;;
   *) echo "unknown DNF_P2_PLAN=$PLAN"; exit 2 ;;
 esac

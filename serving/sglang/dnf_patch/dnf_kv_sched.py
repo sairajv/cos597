@@ -309,7 +309,7 @@ def patch_scheduler(mod):
     --chunked-prefill-size must be >= chunk_max.  Implemented by setting scheduler.chunked_prefill_size before each batch is planned."""
     Sch = mod.Scheduler; orig = Sch.get_new_batch_prefill
     def get_new_batch_prefill(self, *a, **kw):
-        cfg = CTL.refresh(); tail = int(cfg.get("chunk_tail", 0) or 0); cmax = int(cfg.get("chunk_max", 8192) or 8192)
+        cfg = CTL.refresh(); tail = int(cfg.get("chunk_tail", 0) or 0); cmax = int(cfg.get("chunk_max", 8192) or 8192); ratio = float(cfg.get("chunk_ratio", 0) or 0)
         base = getattr(self, "_dnf_base_chunk", None)
         if base is None: self._dnf_base_chunk = base = self.chunked_prefill_size
         if tail > 0:
@@ -318,7 +318,10 @@ def patch_scheduler(mod):
             if req is not None:
                 try:
                     R = len(req.origin_input_ids) - int(getattr(req, "prefix_len", 0) or 0)
-                    size = R if R <= tail else min(cmax, R - tail)
+                    # tail schedule: chunks of cmax, last chunk = tail.  geometric schedule (chunk_ratio > 0): each chunk a fixed fraction of what
+                    # remains, never below tail -> successive halving at ratio 0.5, so that every chunk's KV fits under the next chunk's compute
+                    if ratio > 0: size = R if R <= tail else min(cmax, max(tail, int(R * ratio)))
+                    else: size = R if R <= tail else min(cmax, R - tail)
                     size = max(int(getattr(self, "page_size", 1) or 1), size)
                 except Exception as e:
                     _log("chunk_sched_error", error=repr(e))

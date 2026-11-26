@@ -25,10 +25,10 @@ def load_profiles():
             if c not in prof or (v.get("max_ctx", 0), v["n"]) > (prof[c].get("max_ctx", 0), prof[c]["n"]): prof[c] = v
     return prof
 
-def plan_tail(L, cmax, tail):
+def plan_tail(L, cmax, tail, ratio=0.0):
     out = []; R = L
     while R > 0:
-        n = R if R <= tail else min(cmax, R - tail); out.append(n); R -= n
+        n = (R if R <= tail else min(cmax, max(tail, int(R * ratio)))) if ratio > 0 else (R if R <= tail else min(cmax, R - tail)); out.append(n); R -= n
     return out
 
 def main():
@@ -46,15 +46,15 @@ def main():
     reqs = trace(); r_iso = C / 2.0
     nbs = {"qp4_cont": dict(present=True, k=4, pattern="continuous", on_s=0.0, off_s=0.0, amp_gbps=0.0, pace_gbps=0.0, avg_gbps=C / 1e9, busy_frac=1.0, intervals=[], realized_on_s=1.0, realized_off_s=0.0),
            "qp4_burst250": dict(present=True, k=4, pattern="burst", on_s=0.25, off_s=0.25, amp_gbps=0.0, pace_gbps=0.0, avg_gbps=C / 2e9, busy_frac=0.5, intervals=[], realized_on_s=0.25, realized_off_s=0.25)}
-    schedules = [("uniform", c, 0) for c in (8192, 4096, 2048, 1024, 512)] + [("tail", 8192, t) for t in (2048, 1024, 512, 256)] + [("tail", 4096, 1024), ("tail", 4096, 512)]
+    schedules = [("uniform", c, 0, 0) for c in (8192, 4096, 2048, 1024, 512)] + [("tail", 8192, t, 0) for t in (2048, 1024, 512)] + [("tail", 4096, 1024, 0), ("tail", 4096, 512, 0)] + [("geo", 8192, t, r) for t in (1024, 512) for r in (0.5, 0.35)] + [("geo", 4096, 1024, 0.5)]
     rows = []
     orig_plan = M.chunk_plan
-    for kind, cmax, tail in schedules:
-        M.chunk_plan = (lambda L, chunk, _cm=cmax, _t=tail: plan_tail(L, _cm, _t)) if kind == "tail" else orig_plan
+    for kind, cmax, tail, ratio in schedules:
+        M.chunk_plan = (lambda L, chunk, _cm=cmax, _t=tail, _r=ratio: plan_tail(L, _cm, _t, _r)) if kind != "uniform" else orig_plan
         chunk_arg = cmax
         fwd = np.mean([sum(M.fwd_ms(prof, n, x) for n, x in zip(M.chunk_plan(r["prompt_len"], chunk_arg), np.cumsum([0] + M.chunk_plan(r["prompt_len"], chunk_arg)[:-1]))) for r in reqs])
         iso = M.simulate_trace(reqs, chunk_arg, prof, M.Service(r_iso, 0.0, [(0.0, 1.0, r_iso)]), collapsed=False)
-        row = dict(schedule=f"{kind}-{cmax}" + (f"-tail{tail}" if tail else ""), kind=kind, cmax=cmax, tail=tail, mean_forward_ms=fwd, n_chunks_8k=len(M.chunk_plan(8219, chunk_arg)), last_chunk_8k=M.chunk_plan(8219, chunk_arg)[-1], last_chunk_2k=M.chunk_plan(2075, chunk_arg)[-1])
+        row = dict(schedule=f"{kind}-{cmax}" + (f"-tail{tail}" if tail else "") + (f"-r{ratio}" if ratio else ""), kind=kind, cmax=cmax, tail=tail, ratio=ratio, chunks_8k=str(M.chunk_plan(8219, chunk_arg)), mean_forward_ms=fwd, n_chunks_8k=len(M.chunk_plan(8219, chunk_arg)), last_chunk_8k=M.chunk_plan(8219, chunk_arg)[-1], last_chunk_2k=M.chunk_plan(2075, chunk_arg)[-1])
         for name, nb in nbs.items():
             period, segs = M.profile_cyclic(nb, C, W, "prospective", avg_only=False); D = []
             for ph in (np.linspace(0, period, NPH, endpoint=False) if period > 0 else [0.0]):
