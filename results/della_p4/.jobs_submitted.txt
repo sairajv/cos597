@@ -2,3 +2,4 @@
 18448244 p4_multi rep2 (2 nodes x 4 GPUs; schedule order g8192,u2048,u1024)
 18448245 p4_multi rep3 (2 nodes x 4 GPUs; schedule order u1024,g8192,u2048)
 18449960 lp_smoke (layer-pipeline fork branch venv sglang-lp; LP off/on x chunked 8192/2048; 2 nodes x 1 GPU)
+18450553 lp_cross (A on fork venv: chunked 2048/8192 x LP off/on; alone / nat3 / ali3; competitors on 0.5.23 + patch)
