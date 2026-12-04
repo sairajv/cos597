@@ -1,0 +1,42 @@
+$ cd /home/sv4318/cos597/benchmarks/common && /scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/bin/python -c 'import json, commlib as C; import torch; n=torch.cuda.device_count(); [C.enable_peer_access(0, j) for j in range(1, n)]; print(json.dumps(C.env_record(), indent=1))'
+{
+ "hostname": "della-l09g1",
+ "python": "3.9.25",
+ "torch": "2.8.0+cu128",
+ "torch_cuda": "12.8",
+ "nccl": "2.27.3",
+ "cudart_path": "/scratch/gpfs/MPMILANO/sv4318/venvs/dnf-bench/lib64/python3.9/site-packages/nvidia/cuda_runtime/lib/libcudart.so.12",
+ "device_count": 2,
+ "devices": [
+  {
+   "index": 0,
+   "name": "NVIDIA A100-SXM4-80GB",
+   "total_mem_GiB": 79.28,
+   "sms": 108,
+   "asyncEngineCount": 5
+  },
+  {
+   "index": 1,
+   "name": "NVIDIA A100-SXM4-80GB",
+   "total_mem_GiB": 79.28,
+   "sms": 108,
+   "asyncEngineCount": 5
+  }
+ ],
+ "cuda_visible_devices": "0,1",
+ "slurm_job": "18398452",
+ "driver": "615.71.10",
+ "p2p_0_1": {
+  "can_access": true,
+  "perf_rank": 0,
+  "access": 1,
+  "native_atomics": 1
+ },
+ "p2p_1_0": {
+  "can_access": true,
+  "perf_rank": 0,
+  "access": 1,
+  "native_atomics": 1
+ }
+}
+[exit 0]

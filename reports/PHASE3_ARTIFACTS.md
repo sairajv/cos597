@@ -36,3 +36,14 @@
 | Classical checks | analysis/p3_theory.py → p3_theory.md (Kingman, critical path / decode slack); analysis/p3_models.py model S → p3_models_h5_* |
 | Receiver credits | benchmarks/xnode/credit_controller.py (100 ms loop on the receiver), xnode_tenants.py `pace_file` / demand files |
 | Regeneration | `export DNF_SITE=della DNF_RESULTS_DIR=$PWD/results/della_p3h DNF_FIGURES_DIR=$PWD/figures/della_p3`, then the scripts above |
+
+# Phase IV artifacts (results/della_p4, frozen 2026-11-26; report reports/PHASE4_REPORT.md, plan reports/PHASE4_PLAN.md)
+
+| Item | Where |
+|---|---|
+| Jobs | results/della_p4/.jobs_submitted.txt (18448243–5 primary, 18449960 layer-wise smoke, 18450553 layer-wise cross), logs/job_*_env.txt, processed_results/slurm_manifest.csv |
+| Raw data | raw_results/p4_multi_rep{1,2,3}/ (per condition: A and B<k> request / token CSVs, prefill / decode log slices, per-stack KV logs, NIC samples and counters, ctl_*, traces.json, topo.txt, versions.txt, commit.txt, wire.json), p4_lp_smoke/, p4_lpcross_rep1/ |
+| Prospective model | analysis/p4_predict.py → p4_pred.csv / .md (committed before the data; appended to the plan) |
+| Primary analysis | analysis/p4_multi.py (p2_fairness per schedule and reference: p4_rep<k>_<S>_{h,q}_*) → p4_multi_conditions.csv, p4_multi_summary.md, p4_multi_requests_overlap.csv; figures/della_p4/fig_p4_1_lateness_vs_overlap.png, fig_p4_2_request_overlap.png |
+| Layer-wise transfer | fork branch clarkliucs/sglang feature/disagg-layer-pipeline-pr @ 2c88fb2 (PR #28529, closed unmerged) in /scratch/gpfs/MPMILANO/sv4318/venvs/sglang-lp (source src/sglang-lp); slurm/p4_lp_smoke.sbatch + analysis/p4_lp_smoke.py → p4_lp_smoke.md; slurm/p4_lp_cross.sbatch + analysis/p4_lp_cross.py → p4_lp_cross.{csv,md} |
+| Erratum | PHASE3_REPORT §12.4 and PHASE3_MEMO item 10: the geometric schedule's per-class compute cost |
